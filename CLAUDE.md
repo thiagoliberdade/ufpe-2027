@@ -11,7 +11,7 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - Não mude a ordem de `PROVAS`: o `PLANO` aponta para a posição. Prova nova vai no fim.
 - Em `dados.js`, a primeira alternativa é sempre a correta. O site embaralha na tela.
 - Não mude a chave `ufpe2027` do localStorage nem o formato do estado: `l` aulas concluídas, `d` tarefas por data, `r` respostas, `c` cartões, `s` simulado aberto, `h` histórico.
-- Tudo precisa caber em tela de 340 px, sem rolagem lateral, nos temas claro e escuro.
+- Tudo precisa caber em tela de 340 px, sem rolagem lateral, nos temas claro e escuro. Simulado e Desempenho têm sempre fundo branco, também no tema escuro (regra `:has` no início do `index.html`).
 - As quatro matérias têm o mesmo destaque na navegação.
 
 ## Arquivos
