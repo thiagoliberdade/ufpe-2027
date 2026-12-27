@@ -99,11 +99,17 @@ const focaNum = (el, i) => el.querySelector(`[data-i="${i}"]:not([data-seta])`)?
 let M = "es", filtro = "tudo", rod = [], ri = 0, rmax = 0; /* rod: rodada do treino, com as respostas; ri: questão na tela; rmax: até onde já foi */
 function pintaEstudar() {
   const l = TEMAS[M].map(t => TEMA[t[0]]), n = l.filter(t => E.l[t.id]).length;
-  $("p-estudar").innerHTML = `<h2>Aulas por tema</h2><p>${n} de ${l.length} concluídas. Juntas, elas cobrem todos os itens desta matéria no edital.</p><ol>${l.map(t => { const b = doTema(t), ok = b.filter(x => E.r[x.id]?.[2]).length; return `<li><a href="#${ROTA[M]}-aula-${t.id}"><b>${esc(t.nome)}</b><small>${esc(AULAS[t.id].ed)}</small><small>${ok}/${b.length} questões certas</small><span class="lida ${E.l[t.id] ? "ok" : ""}">${E.l[t.id] ? "Concluída" : "Abrir"}</span></a></li>`; }).join("")}</ol>`;
+  $("p-estudar").innerHTML = `<h2>Aulas por tema</h2><p>${n} de ${l.length} concluídas. Juntas, elas cobrem todos os itens desta matéria no edital.</p><ol>${l.map(t => { const b = doTema(t), ok = b.filter(x => E.r[x.id]?.[2]).length; return `<li><a href="#${ROTA[M]}-aula-${t.id}"><b>${esc(t.nome)}</b><small>${esc(AULAS[t.id].ed)}</small><small>${ok}/${b.length} questões certas</small><span class="lida ${E.l[t.id] ? "ok" : ""}">${E.l[t.id] ? "Concluída" : "Abrir"}</span></a></li>`; }).join("")}${M === "rl" ? `<li><a href="#logica-dicas"><b>Dicas do prof. Sormany</b><small>Os atalhos de todas as aulas em uma página, para revisar</small><span class="lida">Abrir</span></a></li>` : ""}</ol>`;
+}
+/* Todas as dicas das aulas de Lógica em uma página, por tema */
+function pintaDicas() {
+  devolve(); aulaId = null; const l = TEMAS.rl.map(t => [TEMA[t[0]], AULAS[t[0]].b.filter(b => b[0] === "d")]);
+  $("aula").innerHTML = `<p><a href="#logica">Todas as aulas de Lógica</a></p><h1>Dicas do prof. Sormany</h1><p class="ed">${l.reduce((n, x) => n + x[1].length, 0)} atalhos do canal <a href="https://www.youtube.com/@exataspragabaritar" target="_blank" rel="noopener">Exatas pra Gabaritar</a>, reescritos para os assuntos do edital. Cada um leva ao vídeo de onde saiu.</p>${BLOCO.a(["a", "Comece por aqui: aulas sobre a UFPE", UFPE_VIDEO])}${l.map(([t, d]) => `<h2>${esc(t.nome)}</h2><p><a href="#logica-aula-${t.id}">Abrir a aula</a></p>${d.map(b => BLOCO.d(b)).join("")}`).join("")}`;
 }
 /* Aula: transforma os blocos de aulas-*.js em página */
 const rico = s => { const i = s.indexOf("::"); return i < 0 ? esc(s) : `<b>${esc(s.slice(0, i))}:</b>${esc(s.slice(i + 2)).replace(/([.:] )([^.:]{2,48})::/g, "$1<b>$2:</b>")}`; };
 const tit = t => t ? `<h2>${esc(t)}</h2>` : "";
+const video = (id, s) => `href="https://www.youtube.com/watch?v=${esc(id)}${s ? `&amp;t=${s}s` : ""}" target="_blank" rel="noopener"`, minuto = s => `${s / 60 | 0}min${String(s % 60).padStart(2, "0")}`;
 const BLOCO = {
   s: b => tit(b[1]) + `<p>${esc(b[2])}</p>`,
   l: b => tit(b[1]) + `<ul class="pts">${b[2].map(x => `<li>${rico(x)}</li>`).join("")}</ul>`,
@@ -112,6 +118,8 @@ const BLOCO = {
   c: b => tit(b[1]) + `<button data-mem aria-pressed="false">Testar memória</button><div class="mem">${b[2].map(x => `<button data-vira><b>${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join("")}</div>`,
   e: b => `<p class="exe">${b[1].split(" | ").map(esc).join("<br><br>")}</p>`,
   v: b => `<div data-slot="${esc(b[1])}"></div>`,
+  d: b => `<aside class="dica"><small>Dica do prof. Sormany</small><h3>${esc(b[1])}</h3><p>${esc(b[2])}</p><p class="dex"><b>Exemplo:</b> ${esc(b[3])}</p><a ${video(b[4], b[5])}>Ver no vídeo${b[5] ? ` a partir de ${minuto(b[5])}` : ""}</a></aside>`,
+  a: b => tit(b[1]) + `<ul class="pts">${b[2].map(x => `<li><a ${video(x[1])}>${esc(x[0])}</a></li>`).join("")}</ul>${b[3] ? `<p class="nota">${esc(b[3])}</p>` : ""}`,
   r: (b, i) => `<div class="res" data-res="${i}" data-n="0"></div>`,
   o: (b, i) => tit(b[1]) + `<div class="jogo" data-jogo="${i}"></div>`
 };
@@ -372,7 +380,7 @@ crase(); conec("Oposição"); vozes("Direto"); virgula(true); sipac(); pombos();
 /* ---------- Navegação ---------- */
 const ABAS = { estudar: "Estudar", visuais: "Visuais", treinar: "Treinar", cartoes: "Cartões" }, TX = { es: "#fff", pt: "#111", lg: "var(--bg)", rl: "#111" };
 function rota() {
-  const [b, s, z] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" || b === "desempenho" ? b : "dia", aula = m && s === "aula" && TEMA[z]?.m === m ? z : null, ab = aula ? "aula" : ABAS[s] ? s : "estudar";
+  const [b, s, z] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" || b === "desempenho" ? b : "dia", aula = m && s === "aula" && TEMA[z]?.m === m ? z : null, dicas = m === "rl" && s === "dicas", ab = aula || dicas ? "aula" : ABAS[s] ? s : "estudar";
   for (const n of ["dia", "mat", "simulado", "desempenho"]) $("v-" + n).hidden = n !== v;
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + (m ? b : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.querySelectorAll("[data-volta]").forEach(x => { x.hidden = v === "dia"; });
@@ -381,9 +389,9 @@ function rota() {
     if (m !== M) { M = m; if (!TEMAS[M].some(t => t[0] === filtro)) filtro = "tudo"; rod = []; ci = null; }
     if (s === "treinar" && (z === "erros" || TEMA[z]?.m === M)) { filtro = z; rod = []; }
     $("topo").style.cssText = `--t:var(--${MAT[M].tinta});--tx:${TX[M]}`; $("mT").textContent = M === "rl" ? "Raciocínio Lógico" : M === "es" ? "Conhecimentos Específicos" : MAT[M].nome; $("mD").textContent = `${MAT[M].peso} das 60 questões, ${num(MAT[M].peso / 60 * 100)} pontos de 100`;
-    $("sub").innerHTML = Object.entries(ABAS).map(([k, n]) => `<a href="#${b}${k === "estudar" ? "" : "-" + k}" aria-current="${k === ab || (aula && k === "estudar")}">${n}</a>`).join("");
-    devolve(); for (const k of ["aula", ...Object.keys(ABAS)]) $("p-" + k).hidden = k !== ab; $("v-mat").style.cssText = $("topo").style.cssText; $("topo").hidden = !!aula;
-    if (aula) pintaAula(aula);
+    $("sub").innerHTML = Object.entries(ABAS).map(([k, n]) => `<a href="#${b}${k === "estudar" ? "" : "-" + k}" aria-current="${k === ab || (ab === "aula" && k === "estudar")}">${n}</a>`).join("");
+    devolve(); for (const k of ["aula", ...Object.keys(ABAS)]) $("p-" + k).hidden = k !== ab; $("v-mat").style.cssText = $("topo").style.cssText; $("topo").hidden = ab === "aula";
+    if (aula) pintaAula(aula); if (dicas) pintaDicas();
     if (ab === "estudar") pintaEstudar(); if (ab === "treinar") rod.length ? pintaTreino() : rodada(); if (ab === "cartoes") pintaCartao();
     if (ab === "visuais") { document.querySelectorAll(".info").forEach(x => { x.hidden = x.dataset.m !== M; }); telas(); }
   }

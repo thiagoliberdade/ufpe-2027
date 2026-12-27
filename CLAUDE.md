@@ -26,7 +26,7 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - `conteudo.js`: `TEMAS` (resumo por tema) e `PLANO` (calendário)
 - `aulas-es.js`, `aulas-pt.js`, `aulas-lg.js`, `aulas-rl.js`: 12, 8, 8 e 4 aulas
 
-Rotas: `#dia`, `#simulado`, `#desempenho` (com `-especificos`, `-portugues`, `-legislacao`, `-logica` ou a data de um resultado), `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`). `-treinar-erros` e `-treinar-<id>` abrem o treino já filtrado. `#simulado-prova-<chave>` abre uma prova de `provas.js`.
+Rotas: `#dia`, `#simulado`, `#desempenho` (com `-especificos`, `-portugues`, `-legislacao`, `-logica` ou a data de um resultado), `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`). `#logica-dicas` é a página de dicas. `-treinar-erros` e `-treinar-<id>` abrem o treino já filtrado. `#simulado-prova-<chave>` abre uma prova de `provas.js`.
 
 Tarefas do `PLANO` com link: `["texto", "destinos"]`. Os destinos aceitos estão no comentário acima de `PLANO`. Não mude a ordem das tarefas de um dia: as marcações usam a posição.
 
@@ -39,6 +39,8 @@ Contador numérico: use `cinco` (listas longas) ou `numeros` (poucas etapas), em
 - `s` texto, `l` lista (`Termo:: definição` põe o termo em negrito), `c` cartões de memória
 - `p` passo a passo, `t` tabela, `o` jogo de classificar, `r` exercício resolvido por etapas
 - `v` infográfico, pelo nome em `data-v`; `e` exemplo
+- `d` dica do prof. Sormany: título, como fazer, exemplo, id do vídeo e segundo em que começa (0 se não souber). Reescreva com palavras e exemplo próprios e confira a conta: não copie a fala do vídeo. Só Lógica usa; `#logica-dicas` junta todas
+- `a` vídeos de apoio: `[[assunto, id do vídeo]]` e uma observação opcional
 
 Copie a estrutura de um bloco que já existe.
 

@@ -349,7 +349,17 @@ const CARTOES = [
   ["rl", "Duas falas se contradizem e só um mente", "O mentiroso é um dos dois. Todos os outros dizem a verdade."],
   ["rl", "Negação de “nenhum A é B”", "Algum A é B."],
   ["rl", "Algum A é B, e nenhum B é C. O que se conclui?", "Algum A não é C."],
-  ["rl", "Escala 1:250: 1 cm do desenho vale quanto?", "250 cm reais, ou 2,5 m."]
+  ["rl", "Escala 1:250: 1 cm do desenho vale quanto?", "250 cm reais, ou 2,5 m."],
+  ["rl", "Somar frações pelo peixinho", "Multiplique os de baixo. Em cima, multiplique em cruz e some. 3/4 + 2/5 = 23/20."],
+  ["rl", "“A cada”, “juntos novamente”: MMC ou MDC?", "MMC. O MDC aparece em “partes iguais, do maior tamanho, sem sobra”."],
+  ["rl", "Dividir em partes inversas a 3, 5 e 7: quais os pesos?", "Tampe um e multiplique os outros: 35, 21 e 15."],
+  ["rl", "Quanto é 36% de 50, de cabeça?", "18. Troque de lugar: 50% de 36."],
+  ["rl", "A questão pede porcentagem e não dá valor. O que fazer?", "Adote 100."],
+  ["rl", "Sobraram 2/3 e valem 18. Como voltar ao total?", "18 ÷ 2 × 3 = 27. Trabalhe com a fração que sobrou."],
+  ["rl", "Nenhum padrão de um termo para o outro. E agora?", "Pule um termo: veja as posições ímpares e as pares separadas."],
+  ["rl", "Ano comum começa na quarta. Em que dia termina?", "Na quarta. Se fosse bissexto, na quinta."],
+  ["rl", "A diz que B mente. O que se sabe?", "São opostos: um diz a verdade e o outro mente."],
+  ["rl", "A diz que B fala a verdade. O que se sabe?", "São iguais: ou os dois dizem a verdade, ou os dois mentem."]
 ];
 
 /* [nome, nota, prova em PDF, gabarito em PDF, chave em PROVA_Q ou PROVA_FOLHA (provas.js) quando a prova abre no site].
