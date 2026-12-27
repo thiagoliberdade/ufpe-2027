@@ -1,5 +1,5 @@
 const fs=require("fs");process.chdir(__dirname+"/..");
-eval(["dados","provas","conteudo","aulas-es","aulas-pt","aulas-lg","aulas-rl"].map(x=>fs.readFileSync(x+".js","utf8")).join("\n")+";globalThis.P=PLANO;globalThis.PV=PROVAS;globalThis.PQ=PROVA_Q;globalThis.A=AULAS;globalThis.T=TEMAS");
+eval(["dados","provas","conteudo","aulas-es","aulas-pt","aulas-lg","aulas-rl"].map(x=>fs.readFileSync(x+".js","utf8")).join("\n")+";globalThis.P=PLANO;globalThis.PV=PROVAS;globalThis.PQ=PROVA_Q;globalThis.PF=PROVA_FOLHA;globalThis.A=AULAS;globalThis.T=TEMAS");
 const ids=Object.values(T).flat().map(t=>t[0]);console.log(ids.filter(i=>!A[i]),Object.keys(A).length);
 const h=fs.readFileSync("index.html","utf8"),vs=[...h.matchAll(/data-v="([^"]+)"/g)].map(m=>m[1]);const c={},us=new Set;
 for(const k in A)for(const b of A[k].b){c[b[0]]=(c[b[0]]||0)+1;if(b[0]=="v"){us.add(b[1]);if(!vs.includes(b[1]))console.log("visual?",k,b[1])}
@@ -8,6 +8,7 @@ console.log(c,"visuais sem aula:",vs.filter(v=>!us.has(v)));
 for(const p of P)for(const t of Array.isArray(p[3])?p[3]:[])if(Array.isArray(t))for(const d of t[1].split(" ")){const[k,v]=d.split(":");
 if(!(/^(simulado|fade|fracos(:\d+)?|(aulas|visuais|erros|cartoes)(:(es|pt|lg|rl))?)$/.test(d)||(k=="prova"&&(PV[v]?.[2]||PV[v]?.[4]))||(k=="gabarito"&&PV[v]?.[3])))console.log("link do plano?",p[0],d)}
 
-for(const p of PV)if(p[4]&&!PQ[p[4]])console.log("prova sem questões?",p[0]);
+for(const p of PV)if(p[4]&&!PQ[p[4]]&&!PF[p[4]])console.log("prova sem questões?",p[0]);
 const tags=m=>T[m].flatMap(t=>t[2]);
 for(const k in PQ){if(!PV.some(p=>p[4]==k))console.log("prova fora de PROVAS?",k);PQ[k].forEach((q,i)=>{if(!T[q.m]||!tags(q.m).includes(q.tema)||!q.texto||q.ops.length!=5||!/^[A-E]$/.test(q.certa))console.log("questão de prova?",k,i+1)})}
+for(const k in PF){const f=PF[k];if(PQ[k]||!PV.some(p=>p[4]==k&&p[2])||f.partes.at(-1)[1]!=f.gab.length||!new RegExp("^["+"ABCDE".slice(0,f.letras)+"X]+$").test(f.gab))console.log("folha de prova?",k)}

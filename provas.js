@@ -16,3 +16,10 @@ const PROVA_Q = {
     { m: "rl", tema: "Proposições", texto: "É falso afirmar que “Todos os servidores lotados no Protocolo entregam os relatórios no prazo”. Essa negação equivale logicamente a afirmar que:", ops: ["Nenhum servidor lotado no Protocolo entrega os relatórios no prazo.", "Algum servidor lotado no Protocolo não entrega os relatórios no prazo.", "Todos os servidores lotados no Protocolo não entregam os relatórios no prazo.", "Algum servidor lotado no Protocolo entrega os relatórios no prazo.", "Nenhum servidor entrega os relatórios no prazo."], certa: "B", porque: "A negação de “Todo S é P” é “Algum S não é P”. Basta um servidor que não entregue no prazo." }
   ]
 };
+
+/* Folha de respostas: a prova é lida no PDF e as letras são marcadas aqui. `gab` é o gabarito oficial, X = anulada.
+   `partes`: [nome, última questão, matéria do site ou "" quando não há]. Para trazer o texto, troque a folha por uma entrada em PROVA_Q. */
+const PROVA_FOLHA = {
+  ufpe15: { letras: 5, gab: "ADECEBCDEBBDEACDACBEEDBBCCDXEBEBADBACEEDABDBEBDDCBBCECAEABCE", partes: [["Português", 10, "pt"], ["Matemática", 20, ""], ["Informática", 30, ""], ["Específicos", 60, "es"]] },
+  ufg22: { letras: 4, gab: "BACDACBAADABCCBAADDCCADCABDCBACABACDBCBABCBCDBCBDA", partes: [["Português", 10, "pt"], ["Matemática", 20, ""], ["Universidade", 30, ""], ["Específicos", 50, "es"]] }
+};
