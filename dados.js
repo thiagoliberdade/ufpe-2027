@@ -219,6 +219,40 @@ q("rl", "Divisibilidade", "O menor número natural que devemos somar a 1.000 par
 q("rl", "Porcentagem", "Um preço subiu 25%. Para voltar ao valor original, o desconto deve ser de:", ["20%", "25%", "15%", "22%", "30%"], "De 100 foi a 125. Voltar 25 sobre 125 é 20%.");
 q("rl", "Proposições", "Nenhum estagiário é fiscal. Todo monitor é estagiário. Logo:", ["nenhum monitor é fiscal", "algum monitor é fiscal", "todo estagiário é monitor", "nenhum fiscal é servidor", "todo fiscal é monitor"], "O conjunto dos monitores está dentro do dos estagiários, que não toca o dos fiscais.");
 q("rl", "Tempo", "Se hoje é terça-feira, daqui a 100 dias será:", ["quinta-feira", "quarta-feira", "sexta-feira", "terça-feira", "sábado"], "100 = 14 × 7 + 2. Avançam-se 2 dias.");
+q("rl", "Racionais", "A dízima 0,272727... é igual a:", ["3/11", "27/100", "3/10", "2/7", "27/90"], "O período tem dois algarismos: 27/99. Dividindo por 9, 3/11.");
+q("rl", "Racionais", "O valor de 0,6 ÷ 0,15 + 1/2 é:", ["4,5", "0,9", "0,54", "4,05", "1,3"], "Iguale as casas: 0,60 ÷ 0,15 = 60 ÷ 15 = 4. Depois, 4 + 0,5 = 4,5.");
+q("rl", "Racionais", "Um rolo de papel estava com 3/4 da carga. Usei 2/3 do que havia. Em relação ao rolo cheio, restou:", ["1/4", "1/12", "1/2", "1/3", "5/12"], "Se usei 2/3 do que havia, ficou 1/3 dele: 1/3 × 3/4 = 1/4. Subtrair 2/3 de 3/4 daria 1/12, que é o erro comum.");
+q("rl", "Divisibilidade", "O número de três algarismos 47A é divisível por 6. O algarismo A vale:", ["4", "1", "6", "7", "8"], "Por 3: 4 + 7 + A é múltiplo de 3, então A é 1, 4 ou 7. Por 2: A é par. Só o 4 serve.");
+q("rl", "MMC", "Duas linhas de ônibus saem juntas às 6h. Uma parte a cada 25 minutos e a outra, a cada 40. A próxima saída conjunta será às:", ["9h20", "7h05", "8h20", "9h", "22h40"], "MMC(25, 40) = 200 minutos, ou 3h20. 6h + 3h20 = 9h20.");
+q("rl", "MDC", "Um painel de 3,60 m × 4,80 m será coberto por placas quadradas iguais, as maiores possíveis, sem cortes. Serão usadas:", ["12 placas", "7 placas", "20 placas", "24 placas", "48 placas"], "Em centímetros, MDC(360, 480) = 120. São 3 placas de um lado e 4 do outro: 3 × 4 = 12.");
+q("rl", "Medidas", "Um cartaz mede 60 cm × 90 cm. Sua área, em metros quadrados, é:", ["0,54", "0,054", "5,4", "54", "5.400"], "Converta antes: 0,6 × 0,9 = 0,54 m². Em área, cada passo da escala vale 100.");
+q("rl", "Medidas", "Uma bobina tem 1,2 km de papel. Cortada em folhas de 80 cm de comprimento, ela rende:", ["1.500 folhas", "150 folhas", "960 folhas", "9.600 folhas", "15.000 folhas"], "1,2 km = 120.000 cm. 120.000 ÷ 80 = 1.500.");
+q("rl", "Tempo", "O menor ângulo entre os ponteiros de um relógio às 4h20 é de:", ["10°", "0°", "5°", "20°", "130°"], "O dos minutos está em 20 × 6 = 120°. O das horas, em 4 × 30 + 20 × 0,5 = 130°. A diferença é 10°.");
+q("rl", "Tempo", "Três oficinas seguidas, de 1h45 cada uma e sem intervalo, duram ao todo:", ["5h15", "4h15", "4h35", "5h35", "5h45"], "3 h + 135 min = 3 h + 2h15 = 5h15. Hora não é decimal: 45 min é 0,75 h.");
+q("rl", "Razão", "Em uma planta na escala 1:250, uma parede mede 8 cm. Seu comprimento real é de:", ["20 m", "2 m", "3,2 m", "32 m", "200 m"], "8 × 250 = 2.000 cm = 20 m.");
+q("rl", "Razão", "Um prêmio de R$ 700 será dividido entre Ana, que faltou 2 vezes, e Beto, que faltou 5, em partes inversamente proporcionais às faltas. Ana receberá:", ["R$ 500", "R$ 200", "R$ 280", "R$ 350", "R$ 420"], "Os inversos 1/2 e 1/5 equivalem a 5 e 2 partes. 700 ÷ 7 = 100, e Ana fica com 5 partes.");
+q("rl", "Regra de três", "Com 15 kg de tinta, imprimem-se 120 m² de lona. Para 200 m², nas mesmas condições, são necessários:", ["25 kg", "9 kg", "20 kg", "24 kg", "30 kg"], "Mais área, mais tinta: direta. 120 ÷ 15 = 8 m² por quilo, e 200 ÷ 8 = 25.");
+q("rl", "Regra de três", "Um estoque de papel dura 20 dias com o uso de 30 folhas por dia. Com 40 folhas por dia, duraria:", ["15 dias", "10 dias", "12 dias", "18 dias", "25 dias"], "Mais uso, menos dias: inversa. 20 × 30 = 600 folhas, e 600 ÷ 40 = 15.");
+q("rl", "Porcentagem", "De 40 inscritos em um curso, 14 são servidores da UFPE. Eles representam:", ["35%", "14%", "28%", "30%", "40%"], "14 ÷ 40 = 0,35.");
+q("rl", "Porcentagem", "Com 15% de desconto, paguei R$ 170 por uma mesa digitalizadora. O preço sem desconto era:", ["R$ 200", "R$ 144,50", "R$ 185", "R$ 190", "R$ 195,50"], "170 é 85% do preço: 170 ÷ 0,85 = 200. Somar 15% a 170 daria R$ 195,50, que está errado.");
+q("rl", "Casa dos pombos", "Para garantir que ao menos três pessoas de um grupo tenham nascido no mesmo dia da semana, o grupo precisa ter, no mínimo:", ["15 pessoas", "3 pessoas", "8 pessoas", "14 pessoas", "21 pessoas"], "No pior caso há 2 pessoas em cada um dos 7 dias: 14. A 15ª completa um trio.");
+q("rl", "Casa dos pombos", "Uma urna tem 5 bolas azuis, 7 vermelhas e 9 verdes. Para garantir ao menos uma de cada cor, é preciso retirar, no mínimo:", ["17 bolas", "3 bolas", "10 bolas", "13 bolas", "21 bolas"], "No pior caso saem todas as verdes e todas as vermelhas: 9 + 7 = 16. A 17ª é azul.");
+q("rl", "Reversão", "A cada semana, Rui usa metade das folhas que tem e mais 5. Depois de duas semanas, restaram 10. No início havia:", ["70 folhas", "30 folhas", "50 folhas", "60 folhas", "65 folhas"], "De trás para frente: (10 + 5) × 2 = 30, e (30 + 5) × 2 = 70.");
+q("rl", "Sequências", "As palavras PÁ, SOL, LUPA e PAPEL seguem um padrão. A próxima pode ser:", ["CANETA", "ARTE", "TINTA", "CADERNO", "IMPRESSO"], "As palavras têm 2, 3, 4 e 5 letras. A próxima tem 6.");
+q("rl", "Sequências", "Os símbolos ★ ● ▲ ■ ◆ se repetem sempre nessa ordem. O 83º símbolo é:", ["▲", "★", "●", "■", "◆"], "O ciclo tem 5 símbolos. 83 ÷ 5 dá 16 e resto 3: é o terceiro do ciclo.");
+q("rl", "Sequências", "Com palitos, forma-se uma fila de triângulos em que vizinhos dividem um lado. Um triângulo usa 3 palitos; dois usam 5; três usam 7. Vinte triângulos usam:", ["41 palitos", "39 palitos", "40 palitos", "43 palitos", "60 palitos"], "Cada triângulo novo acrescenta 2 palitos: 3 + 19 × 2 = 41.");
+q("rl", "Sequências", "O próximo termo de 3, 20, 6, 17, 9, 14 é:", ["12", "10", "11", "15", "17"], "São duas sequências intercaladas: 3, 6, 9 sobe de 3 em 3, e 20, 17, 14 desce de 3 em 3. É a vez da primeira.");
+q("rl", "Planificação", "Uma planificação tem 2 triângulos e 3 retângulos. Montada, ela forma:", ["um prisma triangular", "uma pirâmide triangular", "uma pirâmide de base quadrada", "um cone", "um paralelepípedo"], "Os triângulos são as duas bases, e os retângulos, as três faces laterais.");
+q("rl", "Planificação", "Em um dado comum, faces opostas somam 7. Se a face de cima mostra 2 e a da frente mostra 3, a soma da face de baixo com a de trás é:", ["9", "5", "7", "10", "12"], "Embaixo está 7 − 2 = 5. Atrás, 7 − 3 = 4. A soma é 9.");
+q("rl", "Orientação espacial", "Ando 10 m para o norte, 6 m para o leste e 2 m para o sul. Em linha reta, estou do ponto de partida a:", ["10 m", "8 m", "12 m", "14 m", "18 m"], "O saldo é 8 m ao norte e 6 m ao leste. Por Pitágoras, 64 + 36 = 100, e a raiz é 10.");
+q("rl", "Orientação espacial", "Em uma fila, Lia é a 8ª a contar do início e a 12ª a contar do fim. A fila tem:", ["19 pessoas", "18 pessoas", "20 pessoas", "21 pessoas", "12 pessoas"], "Lia foi contada duas vezes: 8 + 12 − 1 = 19.");
+q("rl", "Proposições", "A negação de “Algum servidor está de férias” é:", ["Nenhum servidor está de férias", "Algum servidor não está de férias", "Todo servidor está de férias", "Nem todo servidor está de férias", "Só um servidor está de férias"], "Algum é pelo menos um. Para negar, não pode haver nenhum.");
+q("rl", "Proposições", "É falso que “Nenhum arquivo está corrompido”. Então, com certeza:", ["algum arquivo está corrompido", "todos os arquivos estão corrompidos", "algum arquivo não está corrompido", "nenhum arquivo está íntegro", "só um arquivo está corrompido"], "A negação de nenhum é algum. Não se sabe quantos são, nem se há algum íntegro.");
+q("rl", "Diagramas lógicos", "Todo cartaz é impresso. Algum cartaz é colorido. Logo:", ["algum impresso é colorido", "todo impresso é colorido", "todo colorido é impresso", "todo cartaz é colorido", "nenhum colorido é impresso"], "O cartaz colorido está dentro dos impressos. Ele basta para provar que algum impresso é colorido.");
+q("rl", "Diagramas lógicos", "Algum técnico é músico. Nenhum músico é fiscal. Logo:", ["algum técnico não é fiscal", "algum técnico é fiscal", "nenhum técnico é fiscal", "todo técnico é músico", "algum fiscal é técnico"], "O técnico que é músico não pode ser fiscal. Sobre os outros técnicos, nada se sabe.");
+q("rl", "Verdade e mentira", "Um dos quatro apagou o arquivo, e só um deles mente. Ana: “Foi Caio.” Bia: “Não fui eu.” Caio: “Foi Davi.” Davi: “Caio mente.” Quem apagou?", ["Caio", "Ana", "Bia", "Davi", "Não é possível saber"], "Caio e Davi se contradizem, então o único mentiroso é um dos dois. Ana diz a verdade: foi Caio.");
+q("rl", "Verdade e mentira", "Em um grupo, cada pessoa sempre diz a verdade ou sempre mente. Paulo afirma: “Rita e eu mentimos.” Logo:", ["Paulo mente e Rita diz a verdade", "Paulo diz a verdade e Rita mente", "os dois mentem", "os dois dizem a verdade", "não é possível saber sobre Rita"], "Quem diz a verdade não pode dizer que mente, então Paulo mente. Como a frase é falsa, Rita não mente.");
+q("rl", "Correlacionamento", "Ana, Bia, Caio e Davi ocupam os lugares 1 a 4, da esquerda para a direita. Ana não está nas pontas. Bia está logo à esquerda de Ana. Davi está à direita de Caio. O lugar 4 é de:", ["Davi", "Ana", "Bia", "Caio", "Não é possível saber"], "Se Ana está no 2, a ordem é Bia, Ana, Caio, Davi. Se está no 3, é Caio, Bia, Ana, Davi. Nos dois casos, Davi é o último.");
 
 /* ---------- CARTÕES: [matéria, pergunta, resposta] ---------- */
 const CARTOES = [
@@ -305,7 +339,17 @@ const CARTOES = [
   ["lg", "PEI, PDI e Plano de Ação da UFPE", "Até 15 anos, 5 anos e anual."],
   ["lg", "Acumulação do professor desde a EC 138/2025", "Um cargo de professor com outro de qualquer natureza, com horário compatível."],
   ["lg", "PNSST: Fundacentro, INSS e lista de doenças", "Trabalho e Emprego; Previdência Social; Saúde."],
-  ["lg", "SIPAC: apensar e anexar", "Apensar é temporário. Anexar é definitivo."]
+  ["lg", "SIPAC: apensar e anexar", "Apensar é temporário. Anexar é definitivo."],
+  ["rl", "Dízima 0,272727... em fração", "27/99 = 3/11. Um 9 para cada algarismo do período."],
+  ["rl", "Preço com x% de desconto: como achar o original?", "Divida pelo fator. Com 15% de desconto, divida por 0,85."],
+  ["rl", "Graus que cada ponteiro anda por minuto", "Minutos: 6°. Horas: 0,5°."],
+  ["rl", "Posição na fila contada dos dois lados", "Total = posição do início + posição do fim − 1."],
+  ["rl", "Garantir uma de cada cor: qual é o pior caso?", "Saem todas as bolas das cores mais numerosas. Some 1."],
+  ["rl", "Achar o n-ésimo símbolo de um ciclo", "Resto de n pelo tamanho do ciclo. Resto 0 é o último."],
+  ["rl", "Duas falas se contradizem e só um mente", "O mentiroso é um dos dois. Todos os outros dizem a verdade."],
+  ["rl", "Negação de “nenhum A é B”", "Algum A é B."],
+  ["rl", "Algum A é B, e nenhum B é C. O que se conclui?", "Algum A não é C."],
+  ["rl", "Escala 1:250: 1 cm do desenho vale quanto?", "250 cm reais, ou 2,5 m."]
 ];
 
 const PROVAS = [
