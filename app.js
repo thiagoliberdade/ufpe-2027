@@ -21,7 +21,27 @@ const ROTA = { es: "especificos", pt: "portugues", lg: "legislacao", rl: "logica
 
 /* ---------- Dia a dia ---------- */
 const PROVA = dataDe("2027-01-24"); let aberto = null;
-const tarefas = p => p[1] === "tema" ? [["Cartões vencidos e erros anteriores", "Revisão, 20 min"], [TEMA[p[2]].nome, MAT[TEMA[p[2]].m].nome + ", 70 min", TEMA[p[2]]], [TEMA[p[3]].nome, MAT[TEMA[p[3]].m].nome + ", 70 min", TEMA[p[3]]], ["Anotar os erros e rever as explicações", "Fechamento, 20 min"]] : (p[3] || []).map(x => [x]);
+/* cada tarefa: [texto, detalhe, destinos]. Os destinos viram links em destino() */
+const tarefas = p => { if (p[1] !== "tema") return (p[3] || []).map(x => Array.isArray(x) ? [x[0], "", x[1]] : [x]);
+  const a = TEMA[p[2]], b = TEMA[p[3]], est = t => [t.nome, MAT[t.m].nome + ", 70 min", "tema:" + t.id];
+  return [["Cartões vencidos e erros anteriores", "Revisão, 20 min", "cartoes erros"], est(a), est(b), ["Anotar os erros e rever as explicações", "Fechamento, 20 min", [...new Set([a.m, b.m])].map(m => "erros:" + m).join(" ")]]; };
+const FADE = "https://www.fadeconcursos.org.br/concursoufpe2026", SUF = { aulas: ["Aulas", ""], visuais: ["Visuais", "-visuais"], erros: ["Erros", "-treinar-erros"], cartoes: ["Cartões", "-cartoes"] };
+const nErros = m => Q.filter(q => q.m === m && E.r[q.id] && !E.r[q.id][2]).length;
+/* até cinco temas com menor acerto entre os já respondidos, abaixo do limite em % */
+const fracos = lim => Object.values(TEMA).map(t => { const s = doTema(t).reduce((s, q) => { const r = E.r[q.id]; return r ? [s[0] + r[0], s[1] + r[0] + r[1]] : s; }, [0, 0]); return { t, n: s[1], v: s[1] ? 100 * s[0] / s[1] : 100 }; }).filter(x => x.n && x.v < lim).sort((a, b) => a.v - b.v).slice(0, 5);
+/* um destino vira [rótulo do grupo, [[texto, endereço]]] */
+function destino(x) {
+  const [k, v] = x.split(":"), mats = Object.keys(ROTA);
+  if (k === "tema") { const r = "#" + ROTA[TEMA[v].m]; return ["", [["Estudar", `${r}-aula-${v}`], ["Treinar", `${r}-treinar-${v}`]]]; }
+  if (k === "simulado") return ["", [["Abrir simulado", "#simulado"]]];
+  if (k === "fade") return ["", [["Site da FADE", FADE]]];
+  if (k === "prova") return ["", [[/\.pdf$/.test(PROVAS[v][2]) ? "Abrir prova" : "Procurar na lista de provas", PROVAS[v][2]]]];
+  if (k === "gabarito") return ["", [["Gabarito", PROVAS[v][3]]]];
+  if (k === "fracos") { const l = fracos(+v || 100); return l.length ? ["Mais fracos até agora", l.map(x => [`${x.t.nome} (${num(x.v, 0)}%)`, `#${ROTA[x.t.m]}-aula-${x.t.id}`])] : Object.keys(E.r).length ? destino("aulas") : ["Responda questões para ver seus temas fracos", [["Abrir simulado", "#simulado"]]]; }
+  if (v) return ["", [[`${SUF[k][0]} de ${MAT[v].nome}`, `#${ROTA[v]}${SUF[k][1]}`]]];
+  return [SUF[k][0], mats.filter(m => k !== "erros" || nErros(m)).map(m => [MAT[m].nome + (k === "erros" ? ` (${nErros(m)})` : ""), `#${ROTA[m]}${SUF[k][1]}`])];
+}
+const links = s => { const g = s ? s.split(" ").map(destino).filter(x => x[1].length) : []; return g.length ? `<div class="ir">${g.map(([r, l]) => `<div>${r ? `<span>${r}:</span>` : ""}${l.map(([t, u]) => `<a href="${esc(u)}"${u[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${esc(t)}</a>`).join("")}</div>`).join("")}</div>` : ""; };
 const feitas = p => (E.d[p[0]] || []).filter(Boolean).length;
 function pintaDia() {
   const h = hoje(), f = dias(h, PROVA), ini = dias(h, dataDe(PLANO[0][0])), est = PLANO.filter(p => p[1] === "tema" || p[1] === "prova");
@@ -34,7 +54,7 @@ function pintaDia() {
     const d = dataDe(p[0]), n = dias(d, PROVA), quando = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }).replace("-feira", ""), hj = dias(h, d) === 0;
     if (p[1] === "folga") return `<div class="folga"><span class="n">Folga</span><span>${quando}</span></div>`;
     const t = tarefas(p), k = feitas(p), i = est.indexOf(p), tit = p[1] === "tema" ? [p[2], p[3]].map(x => `<span style="--t:var(--${MAT[TEMA[x].m].tinta})">${esc(TEMA[x].nome)}</span>`).join("") : esc(p[2]);
-    return `<details data-d="${p[0]}" ${p[0] === aberto ? "open" : ""}><summary class="${hj ? "hj" : ""}"><span class="n">${n}</span><span><span class="d">${hj ? "Hoje, " : ""}${quando}${i >= 0 ? `, dia ${i + 1}` : ""}</span><span class="tt">${tit}</span></span><span class="fe">${k}/${t.length}</span></summary><ul class="tar">${t.map((x, j) => `<li><label for="t-${p[0]}-${j}"><input type="checkbox" id="t-${p[0]}-${j}" data-j="${j}" ${(E.d[p[0]] || [])[j] ? "checked" : ""}><span><b>${esc(x[0])}</b>${x[1] ? `<small>${x[1]}</small>` : ""}</span></label>${x[2] ? `<a href="#${ROTA[x[2].m]}-aula-${x[2].id}">Estudar</a>` : ""}</li>`).join("")}</ul></details>`;
+    return `<details data-d="${p[0]}" ${p[0] === aberto ? "open" : ""}><summary class="${hj ? "hj" : ""}"><span class="n">${n}</span><span><span class="d">${hj ? "Hoje, " : ""}${quando}${i >= 0 ? `, dia ${i + 1}` : ""}</span><span class="tt">${tit}</span></span><span class="fe">${k}/${t.length}</span></summary><ul class="tar">${t.map((x, j) => `<li><label for="t-${p[0]}-${j}"><input type="checkbox" id="t-${p[0]}-${j}" data-j="${j}" ${(E.d[p[0]] || [])[j] ? "checked" : ""}><span><b>${esc(x[0])}</b>${x[1] ? `<small>${x[1]}</small>` : ""}</span></label>${links(x[2])}</li>`).join("")}</ul></details>`;
   }).join("");
 }
 $("lista").onchange = e => { const de = e.target.closest("details"), k = de.dataset.d, p = PLANO.find(x => x[0] === k), a = E.d[k] || []; for (let i = 0; i < tarefas(p).length; i++) a[i] = a[i] || 0; a[e.target.dataset.j] = e.target.checked ? 1 : 0; E.d[k] = a; salvar(); de.querySelector(".fe").textContent = feitas(p) + "/" + tarefas(p).length; };
@@ -264,6 +284,7 @@ function rota() {
   if (v === "dia") pintaDia(); if (v === "simulado") pintaSim();
   if (m) {
     if (m !== M) { M = m; if (!TEMAS[M].some(t => t[0] === filtro)) filtro = "tudo"; fila = []; at = null; ci = null; }
+    if (s === "treinar" && (z === "erros" || TEMA[z]?.m === M)) { filtro = z; fila = []; at = null; }
     $("topo").style.cssText = `--t:var(--${MAT[M].tinta});--tx:${TX[M]}`; $("mT").textContent = M === "rl" ? "Raciocínio Lógico" : M === "es" ? "Conhecimentos Específicos" : MAT[M].nome; $("mD").textContent = `${MAT[M].peso} das 60 questões, ${num(MAT[M].peso / 60 * 100)} pontos de 100`;
     $("sub").innerHTML = Object.entries(ABAS).map(([k, n]) => `<a href="#${b}${k === "estudar" ? "" : "-" + k}" aria-current="${k === ab || (aula && k === "estudar")}">${n}</a>`).join("");
     devolve(); for (const k of ["aula", ...Object.keys(ABAS)]) $("p-" + k).hidden = k !== ab; $("v-mat").style.cssText = $("topo").style.cssText; $("topo").hidden = !!aula;

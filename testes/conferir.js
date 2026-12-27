@@ -1,7 +1,9 @@
 const fs=require("fs");process.chdir(__dirname+"/..");
-eval(["dados","conteudo","aulas-es","aulas-pt","aulas-lg","aulas-rl"].map(x=>fs.readFileSync(x+".js","utf8")).join("\n")+";globalThis.A=AULAS;globalThis.T=TEMAS");
+eval(["dados","conteudo","aulas-es","aulas-pt","aulas-lg","aulas-rl"].map(x=>fs.readFileSync(x+".js","utf8")).join("\n")+";globalThis.P=PLANO;globalThis.PV=PROVAS;globalThis.A=AULAS;globalThis.T=TEMAS");
 const ids=Object.values(T).flat().map(t=>t[0]);console.log(ids.filter(i=>!A[i]),Object.keys(A).length);
 const h=fs.readFileSync("index.html","utf8"),vs=[...h.matchAll(/data-v="([^"]+)"/g)].map(m=>m[1]);const c={},us=new Set;
 for(const k in A)for(const b of A[k].b){c[b[0]]=(c[b[0]]||0)+1;if(b[0]=="v"){us.add(b[1]);if(!vs.includes(b[1]))console.log("visual?",k,b[1])}
 if(b[0]=="t"&&b[3].some(r=>r.length!=b[2].length))console.log("tabela",k,b[1]);if(b[0]=="o"&&b[3].some(i=>!b[2][i[1]]))console.log("classif",k);if(b[0]=="r"&&(!Array.isArray(b[2])||!b[3]))console.log("r",k)}
 console.log(c,"visuais sem aula:",vs.filter(v=>!us.has(v)));
+for(const p of P)for(const t of Array.isArray(p[3])?p[3]:[])if(Array.isArray(t))for(const d of t[1].split(" ")){const[k,v]=d.split(":");
+if(!(/^(simulado|fade|fracos(:\d+)?|(aulas|visuais|erros|cartoes)(:(es|pt|lg|rl))?)$/.test(d)||(k=="prova"&&PV[v]?.[2])||(k=="gabarito"&&PV[v]?.[3])))console.log("link do plano?",p[0],d)}
