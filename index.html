@@ -12,6 +12,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f4f4f4);--sub:light-dark(#555,#b5b5b5);--line:light-dark(#d9d9d9,#3a3a3a);--soft:light-dark(#f2f2f2,#1f1f1f);
 --c:#00a3e0;--m:#e6007e;--y:#ffe500;--k:light-dark(#111,#f4f4f4);--mt:light-dark(#c4006b,#ff6bb5);--ok:light-dark(#00699a,#5fd0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Simulado e Desempenho são sempre papel branco, mesmo no tema escuro: as cores com light-dark() acompanham sozinhas */
+:root:has(:is(#v-simulado,#v-desempenho):not([hidden])){color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{font-stretch:118%;font-weight:800;line-height:1.08;margin:0 0 12px;text-wrap:balance}
@@ -192,7 +194,7 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 @media(max-width:640px){.escolha{grid-template-columns:1fr}.rel{top:0}.pq{scroll-margin-top:120px}}
 </style>
 <div class="band" id="sim"></div>
-<div class="band" id="provas" style="background:var(--soft)"><h2>Provas para resolver</h2><p>“Resolver aqui” traz as questões no site. “Marcar respostas” traz uma folha clicável para usar com o PDF aberto. As duas corrigem pelo gabarito.</p><ul class="lp" id="lp"></ul></div>
+<div class="band" id="provas" style="border-top:2px solid var(--ink)"><h2>Provas para resolver</h2><p>“Resolver aqui” traz as questões no site. “Marcar respostas” traz uma folha clicável para usar com o PDF aberto. As duas corrigem pelo gabarito.</p><ul class="lp" id="lp"></ul></div>
 </section>
 <section id="v-desempenho" hidden>
 <style>
@@ -214,6 +216,11 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 .traco{display:inline-block;width:24px;border-top:2px dashed var(--sub);vertical-align:4px;margin-right:4px}
 .hs{list-style:none;padding:0;margin:0 0 24px;max-width:760px}.hs a{display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid var(--line);padding:10px 0;text-decoration:none}.hs span{min-width:0;overflow-wrap:anywhere}.hs a>b{flex:none}.hs small{display:block;color:var(--sub);font-size:14px}.hs a>b{font-size:24px;font-weight:900}.hs span b{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:640px){.sub.cinco a{font-size:14px;font-stretch:80%}}
+/* contornos visíveis no fundo branco (3:1 ou mais). O :where não pesa, então os estados sel, certa e errada continuam valendo */
+:where(#v-simulado) :is(.ops,.num5,.grade) button{border-color:#767676}
+.bar span,.trilho{box-shadow:inset 0 0 0 1px #767676}.bar i,.trilho i{box-shadow:inset 0 0 0 1px #767676,inset -2px 0 var(--ink)}
+.fatias .bc,.leg .bc{background:#8a8a8a}
+:is(#v-simulado,#v-desempenho) :focus-visible{outline-color:var(--ok)}
 </style>
 <div class="sub cinco" id="subD"></div>
 <div class="band" id="des"></div>
