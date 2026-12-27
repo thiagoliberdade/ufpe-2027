@@ -42,23 +42,25 @@ rl: [
 ]
 };
 
-/* Um item por data. e: tipo (tema, prova, folga, revisao, dia). a e b: temas do dia */
+/* Um item por data. e: tipo (tema, prova, folga, revisao, dia). a e b: temas do dia.
+   Tarefa com link: ["texto", "destinos"]. Destinos, separados por espaço: simulado, fade, fracos ou fracos:60 (acerto máximo),
+   prova:N e gabarito:N (posição em PROVAS), e aulas, visuais, erros ou cartoes, sozinhos ou com a matéria (erros:pt) */
 const PLANO = [
- ["2026-12-28", "prova", "Diagnóstico", ["Prova UFPE 2015: questões 31 a 56, sem Flash e Windows 8", "Português da prova 2015", "Um simulado rápido deste site", "Anotar os cinco temas mais fracos"]],
+ ["2026-12-28", "prova", "Diagnóstico", [["Prova UFPE 2015: questões 31 a 56, sem Flash e Windows 8", "prova:0 gabarito:0"], ["Português da prova 2015", "prova:0 gabarito:0"], ["Um simulado rápido deste site", "simulado"], ["Anotar os cinco temas mais fracos", "fracos"]]],
  ["2026-12-29", "tema", "es1", "pt1"], ["2026-12-30", "tema", "es2", "lg1"],
  ["2026-12-31", "folga"], ["2027-01-01", "folga"],
  ["2027-01-02", "tema", "es3", "pt2"], ["2027-01-03", "tema", "es4", "lg2"], ["2027-01-04", "tema", "es6", "rl1"],
  ["2027-01-05", "tema", "es7", "lg3"], ["2027-01-06", "tema", "es8", "pt3"], ["2027-01-07", "tema", "pt6", "lg4"],
  ["2027-01-08", "tema", "es9", "pt7"], ["2027-01-09", "tema", "rl2", "lg5"],
- ["2027-01-10", "prova", "Simulado 2", ["Simulado completo do site, 60 questões", "Corrigir no mesmo dia", "Prova UFPE 2019: questões específicas", "Rever os temas com menos de 60% de acerto"]],
+ ["2027-01-10", "prova", "Simulado 2", [["Simulado completo do site, 60 questões", "simulado"], ["Corrigir no mesmo dia", "simulado erros"], ["Prova UFPE 2019: questões específicas", "prova:1"], ["Rever os temas com menos de 60% de acerto", "fracos:60"]]],
  ["2027-01-11", "tema", "es10", "pt4"], ["2027-01-12", "tema", "es5", "lg6"], ["2027-01-13", "tema", "es11", "rl3"],
  ["2027-01-14", "tema", "pt5", "lg7"], ["2027-01-15", "tema", "es12", "pt8"], ["2027-01-16", "tema", "rl4", "lg8"],
- ["2027-01-17", "prova", "Simulado 3", ["Simulado completo, das 9h15 às 13h15", "Preencher uma folha de respostas à mão", "Corrigir no mesmo dia", "Listar os cinco temas mais fracos"]],
- ["2027-01-18", "prova", "Fechar lacunas", ["Resolver a prova de Assistente em Administração, que a FADE divulga hoje: Português, Lógica e Legislação", "Corrigir pelo gabarito preliminar", "Rever os temas mais fracos", "Zerar os cartões vencidos"]],
- ["2027-01-19", "revisao", "Revisão de Português", ["Refazer os erros de Português", "Reler os oito resumos"]],
- ["2027-01-20", "revisao", "Revisão de Legislação", ["Refazer os erros de Legislação", "Baixar o Cartão de Inscrição, liberado de 20 a 23/01"]],
- ["2027-01-21", "revisao", "Revisão de Específicos", ["Refazer os erros de Específicos", "Rever os infográficos de impressão e cor"]],
- ["2027-01-22", "revisao", "Revisão de Lógica e cartões", ["Refazer os erros de Lógica", "Passar todos os cartões"]],
- ["2027-01-23", "revisao", "Véspera", ["Revisão de até 1 hora", "Separar documento, caneta e Cartão de Inscrição", "Conferir o local e o trajeto", "Dormir cedo"]],
+ ["2027-01-17", "prova", "Simulado 3", [["Simulado completo, das 9h15 às 13h15", "simulado"], "Preencher uma folha de respostas à mão", ["Corrigir no mesmo dia", "simulado erros"], ["Listar os cinco temas mais fracos", "fracos"]]],
+ ["2027-01-18", "prova", "Fechar lacunas", [["Resolver a prova de Assistente em Administração, que a FADE divulga hoje: Português, Lógica e Legislação", "fade"], ["Corrigir pelo gabarito preliminar", "fade"], ["Rever os temas mais fracos", "fracos"], ["Zerar os cartões vencidos", "cartoes"]]],
+ ["2027-01-19", "revisao", "Revisão de Português", [["Refazer os erros de Português", "erros:pt"], ["Reler os oito resumos", "aulas:pt"]]],
+ ["2027-01-20", "revisao", "Revisão de Legislação", [["Refazer os erros de Legislação", "erros:lg"], ["Baixar o Cartão de Inscrição, liberado de 20 a 23/01", "fade"]]],
+ ["2027-01-21", "revisao", "Revisão de Específicos", [["Refazer os erros de Específicos", "erros:es"], ["Rever os infográficos de impressão e cor", "visuais:es"]]],
+ ["2027-01-22", "revisao", "Revisão de Lógica e cartões", [["Refazer os erros de Lógica", "erros:rl"], ["Passar todos os cartões", "cartoes"]]],
+ ["2027-01-23", "revisao", "Véspera", [["Revisão de até 1 hora", "cartoes erros"], ["Separar documento, caneta e Cartão de Inscrição", "fade"], ["Conferir o local e o trajeto", "fade"], "Dormir cedo"]],
  ["2027-01-24", "dia", "Dia da prova", ["Chegar às 8h. Os portões fecham às 9h", "Ordem sugerida: Específicos 75 min, Português 75, Legislação 30, Lógica 25", "Reservar 35 min para dúvidas e folha de respostas"]]
 ];

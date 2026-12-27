@@ -56,7 +56,7 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 .tar{list-style:none;margin:0 0 18px;padding:0 0 0 calc(clamp(64px,13vw,110px) + 14px)}
 .tar li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);flex-wrap:wrap}
 .tar label{display:flex;gap:12px;padding:11px 0;cursor:pointer;flex:1 1 200px}.tar input{width:24px;height:24px;flex:none;accent-color:var(--m);margin:0}
-.tar small{display:block;color:var(--sub);font-size:14px}.tar a{font-weight:700;padding:12px 0}
+.tar small{display:block;color:var(--sub);font-size:14px}.ir{display:flex;flex-wrap:wrap;gap:0 18px;flex:1 1 100%;padding:0 0 8px 36px;margin-top:-10px}.ir div{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}.ir span{color:var(--sub);font-size:14px}.ir a{font-weight:700;padding:9px 0}
 @media(max-width:640px){.hero{grid-template-columns:1fr;gap:20px}.tubos{min-height:190px}.tar{padding-left:0}}
 </style>
 <div class="band hero">
@@ -65,7 +65,7 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
   <p>Domingo, 24 de janeiro de 2027. Portões das 8h às 9h, prova das 9h15 às 13h15.</p></div>
   <div class="tubos" id="tubos"></div>
 </div>
-<div class="band" style="padding-top:0"><h2>Contagem dia a dia</h2><p class="nota">O número grande é quanto falta para a prova. Toque em um dia para abrir as tarefas. Cada dia tem dois temas, de matérias diferentes.</p><div class="lista" id="lista"></div></div>
+<div class="band" style="padding-top:0"><h2>Contagem dia a dia</h2><p class="nota">O número grande é quanto falta para a prova. Toque em um dia para abrir as tarefas e nos links para ir direto a cada uma. Cada dia tem dois temas, de matérias diferentes.</p><div class="lista" id="lista"></div></div>
 <div class="band"><h3>Levar o progresso para outro aparelho</h3>
   <p class="nota">O progresso fica salvo só neste navegador. Copie o código aqui e cole no outro aparelho.</p>
   <div class="fila"><button id="bCopiar">Copiar código</button><button id="bColar">Usar código colado</button><span id="bMsg" role="status" class="nota"></span></div>
