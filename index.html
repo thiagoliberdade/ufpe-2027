@@ -36,8 +36,9 @@ nav{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:2px solid
 nav a{flex:0 1 150px;text-align:center;padding:13px 2px 10px;text-decoration:none;font-weight:700;font-size:15px;border-bottom:5px solid transparent;white-space:nowrap}
 nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 @media(max-width:640px){nav{position:fixed;inset:auto 0 0;border:0;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}nav a{font:700 13px Archivo,"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-stretch:72%;border:0;border-top:5px solid transparent;padding:10px 0 13px;flex:1 1 auto}body{padding-bottom:72px}}
+@media(max-width:430px){nav a{font-size:12px;font-stretch:62%}}
 </style>
-<nav aria-label="Seções"><a href="#dia">Dia a dia</a><a href="#especificos" style="--t:var(--m)">Específicos</a><a href="#portugues" style="--t:var(--c)">Português</a><a href="#legislacao" style="--t:var(--k)">Legislação</a><a href="#logica" style="--t:var(--y)">Lógica</a><a href="#simulado">Simulado</a></nav>
+<nav aria-label="Seções"><a href="#dia">Dia a dia</a><a href="#especificos" style="--t:var(--m)">Específicos</a><a href="#portugues" style="--t:var(--c)">Português</a><a href="#legislacao" style="--t:var(--k)">Legislação</a><a href="#logica" style="--t:var(--y)">Lógica</a><a href="#simulado">Simulado</a><a href="#desempenho">Desempenho</a></nav>
 
 <main>
 <div class="band volta" data-volta hidden><a class="bv" href="#dia">← Voltar ao início</a></div>
@@ -160,7 +161,7 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 .ops{display:grid;gap:8px;margin:0 0 16px}.ops button{display:flex;gap:12px;text-align:left;font-weight:500;border:1px solid var(--line);padding:12px 14px;line-height:1.4}
 .ops b{flex:none;width:1.2em}.ops button:hover:enabled{border-color:var(--ink)}.ops button:disabled{opacity:1}
 .ops .sel{border:2px solid var(--ink);background:var(--soft)}.ops .certa{background:var(--c);border-color:var(--c);color:#111;font-weight:700}.ops .errada{border:2px solid var(--mt);color:var(--mt);text-decoration:line-through}
-.porque{background:var(--soft);padding:14px 16px;margin:0 0 16px}.porque b{display:block}
+.porque{background:var(--soft);padding:14px 16px;margin:0 0 16px}.porque b{display:block}.porque p{margin:6px 0 0;overflow-wrap:anywhere}
 .chip{display:inline-block;padding:3px 9px;font-size:14px;font-weight:700;margin-bottom:12px}
 .chip.m{background:var(--m);color:#fff}.chip.c{background:var(--c);color:#111}.chip.y{background:var(--y);color:#111}.chip.k{background:var(--k);color:var(--bg)}
 .parte{font-size:26px;margin:34px 0 8px}.q div.apoio{white-space:pre-line}.q div.apoio,.q .enun,.q .ops span{overflow-wrap:anywhere;min-width:0}.q img,.fig svg{display:block;width:100%;height:auto;max-width:480px}.q img{margin:0 0 12px}.q .ops img{width:44px;height:44px;margin:0}.fig{margin:0 0 16px}.fig text{fill:var(--ink);font:600 14px Archivo,Arial}.fig table{border-collapse:collapse;max-width:480px;width:100%;font-size:15px}.fig th,.fig td{border:1px solid var(--line);padding:6px 10px;text-align:left}.reler{margin:0 0 14px}.reler summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
@@ -182,9 +183,9 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 .rel{position:sticky;top:51px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:8px 0;border-bottom:2px solid var(--ink);margin-bottom:18px;z-index:4;font-weight:700}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:18px 0}.grade button{padding:0;border:1px solid var(--line);font-size:14px}.grade .f{background:var(--ink);color:var(--bg)}.grade .a{outline:3px solid var(--m)}
 .rel [data-fecha]{padding:4px 14px}.aberta{border:3px solid var(--m);padding:18px;margin:0 0 22px}.aberta h2{font-size:24px;margin-bottom:6px}.aberta p:last-child{margin:10px 0 0;font-weight:700}.aberta p:empty{display:none}
-.placar{font-size:clamp(80px,17vw,170px);font-weight:900;font-stretch:125%;line-height:.9;letter-spacing:-.04em}
+.placar{font-size:clamp(80px,17vw,170px);font-weight:900;font-stretch:125%;line-height:.9;letter-spacing:-.04em;padding-bottom:.1em}
 .bar{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;margin:8px 0}.bar span{background:var(--soft);height:26px;display:block}.bar i{display:block;height:100%}
-.pq{border-top:2px solid var(--ink);padding:20px 0 10px;scroll-margin-top:172px}.pq h2{font-size:20px;margin-bottom:8px}.q .enun{white-space:pre-line}.lp .bt{margin-top:8px}.hist small{display:block;font-weight:500;line-height:1.25}
+.pq{border-top:2px solid var(--ink);padding:20px 0 10px;scroll-margin-top:172px}.pq h2{font-size:20px;margin-bottom:8px}.q .enun{white-space:pre-line}.lp .bt{margin-top:8px}
 .folha .pq{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.folha .pq h2{font-size:17px;margin:0}.folha h2.parte{font-size:22px;margin:26px 0 8px}.folha .ops{grid-template-columns:repeat(5,1fr);gap:5px;margin:0}.folha .ops button{justify-content:center;padding:8px 0}.folha .ops b{width:auto}.gab a{display:flex;flex-direction:column;align-items:center;min-height:44px;justify-content:center;text-decoration:none;font-weight:800;line-height:1.15;border:2px solid var(--mt)}.gab a.ce{background:var(--c);border-color:var(--c);color:#111}.gab a.er{color:var(--mt)}.gab small{font-size:12px;font-weight:600}
 .lp{list-style:none;padding:0;margin:0}.lp li{border-top:1px solid var(--line);padding:14px 0}
 @media(max-width:640px){.escolha{grid-template-columns:1fr}.rel{top:0}.pq{scroll-margin-top:120px}}
@@ -192,16 +193,42 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 <div class="band" id="sim"></div>
 <div class="band" id="provas" style="background:var(--soft)"><h2>Provas para resolver</h2><p>“Resolver aqui” traz as questões no site. “Marcar respostas” traz uma folha clicável para usar com o PDF aberto. As duas corrigem pelo gabarito.</p><ul class="lp" id="lp"></ul></div>
 </section>
+<section id="v-desempenho" hidden>
+<style>
+/* análise de desempenho */
+#sim h2,#des h2{margin-top:34px}#sim .pq h2{margin-top:0}
+.sub.cinco{grid-template-columns:repeat(5,1fr)}.lm{display:block;text-decoration:none}.lm .bar{margin:0;padding:9px 0}.lm .bar b:first-child{text-decoration:underline;text-underline-offset:3px}
+.fatias{display:flex;gap:2px;height:24px;max-width:760px}.fatias i{min-width:4px}.fatias i:first-child{border-radius:4px 0 0 4px}.fatias i:last-child{border-radius:0 4px 4px 0}
+.fatias .ce,.leg .ce,.bolas .ce,.trilho i{background:var(--c)}.fatias .er,.leg .er{background:var(--m)}.fatias .bc,.leg .bc{background:var(--line)}
+.leg{list-style:none;padding:0;margin:10px 0 14px;display:flex;flex-wrap:wrap;gap:4px 20px}.leg i{display:inline-block;width:12px;height:12px;margin-right:7px}
+.bar{max-width:760px}.bar span{position:relative}.bar em,.tique{width:3px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}.bar em{position:absolute;top:-4px;bottom:-4px;margin-left:-1px}.tique{display:inline-block;height:14px;vertical-align:-2px;margin:0 6px 0 2px}
+.rev{list-style:none;padding:0;margin:0;max-width:760px}.rev li{border-top:1px solid var(--line);padding:12px 0 4px;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center}.rev li>b{line-height:1.3}.rev small{grid-column:1;color:var(--sub);font-size:14px}
+.bolas,.trilho{grid-column:1/-1;margin-top:6px}.bolas{display:flex;flex-wrap:wrap;gap:4px}.bolas i{width:14px;height:14px;border-radius:50%;border:2px solid var(--sub)}.bolas .ce{border-color:var(--c)}.trilho{background:var(--soft);height:12px;display:block}.trilho i{display:block;height:100%;border-radius:0 4px 4px 0}
+.ir2{grid-column:1;display:flex;gap:20px}.ir2 a{font-weight:700;padding:10px 0}
+.dest{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:760px;margin:0 0 10px}.dest>div{background:var(--soft);padding:16px 16px 6px;border-top:6px solid var(--m)}.dest .fo{border-color:var(--c)}.dest small{color:var(--sub);font-size:14px}.dest b{display:block;font-size:22px;line-height:1.2;font-weight:800;margin:2px 0 6px}.dest p{margin:0 0 4px}@media(max-width:640px){.dest{grid-template-columns:1fr}}
+.fichas{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px;margin:16px 0;max-width:760px}.fichas div{background:var(--soft);padding:14px}.fichas small{display:block;font-size:14px;line-height:1.3;color:var(--sub)}.fichas b{display:block;font-size:36px;font-weight:900;font-stretch:112%;line-height:1.2}
+.curva{display:grid;grid-template-columns:30px 1fr;height:200px;margin:22px 0 26px;max-width:760px}.eixo,.plano{position:relative}.eixo span{position:absolute;left:0;transform:translateY(50%);font-size:13px;line-height:1;color:var(--sub)}
+.plano svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.plano path{fill:none;vector-effect:non-scaling-stroke}.plano .g{stroke:var(--line);stroke-width:1}.plano .m{stroke:var(--sub);stroke-width:1.5;stroke-dasharray:6 4}.plano .l{stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.plano button{position:absolute;width:24px;height:44px;min-height:0;padding:0;border:0;background:none;transform:translate(-50%,50%)}.plano button::after{content:"";position:absolute;inset:50% auto auto 50%;width:10px;height:10px;margin:-7px;border-radius:50%;background:var(--ink);border:2px solid var(--bg)}.plano .a::after{background:var(--m);width:14px;height:14px;margin:-9px}
+.traco{display:inline-block;width:24px;border-top:2px dashed var(--sub);vertical-align:4px;margin-right:4px}
+.hs{list-style:none;padding:0;margin:0 0 24px;max-width:760px}.hs a{display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid var(--line);padding:10px 0;text-decoration:none}.hs span{min-width:0;overflow-wrap:anywhere}.hs a>b{flex:none}.hs small{display:block;color:var(--sub);font-size:14px}.hs a>b{font-size:24px;font-weight:900}.hs span b{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.sub.cinco a{font-size:14px;font-stretch:80%}}
+</style>
+<div class="sub cinco" id="subD"></div>
+<div class="band" id="des"></div>
+</section>
 <div class="band volta fimp" data-volta hidden><a class="bv" href="#dia">← Voltar ao início</a></div>
 </main>
 <footer class="band nota" style="border-top:2px solid var(--ink)">As aulas, as questões de treino e os cartões foram escritos para este site com base no programa do edital. Não são da FADE. As provas anteriores são das bancas que as aplicaram. A legislação foi conferida em textos salvos em agosto de 2026: confirme no Planalto e no site da UFPE antes da prova.</footer>
 <script src="dados.js"></script>
 <script src="provas.js"></script>
+<script src="porques.js"></script>
 <script src="conteudo.js"></script>
 <script src="aulas-es.js"></script>
 <script src="aulas-pt.js"></script>
 <script src="aulas-lg.js"></script>
 <script src="aulas-rl.js"></script>
+<script src="analise.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
