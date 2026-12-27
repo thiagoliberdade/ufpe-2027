@@ -17,4 +17,4 @@ Site de estudo para o concurso UFPE, cargo Desenhista de Artes Gráficas. São a
 2. Abra Settings, Pages.
 3. Em Branch, escolha `main` e `/ (root)` e salve.
 
-As questões são autorais, baseadas no programa do edital, e não são da FADE.
+As questões de treino são autorais, baseadas no programa do edital, e não são da FADE. As provas anteriores foram transcritas dos PDFs das bancas, com o gabarito oficial.
