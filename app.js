@@ -68,12 +68,6 @@ $("lista").onclick = e => { const s = e.target.closest("summary"); if (s) aberto
 $("bCopiar").onclick = async () => { const s = JSON.stringify(E); $("codigo").value = s; try { await navigator.clipboard.writeText(s); $("bMsg").textContent = "Código copiado."; } catch (e) { $("codigo").select(); $("bMsg").textContent = "Copie o texto selecionado abaixo."; } };
 $("bColar").onclick = () => { try { const n = JSON.parse($("codigo").value); if (!n || typeof n.r !== "object" || typeof n.c !== "object") throw 0; E = Object.assign({ l: {}, d: {}, r: {}, t: {}, c: {}, s: null, h: [] }, n); salvar(); aberto = null; pintaDia(); $("bMsg").textContent = "Progresso carregado."; } catch (e) { $("bMsg").textContent = "Código inválido. Cole o texto completo."; } };
 
-/* zerar pede um segundo toque e apaga tudo o que está salvo neste aparelho */
-let zera = false;
-const pintaZera = () => { $("bZerar").textContent = zera ? "Confirmar: apagar tudo" : "Zerar o site"; $("bNao").hidden = !zera; $("zMsg").textContent = zera ? "Isto apaga aulas concluídas, tarefas, respostas, cartões, resultados e prova em andamento. Não dá para desfazer." : ""; };
-$("bZerar").onclick = () => { if (!zera) { zera = true; return pintaZera(); } try { localStorage.removeItem(CH); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); location.reload(); };
-$("bNao").onclick = () => { zera = false; pintaZera(); $("bZerar").focus(); };
-
 /* ---------- Questão ---------- */
 /* provas: __trecho__ sai sublinhado; o texto de leitura abre inteiro só na primeira questão que o usa */
 const sub = s => esc(s).replace(/__(.+?)__/g, "<u>$1</u>");
@@ -382,7 +376,7 @@ function rota() {
   for (const n of ["dia", "mat", "simulado", "desempenho"]) $("v-" + n).hidden = n !== v;
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + (m ? b : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.querySelectorAll("[data-volta]").forEach(x => { x.hidden = v === "dia"; });
-  if (v === "dia") { zera = false; pintaZera(); pintaDia(); } if (v === "desempenho") pintaDes(s); if (v === "simulado") { const k = s === "prova" && PQ[z] ? z : null; if (k !== pedida) rev = null; if (k) fora = false; pedida = k; if (!fora) pos = 0; sair = larga = avisa = false; pintaSim(); }
+  if (v === "dia") pintaDia(); if (v === "desempenho") pintaDes(s); if (v === "simulado") { const k = s === "prova" && PQ[z] ? z : null; if (k !== pedida) rev = null; if (k) fora = false; pedida = k; if (!fora) pos = 0; sair = larga = avisa = false; pintaSim(); }
   if (m) {
     if (m !== M) { M = m; if (!TEMAS[M].some(t => t[0] === filtro)) filtro = "tudo"; rod = []; ci = null; }
     if (s === "treinar" && (z === "erros" || TEMA[z]?.m === M)) { filtro = z; rod = []; }
