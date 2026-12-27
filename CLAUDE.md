@@ -21,6 +21,7 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - `analise.js`: infográfico de cada prova ou simulado concluído e as páginas da aba Desempenho. Lê só `E.h`, gravado em `termina()`. Itens antigos do histórico não têm `mt`, `te`, `b` nem `u`
 - `dados.js`: questões, cartões e lista de provas anteriores
 - `provas.js`: `PROVA_Q`, as provas que se resolvem no site. Alternativas na ordem do PDF e a certa em `certa` (`"X"` se a banca anulou). `sec` é a parte da prova, `m` só entra se for uma das quatro matérias, `apoio` é o texto de leitura (`PROVA_TEXTO`), `fig` a tabela ou figura e `depois` o enunciado que vem após ela; `__trecho__` sai sublinhado e a alternativa `"img/arquivo|descrição"` vira imagem. `PROVA_FOLHA` são as que têm só a folha de respostas com gabarito oficial, para usar com o PDF
+- `porques.js`: `PROVA_PORQUE`, as explicações das provas, uma por questão e escritas para o site. `[texto, ressalva]` quando o gabarito é discutível: a ressalva aparece como “Atenção” e o gabarito não muda
 - `img/`: imagens das provas anteriores
 - `conteudo.js`: `TEMAS` (resumo por tema) e `PLANO` (calendário)
 - `aulas-es.js`, `aulas-pt.js`, `aulas-lg.js`, `aulas-rl.js`: 12, 8, 8 e 4 aulas
@@ -62,4 +63,4 @@ node --check analise.js
 node testes/conferir.js
 ```
 
-O segundo comando deve mostrar `[] 32` e `visuais sem aula: []`, sem linhas de erro. Depois abra o site em largura de celular.
+O último comando deve mostrar `[] 32` e `visuais sem aula: []`, sem linhas de erro. Depois abra o site em largura de celular.
