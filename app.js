@@ -41,7 +41,7 @@ function destino(x) {
   if (k === "simulado") return ["", [["Abrir simulado", "#simulado"]]];
   if (k === "fade") return ["", [["Site da FADE", FADE]]];
   if ((k === "prova" || k === "gabarito") && PROVAS[v][4]) return ["", k === "prova" ? [[PROVA_FOLHA[PROVAS[v][4]] ? "Marcar respostas" : "Resolver aqui", "#simulado-prova-" + PROVAS[v][4]], ...(PROVA_FOLHA[PROVAS[v][4]] ? [["Abrir PDF", PROVAS[v][2]]] : [])] : []];
-  if (k === "prova") return ["", [[/\.pdf$/.test(PROVAS[v][2]) ? "Abrir prova" : "Procurar na lista de provas", PROVAS[v][2]]]];
+  if (k === "prova") return ["", [[/\.pdf$/.test(PROVAS[v][2]) ? "Abrir prova" : "Página da prova no PCI", PROVAS[v][2]]]];
   if (k === "gabarito") return ["", [["Gabarito", PROVAS[v][3]]]];
   if (k === "fracos") { const l = fracos(+v || 100); return l.length ? ["Mais fracos até agora", l.map(x => [`${x.t.nome} (${num(x.v, 0)}%)`, `#${ROTA[x.t.m]}-aula-${x.t.id}`])] : Object.keys(E.r).length ? destino("aulas") : ["Responda questões para ver seus temas fracos", [["Abrir simulado", "#simulado"]]]; }
   if (v) return ["", [[`${SUF[k][0]} de ${MAT[v].nome}`, `#${ROTA[v]}${SUF[k][1]}`]]];

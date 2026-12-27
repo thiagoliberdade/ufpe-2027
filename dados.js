@@ -356,9 +356,9 @@ const CARTOES = [
    A ordem não muda: PLANO aponta para a posição. */
 const PROVAS = [
   ["UFPE 2015, Desenhista de Artes Gráficas", "28/12, diagnóstico. Pule Flash e Windows 8.", "https://www.estudegratis.com.br/images/provas/33523-covest-copset-2015-ufpe-desenhista-de-artes-graficas-prova.pdf", "https://www.estudegratis.com.br/images/provas/33523-covest-copset-2015-ufpe-desenhista-de-artes-graficas-gabarito.pdf", "ufpe15"],
-  ["UFPE 2019, Desenhista de Artes Gráficas", "10/01, junto do simulado 2. Baixe pela lista do PCI Concursos.", "https://www.pciconcursos.com.br/provas/ufpe-medio"],
+  ["UFPE 2019, Desenhista de Artes Gráficas", "10/01, junto do simulado 2. Baixe a prova e o gabarito preliminar no PCI Concursos.", "https://www.pciconcursos.com.br/provas/download/desenhista-de-artes-graficas-ufpe-ufpe-2019"],
   ["UFG 2022, Desenhista de Artes Gráficas", "4 a 6/01: cor, impressão e acabamento.", "https://centrodeselecao.ufg.br/2022/concurso-tae-ufg/sistema/provas_gabaritos/provas/medio/DESENHISTA_ARTES_GRAFICAS.pdf", "https://centrodeselecao.ufg.br/2022/concurso-tae-ufg/sistema/provas_gabaritos/gabarito_final/medio/DESENHISTA%20DE%20ARTES%20GRAFICAS.pdf", "ufg22"],
-  ["UFV, Técnico em Artes Gráficas", "17/01: reforço do simulado 3.", "https://concursos.ufv.br/wp-content/uploads/2023/01/tecnicoartesgraficas.pdf"],
+  ["UFV 2014, Técnico em Artes Gráficas", "17/01: reforço do simulado 3.", "https://concursos.ufv.br/wp-content/uploads/2023/01/tecnicoartesgraficas.pdf", "https://concursos.ufv.br/wp-content/uploads/2023/01/GABARITO_TECNICO_EM_ARTES_GRAFICAS.pdf", "ufv14"],
   ["UFMG 2018, Técnico em Artes Gráficas", "Reforço de Específicos e Legislação.", "https://www2.ufmg.br/concursos/content/download/10961/90427/version/1/file/PROVA+Tecnico+em+Artes+Graficas.pdf"],
   ["UFRRJ 2018, Técnico em Artes Gráficas", "Reforço.", "https://servicos.ufrrj.br/concursos/editais/prova_tecnico_artes_graficas_30_2018.pdf"],
   ["Raciocínio Lógico no formato UFPE, 10 questões", "Lista de treino com gabarito comentado. Não é prova oficial.", "", "", "rl10"]

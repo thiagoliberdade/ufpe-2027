@@ -21,5 +21,6 @@ const PROVA_Q = {
    `partes`: [nome, última questão, matéria do site ou "" quando não há]. Para trazer o texto, troque a folha por uma entrada em PROVA_Q. */
 const PROVA_FOLHA = {
   ufpe15: { letras: 5, gab: "ADECEBCDEBBDEACDACBEEDBBCCDXEBEBADBACEEDABDBEBDDCBBCECAEABCE", partes: [["Português", 10, "pt"], ["Matemática", 20, ""], ["Informática", 30, ""], ["Específicos", 60, "es"]] },
-  ufg22: { letras: 4, gab: "BACDACBAADABCCBAADDCCADCABDCBACABACDBCBABCBCDBCBDA", partes: [["Português", 10, "pt"], ["Matemática", 20, ""], ["Universidade", 30, ""], ["Específicos", 50, "es"]] }
+  ufg22: { letras: 4, gab: "BACDACBAADABCCBAADDCCADCABDCBACABACDBCBABCBCDBCBDA", partes: [["Português", 10, "pt"], ["Matemática", 20, ""], ["Universidade", 30, ""], ["Específicos", 50, "es"]] },
+  ufv14: { letras: 4, gab: "ACCBBCDDAAABCDBDBADCBDCCADABDDDXABBBCACC", partes: [["Português", 15, "pt"], ["Específicos", 40, "es"]] }
 };
