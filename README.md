@@ -1,4 +1,4 @@
-# Prova de cor: UFPE 2027
+# Prancheta UFPE 2027
 
 Site de estudo para o concurso UFPE, cargo Desenhista de Artes Gráficas. São arquivos estáticos, sem instalação.
 
