@@ -1,5 +1,5 @@
 const fs=require("fs");process.chdir(__dirname+"/..");
-eval(["dados","provas","porques","conteudo","aulas-es","aulas-pt","aulas-lg","aulas-rl"].map(x=>fs.readFileSync(x+".js","utf8")).join("\n")+";globalThis.P=PLANO;globalThis.PV=PROVAS;globalThis.PQ=PROVA_Q;globalThis.PF=PROVA_FOLHA;globalThis.PP=PROVA_PORQUE;globalThis.A=AULAS;globalThis.T=TEMAS");
+eval(["dados","provas","final","porques","conteudo","aulas-es","aulas-pt","aulas-lg","aulas-rl"].map(x=>fs.readFileSync(x+".js","utf8")).join("\n")+";globalThis.P=PLANO;globalThis.PV=PROVAS;globalThis.PQ=PROVA_Q;globalThis.PF=PROVA_FOLHA;globalThis.PP=PROVA_PORQUE;globalThis.A=AULAS;globalThis.T=TEMAS");
 const ids=Object.values(T).flat().map(t=>t[0]);console.log(ids.filter(i=>!A[i]),Object.keys(A).length);
 const h=fs.readFileSync("index.html","utf8"),vs=[...h.matchAll(/data-v="([^"]+)"/g)].map(m=>m[1]);const c={},us=new Set;
 for(const k in A)for(const b of A[k].b){c[b[0]]=(c[b[0]]||0)+1;if(b[0]=="v"){us.add(b[1]);if(!vs.includes(b[1]))console.log("visual?",k,b[1])}
