@@ -1,6 +1,9 @@
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-const CH = "ufpe2027", LET = "ABCDE", porId = Object.fromEntries(Q.map(x => [x.id, x]));
+const CH = "ufpe2027", LET = "ABCDE", PQ = {};
+/* Provas do site: guardam a alternativa certa na posição 0, como em Q. `p` devolve a ordem do PDF. */
+for (const k in PROVA_Q) PQ[k] = PROVA_Q[k].map((x, i) => { const c = LET.indexOf(x.certa); return { ...x, id: `p-${k}-${i + 1}`, n: i + 1, ops: [x.ops[c], ...x.ops.filter((_, j) => j !== c)], p: x.ops.map((_, j) => j === c ? 0 : j < c ? j + 1 : j) }; });
+const TODAS = [...Q, ...Object.values(PQ).flat()], porId = Object.fromEntries(TODAS.map(x => [x.id, x])), nomeProva = t => PROVAS.find(p => p[4] && "prova-" + p[4] === t)?.[0];
 /* d: tarefas por data, r: respostas {id:[acertos, erros, última certa?]}, t: tarefas {dia:[...]}, c: cartões {i:[caixa, data]}, s: simulado aberto, h: histórico */
 let E = { l: {}, d: {}, r: {}, t: {}, c: {}, s: null, h: [] };
 try { E = Object.assign(E, JSON.parse(localStorage.getItem(CH) || "{}")); } catch (e) {}
@@ -28,13 +31,14 @@ const tarefas = p => { if (p[1] !== "tema") return (p[3] || []).map(x => Array.i
 const FADE = "https://www.fadeconcursos.org.br/concursoufpe2026", SUF = { aulas: ["Aulas", ""], visuais: ["Visuais", "-visuais"], erros: ["Erros", "-treinar-erros"], cartoes: ["Cartões", "-cartoes"] };
 const nErros = m => Q.filter(q => q.m === m && E.r[q.id] && !E.r[q.id][2]).length;
 /* até cinco temas com menor acerto entre os já respondidos, abaixo do limite em % */
-const fracos = lim => Object.values(TEMA).map(t => { const s = doTema(t).reduce((s, q) => { const r = E.r[q.id]; return r ? [s[0] + r[0], s[1] + r[0] + r[1]] : s; }, [0, 0]); return { t, n: s[1], v: s[1] ? 100 * s[0] / s[1] : 100 }; }).filter(x => x.n && x.v < lim).sort((a, b) => a.v - b.v).slice(0, 5);
+const fracos = lim => Object.values(TEMA).map(t => { const s = TODAS.filter(x => x.m === t.m && t.tags.includes(x.tema)).reduce((s, q) => { const r = E.r[q.id]; return r ? [s[0] + r[0], s[1] + r[0] + r[1]] : s; }, [0, 0]); return { t, n: s[1], v: s[1] ? 100 * s[0] / s[1] : 100 }; }).filter(x => x.n && x.v < lim).sort((a, b) => a.v - b.v).slice(0, 5);
 /* um destino vira [rótulo do grupo, [[texto, endereço]]] */
 function destino(x) {
   const [k, v] = x.split(":"), mats = Object.keys(ROTA);
   if (k === "tema") { const r = "#" + ROTA[TEMA[v].m]; return ["", [["Estudar", `${r}-aula-${v}`], ["Treinar", `${r}-treinar-${v}`]]]; }
   if (k === "simulado") return ["", [["Abrir simulado", "#simulado"]]];
   if (k === "fade") return ["", [["Site da FADE", FADE]]];
+  if ((k === "prova" || k === "gabarito") && PROVAS[v][4]) return ["", k === "prova" ? [["Resolver aqui", "#simulado-prova-" + PROVAS[v][4]]] : []];
   if (k === "prova") return ["", [[/\.pdf$/.test(PROVAS[v][2]) ? "Abrir prova" : "Procurar na lista de provas", PROVAS[v][2]]]];
   if (k === "gabarito") return ["", [["Gabarito", PROVAS[v][3]]]];
   if (k === "fracos") { const l = fracos(+v || 100); return l.length ? ["Mais fracos até agora", l.map(x => [`${x.t.nome} (${num(x.v, 0)}%)`, `#${ROTA[x.t.m]}-aula-${x.t.id}`])] : Object.keys(E.r).length ? destino("aulas") : ["Responda questões para ver seus temas fracos", [["Abrir simulado", "#simulado"]]]; }
@@ -63,7 +67,7 @@ $("bCopiar").onclick = async () => { const s = JSON.stringify(E); $("codigo").va
 $("bColar").onclick = () => { try { const n = JSON.parse($("codigo").value); if (!n || typeof n.r !== "object" || typeof n.c !== "object") throw 0; E = Object.assign({ l: {}, d: {}, r: {}, t: {}, c: {}, s: null, h: [] }, n); salvar(); aberto = null; pintaDia(); $("bMsg").textContent = "Progresso carregado."; } catch (e) { $("bMsg").textContent = "Código inválido. Cole o texto completo."; } };
 
 /* ---------- Questão ---------- */
-const questao = (x, perm, marcada, revela) => `${chip(x)}${x.apoio ? `<p class="apoio">${esc(x.apoio)}</p>` : ""}<p class="enun">${esc(x.texto)}</p><div class="ops">${perm.map((o, i) => `<button data-o="${o}" ${revela ? "disabled" : ""} class="${revela ? (o === 0 ? "certa" : o === marcada ? "errada" : "") : o === marcada ? "sel" : ""}"><b>${LET[i]}</b><span>${esc(x.ops[o])}</span></button>`).join("")}</div>`;
+const questao = (x, perm, marcada, revela) => `${x.n && !revela ? "" : chip(x)}${x.apoio ? `<p class="apoio">${esc(x.apoio)}</p>` : ""}<p class="enun">${esc(x.texto)}</p><div class="ops">${perm.map((o, i) => `<button data-o="${o}" ${revela ? "disabled" : ""} class="${revela ? (o === 0 ? "certa" : o === marcada ? "errada" : "") : o === marcada ? "sel" : ""}"><b>${LET[i]}</b><span>${esc(x.ops[o])}</span></button>`).join("")}</div>`;
 
 /* ---------- Matéria: estudar, visuais, treinar, cartões ---------- */
 let M = "es", filtro = "tudo", fila = [], at = null;
@@ -128,7 +132,9 @@ $("tq").onclick = e => { const b = e.target.closest("button"); if (!b) return; i
 
 /* ---------- Simulado ---------- */
 const TIPOS = { rapido: { n: { es: 6, pt: 5, lg: 3, rl: 1 }, min: 30 }, completo: { n: { es: 25, pt: 20, lg: 10, rl: 5 }, min: 240 } };
-let rev = null, sair = false;
+let rev = null, sair = false, larga = false, pedida = null;
+/* prova sem relógio: fim fica nulo e as respostas esperam até a pessoa submeter */
+function comecaProva(k) { const l = PQ[k]; E.s = { t: "prova-" + k, ids: l.map(x => x.id), p: l.map(x => x.p), a: l.map(() => null), i: 0, fim: null }; rev = null; sair = larga = false; salvar(); pintaSim(); scrollTo(0, 0); }
 function comeca(t) {
   const ids = Object.entries(TIPOS[t].n).flatMap(([m, n]) => { const s = mistura(Q.filter(x => x.m === m)).slice(0, n); return s.sort((a, b) => (a.apoio || "").localeCompare(b.apoio || "")).map(x => x.id); });
   E.s = { t, ids, p: ids.map(() => mistura([0, 1, 2, 3, 4])), a: ids.map(() => null), i: 0, fim: Date.now() + TIPOS[t].min * 6e4 }; rev = null; sair = false; salvar(); pintaSim(); scrollTo(0, 0);
@@ -137,28 +143,45 @@ function termina() {
   const s = E.s, mm = {}; s.ids.forEach((id, i) => { const m = porId[id].m; mm[m] ??= [0, 0]; mm[m][1]++; if (s.a[i] === 0) mm[m][0]++; if (s.a[i] !== null) marca(id, s.a[i] === 0); });
   const c = s.a.filter(a => a === 0).length; E.h.unshift({ d: Date.now(), t: s.t, c, n: s.ids.length, mm }); E.h = E.h.slice(0, 20); rev = { ...s, c, mm }; E.s = null; salvar(); pintaSim(); scrollTo(0, 0);
 }
-const relogio = () => { const s = E.s; if (!s) return; const r = s.fim - Date.now(); if (r <= 0) return termina(); const e = $("tempo"), t = Math.floor(r / 1000); if (e) e.textContent = `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
+const relogio = () => { const s = E.s; if (!s || !s.fim) return; const r = s.fim - Date.now(); if (r <= 0) return termina(); const e = $("tempo"), t = Math.floor(r / 1000); if (e) e.textContent = `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
 setInterval(relogio, 1000);
 const barras = mm => Object.entries(mm).map(([m, [c, n]]) => `<div class="bar"><b>${MAT[m].nome}</b><span><i style="width:${100 * c / n}%;background:var(--${MAT[m].tinta})"></i></span><b>${c}/${n}</b></div>`).join("");
 function pintaSim() {
   const s = E.s, el = $("sim"); $("provas").hidden = !!s;
+  if (s && !s.fim) {
+    const n = s.a.filter(a => a !== null).length, falta = s.ids.length - n;
+    el.innerHTML = `${pedida && "prova-" + pedida !== s.t ? '<p class="porque">Esta prova ainda está aberta. Submeta ou descarte para começar outra.</p>' : ""}<h1>${esc(nomeProva(s.t))}</h1><p>Sem limite de tempo. Suas respostas ficam salvas neste aparelho. Toque de novo em uma alternativa para desmarcar.</p><div class="rel"><span id="feitasP">${n} de ${s.ids.length} respondidas</span></div>
+    <div class="q">${s.ids.map((id, i) => `<div class="pq" id="pq-${i}" data-q="${i}"><h2>Questão ${i + 1}</h2>${questao(porId[id], s.p[i], s.a[i], false)}</div>`).join("")}
+    <div class="fila"><button class="cheio" data-fim>${sair ? `Confirmar com ${falta} em branco` : "Submeter e conferir gabarito"}</button><button data-larga>${larga ? "Confirmar: apagar respostas" : "Descartar prova"}</button></div><p class="nota" role="status">${sair ? "Faltam: " + s.a.map((a, i) => a === null ? i + 1 : 0).filter(Boolean).join(", ") + "." : ""}</p></div>`; return;
+  }
   if (s) {
     const x = porId[s.ids[s.i]], n = s.a.filter(a => a !== null).length;
     el.innerHTML = `<div class="rel"><span>Questão ${s.i + 1} de ${s.ids.length}</span><span id="tempo"></span></div><div class="q">${questao(x, s.p[s.i], s.a[s.i], false)}<div class="fila"><button data-n="-1" ${s.i ? "" : "disabled"}>Anterior</button><button class="cheio" data-n="1" ${s.i < s.ids.length - 1 ? "" : "disabled"}>Próxima</button><button data-fim>${sair ? `Confirmar: ${s.ids.length - n} em branco` : "Entregar"}</button></div><div class="grade">${s.a.map((a, i) => `<button data-i="${i}" aria-label="Questão ${i + 1}${a === null ? ", em branco" : ", respondida"}" class="${a === null ? "" : "f"} ${i === s.i ? "a" : ""}">${i + 1}</button>`).join("")}</div></div>`;
     relogio(); return;
   }
   if (rev) {
-    el.innerHTML = `<h1>Resultado</h1><div class="placar">${num(100 * rev.c / rev.ids.length)}</div><p>pontos de 100, com ${rev.c} acertos em ${rev.ids.length} questões.</p>${barras(rev.mm)}<div class="fila" style="margin:22px 0 30px"><button class="cheio" data-novo>Novo simulado</button></div><h2>Correção</h2><div class="q">${rev.ids.map((id, i) => `<div style="margin-bottom:34px"><b>${i + 1}. ${rev.a[i] === 0 ? "Certa" : rev.a[i] === null ? "Em branco" : "Errada"}</b><br>${questao(porId[id], rev.p[i], rev.a[i], true)}<div class="porque">${esc(porId[id].porque)}</div></div>`).join("")}</div>`; return;
+    el.innerHTML = `<h1>Resultado</h1>${nomeProva(rev.t) ? `<p><b>${esc(nomeProva(rev.t))}</b></p>` : ""}<div class="placar">${num(100 * rev.c / rev.ids.length)}</div><p>pontos de 100, com ${rev.c} acertos em ${rev.ids.length} questões.</p>${barras(rev.mm)}<div class="fila" style="margin:22px 0 30px">${nomeProva(rev.t) ? `<button class="cheio" data-prova="${rev.t.slice(6)}">Refazer</button><button data-novo>Voltar aos simulados</button>` : "<button class=\"cheio\" data-novo>Novo simulado</button>"}</div>${rev.ids[0].startsWith("p-") ? `<h2>Gabarito</h2><div class="grade gab">${rev.ids.map((id, i) => `<a href="#" data-vai="${i}" class="${rev.a[i] === 0 ? "ce" : "er"}" aria-label="Questão ${i + 1}, gabarito ${LET[rev.p[i].indexOf(0)]}, ${rev.a[i] === 0 ? "certa" : rev.a[i] === null ? "em branco" : "errada"}"><small>${i + 1}</small>${LET[rev.p[i].indexOf(0)]}</a>`).join("")}</div>` : ""}<h2>Correção</h2><div class="q">${rev.ids.map((id, i) => `<div id="cor-${i}" style="margin-bottom:34px;scroll-margin-top:60px"><b>${i + 1}. ${rev.a[i] === 0 ? "Certa" : rev.a[i] === null ? "Em branco" : "Errada"}</b><br>${questao(porId[id], rev.p[i], rev.a[i], true)}<div class="porque">${esc(porId[id].porque)}</div></div>`).join("")}</div>`; return;
   }
-  el.innerHTML = `<h1>Simulado</h1><p>As questões seguem a proporção do edital e são sorteadas do banco de ${Q.length} questões do site. O relógio continua se você sair da página.</p><div class="escolha"><div style="background:var(--c);color:#111"><b>15</b><p>questões em 30 minutos. Bom para o fim do dia.</p><button data-t="rapido" style="background:#111;color:#fff;border-color:#111">Começar o rápido</button></div><div style="background:var(--m);color:#fff"><b>60</b><p>questões em 4 horas, como na prova.</p><button data-t="completo" style="background:#fff;color:#111;border-color:#fff">Começar o completo</button></div></div>${E.h.length ? `<h2>Seus resultados</h2>${E.h.map(h => `<div class="bar"><b>${new Date(h.d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}, ${h.n}q</b><span><i style="width:${100 * h.c / h.n}%;background:var(--m)"></i></span><b>${num(100 * h.c / h.n)}</b></div>`).join("")}` : ""}`;
+  if (pedida) {
+    const p = PROVAS.find(x => x[4] === pedida);
+    el.innerHTML = `<h1>${esc(p[0])}</h1><p>${PQ[pedida].length} questões, na ordem do original. ${esc(p[1])}</p><p>Marque as alternativas e, no fim, toque em “Submeter e conferir gabarito”. Não há limite de tempo.</p><div class="fila"><button class="cheio" data-prova="${pedida}">Começar a prova</button><a href="#simulado">Voltar aos simulados</a></div>`; return;
+  }
+  el.innerHTML = `<h1>Simulado</h1><p>As questões seguem a proporção do edital e são sorteadas do banco de ${Q.length} questões do site. O relógio continua se você sair da página.</p><div class="escolha"><div style="background:var(--c);color:#111"><b>15</b><p>questões em 30 minutos. Bom para o fim do dia.</p><button data-t="rapido" style="background:#111;color:#fff;border-color:#111">Começar o rápido</button></div><div style="background:var(--m);color:#fff"><b>60</b><p>questões em 4 horas, como na prova.</p><button data-t="completo" style="background:#fff;color:#111;border-color:#fff">Começar o completo</button></div></div>${E.h.length ? `<h2>Seus resultados</h2>${E.h.map(h => `<div class="bar hist"><b>${new Date(h.d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}, ${h.n}q${nomeProva(h.t) ? `<small>${esc(nomeProva(h.t))}</small>` : ""}</b><span><i style="width:${100 * h.c / h.n}%;background:var(--m)"></i></span><b>${num(100 * h.c / h.n)}</b></div>`).join("")}` : ""}`;
 }
 $("sim").onclick = e => {
+  const g = e.target.closest("[data-vai]"); if (g) { e.preventDefault(); return $("cor-" + g.dataset.vai).scrollIntoView(); }
   const b = e.target.closest("button"), s = E.s; if (!b) return; const d = b.dataset;
-  if (d.t) return comeca(d.t); if ("novo" in d) { rev = null; pintaSim(); return scrollTo(0, 0); } if (!s) return;
-  if ("fim" in d) { if (sair || !s.a.includes(null)) { sair = false; return termina(); } sair = true; return pintaSim(); }
+  if (d.prova) return comecaProva(d.prova);
+  if (s && !s.fim) {
+    if ("larga" in d) { if (!larga) { larga = true; sair = false; return pintaSim(); } E.s = null; larga = false; salvar(); pintaSim(); return scrollTo(0, 0); }
+    if (d.o) { const c = b.closest("[data-q]"), i = +c.dataset.q; s.a[i] = s.a[i] === +d.o ? null : +d.o; salvar(); c.querySelectorAll("[data-o]").forEach(o => { const on = +o.dataset.o === s.a[i]; o.classList.toggle("sel", on); o.setAttribute("aria-pressed", on); }); $("feitasP").textContent = `${s.a.filter(a => a !== null).length} de ${s.ids.length} respondidas`; if (sair || larga) { sair = larga = false; const y = scrollY; pintaSim(); scrollTo(0, y); } return; }
+  }
+  if (d.t) return comeca(d.t); if ("novo" in d) { rev = null; if (pedida) location.hash = "simulado"; else { pintaSim(); scrollTo(0, 0); } return; } if (!s) return;
+  if ("fim" in d) { if (sair || !s.a.includes(null)) { sair = false; return termina(); } sair = true; larga = false; return pintaSim(); }
   sair = false; if (d.o) s.a[s.i] = s.a[s.i] === +d.o ? null : +d.o; if (d.n) s.i += +d.n; if (d.i) s.i = +d.i; salvar(); pintaSim(); if (d.n || d.i) scrollTo(0, 0);
 };
-$("lp").innerHTML = PROVAS.map(p => `<li><b><a href="${p[2]}" target="_blank" rel="noopener">${p[0]}</a></b>${p[3] ? ` · <a href="${p[3]}" target="_blank" rel="noopener">gabarito</a>` : ""}<br><span class="nota">${p[1]}</span></li>`).join("");
+/* primeiro as que abrem aqui; a posição em PROVAS não muda */
+$("lp").innerHTML = [...PROVAS].sort((a, b) => !!b[4] - !!a[4]).map(p => `<li><b>${p[4] ? esc(p[0]) : `<a href="${p[2]}" target="_blank" rel="noopener">${esc(p[0])}</a>`}</b>${p[3] && !p[4] ? ` · <a href="${p[3]}" target="_blank" rel="noopener">gabarito</a>` : ""}<br><span class="nota">${esc(p[1])}</span>${p[4] ? `<br><a class="bt" href="#simulado-prova-${p[4]}">Resolver aqui</a>` : ""}</li>`).join("");
 
 /* ---------- Cartões: caixas de 1, 3 e 7 dias ---------- */
 const INT = [0, 1, 3, 7]; let ci = null, vira = false;
@@ -281,7 +304,7 @@ function rota() {
   const [b, s, z] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" ? "simulado" : "dia", aula = m && s === "aula" && TEMA[z]?.m === m ? z : null, ab = aula ? "aula" : ABAS[s] ? s : "estudar";
   for (const n of ["dia", "mat", "simulado"]) $("v-" + n).hidden = n !== v;
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + (m ? b : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  if (v === "dia") pintaDia(); if (v === "simulado") pintaSim();
+  if (v === "dia") pintaDia(); if (v === "simulado") { const k = s === "prova" && PQ[z] ? z : null; if (k !== pedida) rev = null; pedida = k; sair = larga = false; pintaSim(); }
   if (m) {
     if (m !== M) { M = m; if (!TEMAS[M].some(t => t[0] === filtro)) filtro = "tudo"; fila = []; at = null; ci = null; }
     if (s === "treinar" && (z === "erros" || TEMA[z]?.m === M)) { filtro = z; fila = []; at = null; }

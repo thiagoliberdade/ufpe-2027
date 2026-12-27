@@ -352,11 +352,14 @@ const CARTOES = [
   ["rl", "Escala 1:250: 1 cm do desenho vale quanto?", "250 cm reais, ou 2,5 m."]
 ];
 
+/* [nome, nota, prova em PDF, gabarito em PDF, chave em PROVA_Q (provas.js) quando a prova abre no site].
+   A ordem não muda: PLANO aponta para a posição. */
 const PROVAS = [
   ["UFPE 2015, Desenhista de Artes Gráficas", "28/12, diagnóstico. Pule Flash e Windows 8.", "https://www.estudegratis.com.br/images/provas/33523-covest-copset-2015-ufpe-desenhista-de-artes-graficas-prova.pdf", "https://www.estudegratis.com.br/images/provas/33523-covest-copset-2015-ufpe-desenhista-de-artes-graficas-gabarito.pdf"],
   ["UFPE 2019, Desenhista de Artes Gráficas", "10/01, junto do simulado 2. Baixe pela lista do PCI Concursos.", "https://www.pciconcursos.com.br/provas/ufpe-medio"],
   ["UFG 2022, Desenhista de Artes Gráficas", "4 a 6/01: cor, impressão e acabamento.", "https://centrodeselecao.ufg.br/2022/concurso-tae-ufg/sistema/provas_gabaritos/provas/medio/DESENHISTA_ARTES_GRAFICAS.pdf"],
   ["UFV, Técnico em Artes Gráficas", "17/01: reforço do simulado 3.", "https://concursos.ufv.br/wp-content/uploads/2023/01/tecnicoartesgraficas.pdf"],
   ["UFMG 2018, Técnico em Artes Gráficas", "Reforço de Específicos e Legislação.", "https://www2.ufmg.br/concursos/content/download/10961/90427/version/1/file/PROVA+Tecnico+em+Artes+Graficas.pdf"],
-  ["UFRRJ 2018, Técnico em Artes Gráficas", "Reforço.", "https://servicos.ufrrj.br/concursos/editais/prova_tecnico_artes_graficas_30_2018.pdf"]
+  ["UFRRJ 2018, Técnico em Artes Gráficas", "Reforço.", "https://servicos.ufrrj.br/concursos/editais/prova_tecnico_artes_graficas_30_2018.pdf"],
+  ["Raciocínio Lógico no formato UFPE, 10 questões", "Lista de treino com gabarito comentado. Não é prova oficial.", "", "", "rl10"]
 ];

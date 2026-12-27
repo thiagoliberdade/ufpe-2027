@@ -5,6 +5,7 @@ Site de estudo para o concurso UFPE, cargo Desenhista de Artes Gráficas. São a
 - `index.html`: página e estilos
 - `app.js`: funcionamento
 - `dados.js`: questões, cartões e provas
+- `provas.js`: provas resolvidas dentro do site
 - `conteudo.js`: resumo rápido por tema e plano dia a dia
 - `aulas-es.js`, `aulas-pt.js`, `aulas-lg.js`, `aulas-rl.js`: aulas de cada matéria
 - `CLAUDE.md`: instruções para continuar o projeto no Claude Code

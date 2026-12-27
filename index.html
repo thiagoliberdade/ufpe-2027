@@ -178,16 +178,19 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:18px 0}.grade button{padding:0;border:1px solid var(--line);font-size:14px}.grade .f{background:var(--ink);color:var(--bg)}.grade .a{outline:3px solid var(--m)}
 .placar{font-size:clamp(80px,17vw,170px);font-weight:900;font-stretch:125%;line-height:.9;letter-spacing:-.04em}
 .bar{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;margin:8px 0}.bar span{background:var(--soft);height:26px;display:block}.bar i{display:block;height:100%}
+.pq{border-top:2px solid var(--ink);padding:20px 0 10px}.pq h2{font-size:20px;margin-bottom:8px}.q .enun{white-space:pre-line}.lp .bt{margin-top:8px}.hist small{display:block;font-weight:500;line-height:1.25}
+.gab a{display:flex;flex-direction:column;align-items:center;min-height:44px;justify-content:center;text-decoration:none;font-weight:800;line-height:1.15;border:2px solid var(--mt)}.gab a.ce{background:var(--c);border-color:var(--c);color:#111}.gab a.er{color:var(--mt)}.gab small{font-size:12px;font-weight:600}
 .lp{list-style:none;padding:0;margin:0}.lp li{border-top:1px solid var(--line);padding:14px 0}
 @media(max-width:640px){.escolha{grid-template-columns:1fr}.rel{top:0}}
 </style>
 <div class="band" id="sim"></div>
-<div class="band" id="provas" style="background:var(--soft)"><h2>Provas reais para baixar</h2><p>Mesmo cargo ou cargo próximo, em universidades federais.</p><ul class="lp" id="lp"></ul></div>
+<div class="band" id="provas" style="background:var(--soft)"><h2>Provas para resolver</h2><p>As que têm o botão “Resolver aqui” abrem no site, com correção pelo gabarito. As outras ainda são links para o PDF.</p><ul class="lp" id="lp"></ul></div>
 </section>
 
 </main>
 <footer class="band nota" style="border-top:2px solid var(--ink)">As aulas, as questões e os cartões foram escritos para este site com base no programa do edital. Não são da FADE. A legislação foi conferida em textos salvos em agosto de 2026: confirme no Planalto e no site da UFPE antes da prova.</footer>
 <script src="dados.js"></script>
+<script src="provas.js"></script>
 <script src="conteudo.js"></script>
 <script src="aulas-es.js"></script>
 <script src="aulas-pt.js"></script>
