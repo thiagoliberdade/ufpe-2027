@@ -19,7 +19,7 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - `index.html`: página, estilos e infográficos (cada um tem `data-v` com o nome)
 - `app.js`: rotas, aulas, treino, cartões, simulado e "Dia a dia"
 - `dados.js`: questões, cartões e lista de provas anteriores
-- `provas.js`: `PROVA_Q`, as provas que se resolvem no site. Alternativas na ordem do PDF e a certa em `certa` (`"X"` se a banca anulou). `sec` é a parte da prova, `m` só entra se for uma das quatro matérias, `apoio` é o texto de leitura (`PROVA_TEXTO`), `fig` a tabela ou figura e `depois` o enunciado que vem após ela; `__trecho__` sai sublinhado. `PROVA_FOLHA` são as que têm só a folha de respostas com gabarito oficial, para usar com o PDF
+- `provas.js`: `PROVA_Q`, as provas que se resolvem no site. Alternativas na ordem do PDF e a certa em `certa` (`"X"` se a banca anulou). `sec` é a parte da prova, `m` só entra se for uma das quatro matérias, `apoio` é o texto de leitura (`PROVA_TEXTO`), `fig` a tabela ou figura e `depois` o enunciado que vem após ela; `__trecho__` sai sublinhado e a alternativa `"img/arquivo|descrição"` vira imagem. `PROVA_FOLHA` são as que têm só a folha de respostas com gabarito oficial, para usar com o PDF
 - `img/`: imagens das provas anteriores
 - `conteudo.js`: `TEMAS` (resumo por tema) e `PLANO` (calendário)
 - `aulas-es.js`, `aulas-pt.js`, `aulas-lg.js`, `aulas-rl.js`: 12, 8, 8 e 4 aulas

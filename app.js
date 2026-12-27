@@ -71,12 +71,14 @@ $("bColar").onclick = () => { try { const n = JSON.parse($("codigo").value); if 
 /* ---------- Questão ---------- */
 /* provas: __trecho__ sai sublinhado; o texto de leitura abre inteiro só na primeira questão que o usa */
 const sub = s => esc(s).replace(/__(.+?)__/g, "<u>$1</u>");
+/* alternativa de prova que é figura: "img/arquivo|descrição" */
+const alt = s => { const m = /^(img\/[^|]+)\|(.+)$/.exec(s); return m ? `<img src="${esc(m[1])}" alt="${esc(m[2])}">` : sub(s); };
 const leitura = (x, repete) => { if (!x.apoio) return ""; const t = `${x.figApoio || ""}<div class="apoio">${sub(x.apoio)}</div>`; return repete ? `<details class="reler"><summary>Reler o texto</summary>${t}</details>` : t; };
 const mesmoTexto = x => { const a = x.n > 1 && porId[x.id.replace(/\d+$/, x.n - 1)]; return !!a && (a.apoio === x.apoio || !!x.figApoio && a.figApoio === x.figApoio); };
 const nuncia = (x, revela) => `${leitura(x, x.n && (revela || mesmoTexto(x)))}<p class="enun">${sub(x.texto)}</p>${x.fig ? `<div class="fig">${x.fig}</div>` : ""}${x.depois ? `<p class="enun">${sub(x.depois)}</p>` : ""}`;
 /* título de cada parte da prova e aviso de questão anulada */
 const abre = (ids, i) => { const x = porId[ids[i]], a = i ? porId[ids[i - 1]] : null, pulou = x.n - (a ? a.n : 0) === 2 ? `<p class="nota">Questão ${x.n - 1}: anulada pela banca, fora da conta.</p>` : ""; return pulou + (x.sec && a?.sec !== x.sec ? `<h2 class="parte">${esc(x.sec)}</h2>` : ""); };
-const questao = (x, perm, marcada, revela) => `${x.n && !revela ? "" : chip(x)}${nuncia(x, revela)}<div class="ops">${perm.map((o, i) => `<button data-o="${o}" ${revela ? "disabled" : ""} class="${revela ? (o === 0 ? "certa" : o === marcada ? "errada" : "") : o === marcada ? "sel" : ""}"><b>${LET[i]}</b><span>${sub(x.ops[o])}</span></button>`).join("")}</div>`;
+const questao = (x, perm, marcada, revela) => `${x.n && !revela ? "" : chip(x)}${nuncia(x, revela)}<div class="ops">${perm.map((o, i) => `<button data-o="${o}" ${revela ? "disabled" : ""} class="${revela ? (o === 0 ? "certa" : o === marcada ? "errada" : "") : o === marcada ? "sel" : ""}"><b>${LET[i]}</b><span>${alt(x.ops[o])}</span></button>`).join("")}</div>`;
 
 /* ---------- Contador numérico: cada número leva à etapa (data-i) ---------- */
 /* n etapas, i a atual, max a última liberada, cls a classe de cada uma, nome o número mostrado */
