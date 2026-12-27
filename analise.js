@@ -28,6 +28,15 @@ const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva }) => {
   const trilho = x => `<span class="trilho" aria-hidden="true"><i style="width:${100 * x.c / x.n}%;background:var(--${MAT[x.t.m].tinta})"></i></span>`;
   const taxa = x => x.c / x.n, piores = (a, b) => taxa(a) - taxa(b) || b.p - a.p;
 
+  /* tema mais fraco e mais forte. Com menos de MIN questões o tema não recebe rótulo: um erro só mudaria tudo */
+  const MIN = 5;
+  function destaques(tm) {
+    if (!tm.length) return "";
+    const l = tm.filter(x => x.n >= MIN).sort(piores), pior = l.find(x => x.p), melhor = [...l].sort((a, b) => taxa(b) - taxa(a) || b.n - a.n).find(x => x.c && x !== pior && (!pior || taxa(x) > taxa(pior)));
+    const cartao = (tit, x, cls, falta) => `<div class="${cls}"><small>${tit}</small>${x ? `<b>${esc(rot(x.t))}</b><p>${num(100 * taxa(x), 0)}% de acerto: ${s(x.c, "certa", "certas")} de ${x.n}. ${MAT[x.t.m].nome}.</p>${irTema(x.t)}` : `<p>${falta}</p>`}</div>`;
+    return `<h2>Seu ponto fraco e seu ponto forte</h2><div class="dest">${cartao("Onde você mais erra", pior, "fr", l.length ? "Nenhum erro nos temas com respostas suficientes." : "Ainda não dá para dizer.")}${cartao("Onde você vai melhor", melhor, "fo", "Ainda não dá para dizer.")}</div><p class="nota">Pela porcentagem de acerto. Só entram temas com pelo menos ${MIN} questões respondidas em provas e simulados${l.length < 2 ? `. Por enquanto, ${l.length ? "só um chegou" : "nenhum chegou"} lá` : ""}.</p>`;
+  }
+
   /* ---------- Uma prova ou simulado ---------- */
   /* antes: resultados mais antigos que este, do mais novo para o mais velho */
   function um(h, antes) {
@@ -56,11 +65,12 @@ const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva }) => {
   const vazio = '<p><a class="bt" href="#simulado">Escolher prova ou simulado</a></p>', temasDe = H => temas(soma(H.map(h => h.te || {})));
   function geral(H) {
     if (!H.length) return `<h1>Desempenho geral</h1><p>Conclua uma prova ou um simulado para ver sua análise aqui.</p>${vazio}`;
-    const mt = soma(H.map(porMat)), ms = Object.keys(MAT).filter(m => mt[m]), tm = temasDe(H), fr = tm.filter(x => x.p).sort(piores).slice(0, 5);
-    const bons = tm.filter(x => x.n > 1 && taxa(x) >= .8 && !fr.includes(x)).sort((a, b) => taxa(b) - taxa(a) || b.n - a.n).slice(0, 5);
+    const mt = soma(H.map(porMat)), ms = Object.keys(MAT).filter(m => mt[m]), tm = temasDe(H), base = tm.some(x => x.n >= MIN) ? tm.filter(x => x.n >= MIN) : tm, fr = base.filter(x => x.p).sort(piores).slice(0, 5);
+    const bons = tm.filter(x => x.n >= MIN && taxa(x) >= .8 && !fr.includes(x)).sort((a, b) => taxa(b) - taxa(a) || b.n - a.n).slice(0, 5);
     const est = ms.length === 4 ? Object.keys(MAT).reduce((a, m) => a + MAT[m].peso / 60 * 100 * mt[m][0] / mt[m][1], 0) : null, melhor = H.reduce((a, h) => nota(h) > nota(a) ? h : a);
     return `<h1>Desempenho geral</h1><p>Soma de tudo o que você concluiu: ${s(H.length, "resultado", "resultados")} e ${H.reduce((a, h) => a + h.n, 0)} questões. Prova em andamento ou abandonada não entra.</p>
     <div class="fichas">${ficha("Média geral", num(media(H)), "de 100 pontos")}${ficha("Último", num(nota(H[0])), data(H[0]))}${ficha("Melhor", num(nota(melhor)), data(melhor))}${est === null ? "" : ficha("Com os pesos do edital", num(est), "estimativa")}</div>
+    ${destaques(tm)}
     ${curva(H.map(h => ({ h, v: nota(h) })), media(H), "Média geral")}
     ${ms.length ? `<h2>Acertos por matéria</h2><p>Toque em uma matéria para ver os temas dela.</p>${ms.map(m => `<a class="lm" href="#desempenho-${ROTA[m]}">${linha(MAT[m].nome, mt[m], MAT[m].tinta)}</a>`).join("")}<p class="nota">As partes das provas antigas que não correspondem a uma das quatro matérias do site, como Informática, contam só na nota da prova.</p>` : ""}
     ${fr.length ? `<h2>Temas para revisar</h2><p>Do menor para o maior acerto, entre todas as matérias.</p><ol class="rev">${fr.map(x => itemTema(x, trilho(x))).join("")}</ol>` : ""}${bons.length ? `<h2>Temas mais fortes</h2><p>${bons.map(x => `${esc(rot(x.t))} (${x.c}/${x.n})`).join(", ")}.</p>` : ""}
@@ -70,11 +80,12 @@ const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva }) => {
     const P = H.map(h => ({ h, m, r: porMat(h)[m] })).filter(p => p.r).map(p => ({ ...p, v: 100 * p.r[0] / p.r[1] })), tit = `<h1>${m === "rl" ? "Raciocínio Lógico" : MAT[m].nome}</h1>`;
     const unicos = Object.values(TEMA).filter(t => t.m === m && mesmo(t)[0] === t);
     if (!P.length) return `${tit}<p>Nenhuma prova ou simulado concluído trouxe questões desta matéria ainda.</p>${vazio}`;
-    const [c, n] = soma(P.map(p => ({ x: p.r }))).x, med = 100 * c / n, tm = temasDe(H).filter(x => x.t.m === m).sort(piores), falta = unicos.filter(t => !tm.some(x => x.t === t)), perdas = tm.reduce((a, x) => a + x.p, 0), alvo = [...tm].sort((a, b) => b.p - a.p)[0];
+    const [c, n] = soma(P.map(p => ({ x: p.r }))).x, med = 100 * c / n, tm = temasDe(H).filter(x => x.t.m === m).sort(piores), falta = unicos.filter(t => !tm.some(x => x.t === t)), perdas = tm.reduce((a, x) => a + x.p, 0);
     return `${tit}<p>Suas respostas nesta matéria em ${s(P.length, "resultado", "resultados")}. Ela vale ${MAT[m].peso} das 60 questões da prova.</p>
     <div class="fichas">${ficha("Acerto na matéria", num(med, 0) + "%", `${c} de ${n} questões`)}${ficha("Último resultado", num(P[0].v, 0) + "%", data(P[0].h))}${ficha("Nesse ritmo, na prova", num(MAT[m].peso * c / n, 0), `de ${MAT[m].peso} questões`)}</div>
+    ${destaques(tm)}
     ${curva(P, med, "Média na matéria")}
-    ${tm.length ? `<h2>Acertos por tema</h2><p>${perdas ? `Do menor para o maior acerto. <b>${esc(rot(alvo.t))}</b> concentra ${alvo.p} ${alvo.p === 1 ? "da" : "das"} ${s(perdas, "questão perdida", "questões perdidas")}.` : "Nenhuma questão perdida até aqui."}</p><ol class="rev">${tm.map(x => itemTema(x, trilho(x))).join("")}</ol>` : '<h2>Acertos por tema</h2><p>A divisão por tema começa no próximo resultado que você concluir.</p>'}
+    ${tm.length ? `<h2>Acertos por tema</h2><p>${perdas ? `Do menor para o maior acerto. Ao todo, ${s(perdas, "questão perdida", "questões perdidas")}.` : "Nenhuma questão perdida até aqui."}</p><ol class="rev">${tm.map(x => itemTema(x, trilho(x))).join("")}</ol>` : '<h2>Acertos por tema</h2><p>A divisão por tema começa no próximo resultado que você concluir.</p>'}
     ${falta.length && tm.length ? `<h2>Ainda não apareceram</h2><p>Temas sem nenhuma questão nas provas e simulados que você concluiu.</p><ol class="rev">${falta.map(t => `<li><b>${esc(rot(t))}</b>${irTema(t)}</li>`).join("")}</ol>` : ""}`;
   }
   const guardado = (H, d) => { const i = H.findIndex(h => h.d === +d); return i < 0 ? geral(H) : `<h1>${esc(nome(H[i]))}</h1><p>Concluído em ${data(H[i])}.</p>${um(H[i], H.slice(i + 1))}`; };
