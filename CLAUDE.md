@@ -28,6 +28,8 @@ Rotas: `#dia`, `#simulado`, `#especificos`, `#portugues`, `#legislacao`, `#logic
 
 Tarefas do `PLANO` com link: `["texto", "destinos"]`. Os destinos aceitos estão no comentário acima de `PLANO`. Não mude a ordem das tarefas de um dia: as marcações usam a posição.
 
+Contador numérico: use `cinco` (listas longas) ou `numeros` (poucas etapas), em `app.js`. O número traz `data-i` e volta à etapa sem apagar nem recontar respostas. Páginas fora do `#dia` mostram os links `data-volta`.
+
 ## Formato das aulas
 
 `AULAS.id = {ed: "item do edital", b: [blocos]}`. O primeiro campo de cada bloco é o tipo:
