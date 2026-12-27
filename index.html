@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova de cor: UFPE 2027</title>
+<meta name="claude:search" content="Site de estudo em português para o concurso UFPE 2027, cargo Desenhista de Artes Gráficas. Traz plano de 20 dias com marcação, infográficos interativos de cor, impressão, tipografia e prazos legais, treino de questões comentadas, simulado com cronômetro e cartões de revisão. Visual de prova de impressão em ciano, magenta, amarelo e preto.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+/* Ideia: uma folha de prova de impressão. Cada matéria é uma tinta. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f4f4f4);--sub:light-dark(#555,#b5b5b5);--line:light-dark(#d9d9d9,#3a3a3a);--soft:light-dark(#f2f2f2,#1f1f1f);
+--c:#00a3e0;--m:#e6007e;--y:#ffe500;--k:light-dark(#111,#f4f4f4);--mt:light-dark(#c4006b,#ff6bb5);--ok:light-dark(#00699a,#5fd0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:118%;font-weight:800;line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,38px)}h3{font-size:20px}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid var(--ink);background:none;border-radius:0;font-weight:700;cursor:pointer}
+.bt{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}button.cheio{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.band{padding:clamp(26px,4vw,52px) max(16px,calc((100vw - 1160px)/2))}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.nota{color:var(--sub);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:2px solid var(--ink);display:flex;justify-content:center}
+nav a{flex:0 1 150px;text-align:center;padding:13px 2px 10px;text-decoration:none;font-weight:700;font-size:15px;border-bottom:5px solid transparent}
+nav a[aria-current=page]{border-color:var(--m)}
+@media(max-width:640px){nav{position:fixed;inset:auto 0 0;border:0;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}nav a{font-size:13px;border:0;border-top:5px solid transparent;padding:9px 0 12px;flex:1}body{padding-bottom:72px}}
+</style>
+<nav aria-label="Seções"><a href="#hoje">Hoje</a><a href="#visuais">Visuais</a><a href="#treino">Treino</a><a href="#simulado">Simulado</a><a href="#cartoes">Cartões</a></nav>
+
+<main>
+<section id="v-hoje">
+<style>
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:28px;align-items:center}
+.hero .num{font-size:clamp(96px,19vw,210px);font-weight:900;font-stretch:125%;line-height:.82;letter-spacing:-.05em;display:block;margin:0 0 14px -4px}
+.tintas{width:100%;display:block}.tintas circle{mix-blend-mode:var(--mix,multiply)}
+:root{--mix:multiply}@media(prefers-color-scheme:dark){:root{--mix:screen}}:root[data-theme=dark]{--mix:screen}:root[data-theme=light]{--mix:multiply}
+.tintas text{font:800 17px Archivo,Arial;fill:#111}.tintas .g{font-size:30px;font-stretch:118%}
+.tira{display:grid;grid-template-columns:repeat(20,1fr);border:2px solid var(--ink)}
+.tira button{border:0;border-right:1px solid var(--line);padding:0;min-height:58px;font-size:14px;position:relative}
+.tira button:nth-child(4n+1){--t:var(--c)}.tira button:nth-child(4n+2){--t:var(--m)}.tira button:nth-child(4n+3){--t:var(--y)}.tira button:nth-child(4n){--t:var(--k)}
+.tira i{position:absolute;inset:auto 0 0;background:var(--t);height:var(--h,0)}.tira b{position:relative;background:var(--bg);padding:2px 3px}
+.tira [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
+.dia{display:grid;grid-template-columns:1fr 1.4fr;gap:28px;margin-top:26px}
+.tar{list-style:none;margin:0;padding:0}.tar label{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line);cursor:pointer}
+.tar input{width:24px;height:24px;flex:none;accent-color:var(--m);margin:0}.tar small{display:block;color:var(--sub);font-size:14px}
+@media(max-width:640px){.hero,.dia{grid-template-columns:1fr;gap:16px}.hero .tintas{max-height:330px}.tira{grid-template-columns:repeat(10,1fr)}}
+</style>
+<div class="band hero">
+  <div><h1><span class="num" id="faltam">28</span><span id="faltamTxt">dias para a prova</span></h1>
+  <p>Domingo, 24 de janeiro de 2027. Portões das 8h às 9h, prova das 9h15 às 13h15.</p>
+  <div class="fila"><a href="#treino" class="bt">Treinar agora</a><a href="#simulado">Fazer simulado</a></div></div>
+  <svg class="tintas" id="tintas" viewBox="0 0 440 380" role="img" aria-label="Domínio por matéria"></svg>
+</div>
+<div class="band" style="padding-top:0">
+  <h2>Tira de controle dos 20 dias</h2>
+  <p class="nota">Toque em um dia. A tinta sobe conforme você marca as tarefas.</p>
+  <div class="tira" id="tira"></div>
+  <div class="dia"><div><h3 id="diaT"></h3><p id="diaD" class="nota"></p></div><ul class="tar" id="tarefas"></ul></div>
+</div>
+<div class="band" style="background:var(--y);color:#111">
+  <h2>Semana final, 17 a 23 de janeiro</h2>
+  <p>Nenhum tema novo. Refaça os erros, resolva a prova de Assistente em Administração, que a FADE divulga no dia 18, e baixe o Cartão de Inscrição entre os dias 20 e 23.</p>
+  <p><b>Ordem sugerida na prova:</b> Específicos 75 min, Português 75 min, Legislação 30 min, Lógica 25 min. Sobram 35 min para dúvidas e folha de respostas.</p>
+</div>
+<div class="band"><h3>Levar o progresso para outro aparelho</h3>
+  <p class="nota">O progresso fica salvo só neste navegador. Copie o código aqui e cole no outro aparelho.</p>
+  <div class="fila"><button id="bCopiar">Copiar código</button><button id="bColar">Usar código colado</button><span id="bMsg" role="status" class="nota"></span></div>
+  <textarea id="codigo" aria-label="Código de progresso" rows="3" style="width:100%;margin-top:12px;background:var(--soft);border:1px solid var(--line);padding:10px;font-size:16px"></textarea>
+</div>
+</section>
+
+<section id="v-visuais" hidden>
+<style>
+.info{border-top:2px solid var(--ink);display:grid;grid-template-columns:1fr 1.5fr;gap:28px}
+.palco{background:var(--soft);padding:18px}.palco svg,.palco canvas{display:block;width:100%;height:auto}
+.info label{display:block;font-weight:700;margin:10px 0 4px}.info input[type=range]{width:100%;height:32px;accent-color:var(--m)}
+.info .fila button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.palco text{fill:var(--ink);font:700 18px Archivo,Arial}
+.pz{display:grid;grid-template-columns:minmax(0,1.3fr) 2fr;gap:4px 12px;align-items:center;font-size:15px}
+.pz div{display:flex;align-items:center;gap:8px;min-height:34px}.pz i{height:22px;background:var(--m);flex:none}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.tri>div{padding:14px;color:#111}.tri b{display:block;font-size:34px;font-stretch:118%;line-height:1}
+.org{display:grid;gap:8px}.org>div{padding:12px 14px;border-left:14px solid var(--t)}
+@media(max-width:700px){.info{grid-template-columns:1fr;gap:12px}.palco{margin:0 -16px;padding:16px}.tri{grid-template-columns:1fr}}
+</style>
+<div class="band"><h1>Infográficos para mexer</h1><p>Onze visuais sobre temas do edital. Mude os controles e veja a regra acontecer.</p>
+<select id="irVis" aria-label="Ir para um infográfico" style="min-height:44px;width:100%;max-width:420px;border:2px solid var(--ink);background:var(--bg);font-size:16px;padding:6px 10px"></select></div>
+
+<div class="band info" data-v="Síntese das cores"><div><h2>Luz soma, tinta subtrai</h2><p id="corTxt"></p><div class="fila"><button id="corA" aria-pressed="false">Tela, RGB</button><button id="corS" aria-pressed="true">Tinta, CMY</button></div></div><div class="palco" id="corP"></div></div>
+
+<div class="band info" data-v="Retícula e lineatura"><div><h2>Pontos que fingem ser tons</h2><p>A lineatura (lpi) conta as linhas de pontos por polegada. Mais linhas, detalhe mais fino, desde que o papel suporte.</p><label for="lpi">Lineatura: <span id="lpiN"></span></label><input type="range" id="lpi" min="50" max="200" step="5" value="85"><p id="lpiT"></p></div><div class="palco"><canvas id="ret" width="720" height="360" role="img" aria-label="Degradê reticulado, ampliado"></canvas></div></div>
+
+<div class="band info" data-v="Vetor e bitmap"><div><h2>O vetor não perde a borda</h2><p>O bitmap tem um número fixo de pixels. O vetor é recalculado a cada ampliação.</p><label for="zoom">Ampliação: <span id="zoomN"></span></label><input type="range" id="zoom" min="1" max="8" step="0.5" value="3"></div><div class="palco"><canvas id="vb" width="720" height="380" role="img" aria-label="Mesma letra em vetor e em bitmap"></canvas></div></div>
+
+<div class="band info" data-v="Sangria e corte"><div><h2>A sangria salva o corte torto</h2><p id="sanT"></p><label for="desv">Desvio da guilhotina: <span id="desvN"></span></label><input type="range" id="desv" min="0" max="3" step="0.5" value="2"><div class="fila" style="margin-top:8px"><button id="sanB" aria-pressed="false">Sangria de 3 mm</button></div></div><div class="palco"><svg id="sanS" viewBox="0 0 480 330"></svg></div></div>
+
+<div class="band info" data-v="Processos de impressão"><div><h2>Quatro matrizes, quatro caminhos</h2><p id="impT"></p><div class="fila" id="impB"></div></div><div class="palco"><svg id="impS" viewBox="0 0 480 300"></svg></div></div>
+
+<div class="band info" data-v="Anatomia tipográfica"><div><h2>As linhas que sustentam a letra</h2><p>A altura-x vai da linha de base ao topo do x. Fontes com altura-x maior parecem maiores no mesmo corpo.</p><label for="trk">Tracking: <span id="trkN"></span></label><input type="range" id="trk" min="-60" max="200" step="10" value="0"></div><div class="palco"><canvas id="tipo" width="760" height="380" role="img" aria-label="Palavra Tipografia com linhas de ascendente, altura-x, base e descendente"></canvas></div></div>
+
+<div class="band info" data-v="Contraste acessível"><div><h2>O texto passa no teste?</h2><p>Mínimo do nível AA: 4,5:1 para texto comum e 3:1 para texto grande.</p><div class="fila"><label for="cT">Texto <input type="color" id="cT" value="#e6007e" style="width:64px;height:44px;vertical-align:middle"></label><label for="cF">Fundo <input type="color" id="cF" value="#ffe500" style="width:64px;height:44px;vertical-align:middle"></label></div></div><div class="palco" id="ctr" style="padding:34px 22px"><div style="font-size:clamp(50px,10vw,84px);font-weight:900;font-stretch:118%;line-height:1" id="ctrN"></div><p id="ctrT" style="margin:12px 0 0;font-weight:600"></p></div></div>
+
+<div class="band info" data-v="Diedros"><div><h2>Onde cai a vista superior</h2><p id="dieT"></p><div class="fila"><button id="d1" aria-pressed="true">1º diedro</button><button id="d3" aria-pressed="false">3º diedro</button></div></div><div class="palco"><svg id="dieS" viewBox="0 0 480 360"></svg></div></div>
+
+<div class="band info" data-v="Diagramas lógicos"><div><h2>Todo, algum e nenhum</h2><p id="dgT"></p><div class="fila" id="dgB"></div></div><div class="palco"><svg id="dgS" viewBox="0 0 480 260"></svg></div></div>
+
+<div class="band info" data-v="Prazos das leis"><div><h2>Prazos em dias, lado a lado</h2><p>Leis 8.112 e 9.784. Esconda os números, diga cada prazo em voz alta e confira.</p><button id="pzB" aria-pressed="false">Esconder números</button></div><div class="palco pz" id="pz"></div></div>
+
+<div class="band info" data-v="Improbidade e UFPE"><div><h2>Improbidade: três artigos, pesos diferentes</h2><p>Todos exigem dolo desde 2021. O número é o teto, em anos, da suspensão dos direitos políticos.</p></div><div class="tri"><div style="background:var(--m);color:#fff"><b>14</b>Art. 9º<br>Enriquecimento ilícito</div><div style="background:var(--y)"><b>12</b>Art. 10<br>Lesão ao erário</div><div style="background:var(--c)"><b>0</b>Art. 11<br>Violação de princípios: só multa e proibição de contratar</div></div>
+<div><h2>Quem decide na UFPE</h2><p>Estatuto, art. 9º.</p></div><div class="org"><div style="--t:var(--m)"><b>Deliberação superior</b><br>CONSUNI, instância máxima; CEPE, acadêmico; CONSAD, administrativo, financeiro e patrimonial; CONFIS, fiscalização</div><div style="--t:var(--c)"><b>Consulta</b><br>Conselho Social (CONSOL)</div><div style="--t:var(--y)"><b>Administração geral</b><br>Reitoria</div><div style="--t:var(--k)"><b>Execução</b><br>Centros Acadêmicos e suas unidades</div></div></div>
+</section>
+
+<section id="v-treino" hidden>
+<style>
+.q{max-width:760px}.q .apoio{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:14px 0;margin:0 0 16px;font-size:17px}
+.q .enun{font-size:19px;font-weight:600;line-height:1.4}
+.ops{display:grid;gap:8px;margin:0 0 16px}.ops button{display:flex;gap:12px;text-align:left;font-weight:500;border:1px solid var(--line);padding:12px 14px;line-height:1.4}
+.ops b{flex:none;width:1.2em}.ops button:hover:enabled{border-color:var(--ink)}.ops button:disabled{opacity:1}
+.ops .sel{border:2px solid var(--ink);background:var(--soft)}.ops .certa{background:var(--c);border-color:var(--c);color:#111;font-weight:700}.ops .errada{border:2px solid var(--mt);color:var(--mt);text-decoration:line-through}
+.porque{background:var(--soft);padding:14px 16px;margin:0 0 16px}.porque b{display:block}
+.chip{display:inline-block;padding:3px 9px;font-size:14px;font-weight:700;margin-bottom:12px}
+.chip.m{background:var(--m);color:#fff}.chip.c{background:var(--c);color:#111}.chip.y{background:var(--y);color:#111}.chip.k{background:var(--k);color:var(--bg)}
+.filtros{margin:0 0 24px}.filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<div class="band"><h1>Treino comentado</h1><div class="fila filtros" id="filtros"></div><div class="q" id="tq"></div></div>
+</section>
+
+<section id="v-simulado" hidden>
+<style>
+.escolha{display:grid;grid-template-columns:1fr 1fr;margin:20px 0}.escolha>div{padding:26px 22px}.escolha b{font-size:64px;font-weight:900;font-stretch:120%;line-height:1;display:block}
+.rel{position:sticky;top:52px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:2px solid var(--ink);margin-bottom:18px;z-index:4;font-weight:700}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:18px 0}.grade button{padding:0;border:1px solid var(--line);font-size:14px}.grade .f{background:var(--ink);color:var(--bg)}.grade .a{outline:3px solid var(--m)}
+.placar{font-size:clamp(80px,17vw,170px);font-weight:900;font-stretch:125%;line-height:.9;letter-spacing:-.04em}
+.bar{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;margin:8px 0}.bar span{background:var(--soft);height:26px;display:block}.bar i{display:block;height:100%}
+.lp{list-style:none;padding:0;margin:0}.lp li{border-top:1px solid var(--line);padding:14px 0}
+@media(max-width:640px){.escolha{grid-template-columns:1fr}.rel{top:0}}
+</style>
+<div class="band" id="sim"></div>
+<div class="band" id="provas" style="background:var(--soft)"><h2>Provas reais para baixar</h2><p>Mesmo cargo ou cargo próximo, em universidades federais.</p><ul class="lp" id="lp"></ul></div>
+</section>
+
+<section id="v-cartoes" hidden>
+<style>
+.carta{max-width:620px;min-height:300px;width:100%;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;padding:24px;margin:0 0 14px;font-weight:700}
+.carta span{font-size:clamp(23px,4.4vw,34px);line-height:1.2;font-stretch:110%}.carta small{font-size:14px;font-weight:600}
+.carta.m{background:var(--m);color:#fff}.carta.c{background:var(--c);color:#111}.carta.y{background:var(--y);color:#111}.carta.k{background:var(--k);color:var(--bg)}
+</style>
+<div class="band"><h1>Cartões de revisão</h1><p id="cInfo"></p><div id="cc"></div></div>
+</section>
+</main>
+<footer class="band nota" style="border-top:2px solid var(--ink)">As questões e os cartões foram escritos para este site com base no programa do edital. Não são da FADE. A legislação foi conferida em textos salvos em agosto de 2026: confirme no Planalto e no site da UFPE antes da prova.</footer>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
