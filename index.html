@@ -181,12 +181,13 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 .escolha{display:grid;grid-template-columns:1fr 1fr;margin:20px 0}.escolha>div{padding:26px 22px}.escolha b{font-size:64px;font-weight:900;font-stretch:120%;line-height:1;display:block}
 .rel{position:sticky;top:51px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:8px 0;border-bottom:2px solid var(--ink);margin-bottom:18px;z-index:4;font-weight:700}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:18px 0}.grade button{padding:0;border:1px solid var(--line);font-size:14px}.grade .f{background:var(--ink);color:var(--bg)}.grade .a{outline:3px solid var(--m)}
+.rel [data-fecha]{padding:4px 14px}.aberta{border:3px solid var(--m);padding:18px;margin:0 0 22px}.aberta h2{font-size:24px;margin-bottom:6px}.aberta p:last-child{margin:10px 0 0;font-weight:700}.aberta p:empty{display:none}
 .placar{font-size:clamp(80px,17vw,170px);font-weight:900;font-stretch:125%;line-height:.9;letter-spacing:-.04em}
 .bar{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;margin:8px 0}.bar span{background:var(--soft);height:26px;display:block}.bar i{display:block;height:100%}
-.pq{border-top:2px solid var(--ink);padding:20px 0 10px;scroll-margin-top:150px}.pq h2{font-size:20px;margin-bottom:8px}.q .enun{white-space:pre-line}.lp .bt{margin-top:8px}.hist small{display:block;font-weight:500;line-height:1.25}
+.pq{border-top:2px solid var(--ink);padding:20px 0 10px;scroll-margin-top:172px}.pq h2{font-size:20px;margin-bottom:8px}.q .enun{white-space:pre-line}.lp .bt{margin-top:8px}.hist small{display:block;font-weight:500;line-height:1.25}
 .folha .pq{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.folha .pq h2{font-size:17px;margin:0}.folha h2.parte{font-size:22px;margin:26px 0 8px}.folha .ops{grid-template-columns:repeat(5,1fr);gap:5px;margin:0}.folha .ops button{justify-content:center;padding:8px 0}.folha .ops b{width:auto}.gab a{display:flex;flex-direction:column;align-items:center;min-height:44px;justify-content:center;text-decoration:none;font-weight:800;line-height:1.15;border:2px solid var(--mt)}.gab a.ce{background:var(--c);border-color:var(--c);color:#111}.gab a.er{color:var(--mt)}.gab small{font-size:12px;font-weight:600}
 .lp{list-style:none;padding:0;margin:0}.lp li{border-top:1px solid var(--line);padding:14px 0}
-@media(max-width:640px){.escolha{grid-template-columns:1fr}.rel{top:0}.pq{scroll-margin-top:98px}}
+@media(max-width:640px){.escolha{grid-template-columns:1fr}.rel{top:0}.pq{scroll-margin-top:120px}}
 </style>
 <div class="band" id="sim"></div>
 <div class="band" id="provas" style="background:var(--soft)"><h2>Provas para resolver</h2><p>“Resolver aqui” traz as questões no site. “Marcar respostas” traz uma folha clicável para usar com o PDF aberto. As duas corrigem pelo gabarito.</p><ul class="lp" id="lp"></ul></div>
