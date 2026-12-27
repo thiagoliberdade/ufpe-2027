@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prova de cor: UFPE 2027</title>
-<meta name="claude:search" content="Site de estudo em português para o concurso UFPE 2027, cargo Desenhista de Artes Gráficas. Tem uma aba de contagem regressiva com o conteúdo de cada dia e uma aba para cada matéria: Específicos, Português, Legislação e Lógica, cada uma com resumos, infográficos interativos, treino comentado e cartões. Inclui simulado com cronômetro. Visual de prova de impressão em ciano, magenta, amarelo e preto.">
+<meta name="claude:search" content="Site de estudo em português para o concurso UFPE 2027, cargo Desenhista de Artes Gráficas. Tem uma aba de contagem regressiva com o conteúdo de cada dia e uma aba para cada matéria: Específicos, Português, Legislação e Lógica, cada uma com aulas resumidas por tema do edital, infográficos interativos, treino comentado e cartões. Inclui simulado com cronômetro. Visual de prova de impressão em ciano, magenta, amarelo e preto.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
 /* Ideia: uma folha de prova de impressão. Cada matéria é uma tinta. */
@@ -78,15 +78,23 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 .topo{background:var(--t);color:var(--tx)}.topo h1{margin-bottom:6px}.topo p{margin:0;font-weight:600}
 .sub{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--ink)}
 .sub a{text-align:center;padding:14px 2px;font-weight:700;text-decoration:none;border-right:1px solid var(--line)}.sub a[aria-current=true]{background:var(--ink);color:var(--bg)}
-.temas details{border-bottom:1px solid var(--line)}.temas summary{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px 0;cursor:pointer;font-weight:800;font-size:20px;line-height:1.25;list-style:none}
-.temas summary::-webkit-details-marker{display:none}.temas summary small{font-size:14px;font-weight:600;color:var(--sub);text-align:right}
-.temas ul{margin:0 0 14px;padding-left:20px;max-width:70ch}.temas li{margin-bottom:7px}.temas li::marker{color:var(--sub)}
-.temas .cui{background:var(--soft);padding:12px 14px;max-width:70ch}.temas .cui b{display:block}
-.temas button{margin:0 0 20px}
+.temas ol{list-style:none;margin:0;padding:0}.temas li a{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:15px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.temas b{font-size:20px;line-height:1.25;font-weight:800}.temas small{color:var(--sub);font-size:14px;grid-column:1}.temas .lida{grid-row:1;grid-column:2;align-self:center;font-size:14px;font-weight:700;color:var(--sub)}.temas .ok{background:var(--t);color:var(--tx);padding:2px 8px}
+.aula{max-width:892px;margin:auto;hyphens:auto}.aula h1{font-size:clamp(30px,5.4vw,46px);hyphens:manual}.aula h2{font-size:clamp(22px,3.4vw,28px);margin:38px 0 12px;hyphens:manual}
+.aula .ed{border-block:1px solid var(--line);padding:12px 0;font-size:15px;max-width:none}.aula ul.pts{margin:0 0 14px;padding-left:20px;max-width:72ch}.aula ul.pts li{margin-bottom:7px}.aula ul.pts li::marker{color:var(--mt)}
+.rap{background:var(--soft);padding:18px 18px 8px;margin:20px 0}.rap h2{margin:0 0 10px;font-size:22px}
+.aula table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.42;margin-bottom:8px}.aula th{text-align:left;border-bottom:2px solid var(--ink);padding:7px 10px 7px 0;vertical-align:bottom}.aula td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top;overflow-wrap:break-word}.aula td:first-child{font-weight:700}
+.fluxo{list-style:none;margin:0;padding:0;counter-reset:f}.fluxo li{counter-increment:f;position:relative;padding:0 0 18px 52px;min-height:46px}.fluxo li::before{content:counter(f);position:absolute;left:0;top:0;width:36px;height:36px;display:grid;place-items:center;background:var(--t);color:var(--tx);font-weight:800}.fluxo li:not(:last-child)::after{content:"";position:absolute;left:16px;top:36px;bottom:0;width:4px;background:var(--t)}.fluxo b{display:block}
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}.mem button{text-align:left;border:1px solid var(--line);font-weight:400;padding:12px 14px;min-height:84px;line-height:1.4;display:flex;flex-direction:column;justify-content:flex-start;width:100%}.mem b{display:block;font-weight:800;margin-bottom:3px}.mem.esc button:not(.vi) span{visibility:hidden}.mem.esc button:not(.vi){background:var(--t);color:var(--tx)}
+.jogo,.res{background:var(--soft);padding:18px;margin:12px 0}.jogo .it{font-size:clamp(21px,3.6vw,28px);font-weight:800;line-height:1.25;margin:4px 0 14px}.res ol{margin:0 0 12px;padding-left:22px}.res .en{font-weight:700}.res .rf{border-top:2px solid var(--ink);padding-top:10px;font-weight:700}
+.exe{border-left:0;background:var(--y);color:#111;padding:14px 16px;margin:18px 0;max-width:none}
+.aula .info{padding:18px 0;margin:26px 0}.pe{border-top:2px solid var(--ink);margin-top:36px;padding-top:18px}
+@media(max-width:600px){.aula table{font-size:14px}.aula td,.aula th{padding-right:7px}.mem{grid-template-columns:1fr 1fr}.mem button{padding:10px;font-size:15px}}
 </style>
 <div class="band topo" id="topo"><h1 id="mT"></h1><p id="mD"></p></div>
 <div class="sub" id="sub"></div>
 <div id="p-estudar" class="band temas"></div>
+<div id="p-aula" class="band"><article class="aula" id="aula"></article></div>
 <div id="p-visuais">
 <style>
 .frase{font-size:clamp(24px,4.6vw,38px);font-weight:800;line-height:1.25}.frase mark{background:var(--y);color:#111;padding:0 .15em}.soma{font-size:20px;font-weight:700;margin-top:14px}
@@ -123,8 +131,9 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 
 <div class="band info" data-v="Prazos das leis" data-m="lg"><div><h2>Prazos em dias, lado a lado</h2><p>Leis 8.112 e 9.784. Esconda os números, diga cada prazo em voz alta e confira.</p><button id="pzB" aria-pressed="false">Esconder números</button></div><div class="palco pz" id="pz"></div></div>
 
-<div class="band info" data-v="Improbidade e UFPE" data-m="lg"><div><h2>Improbidade: três artigos, pesos diferentes</h2><p>Todos exigem dolo desde 2021. O número é o teto, em anos, da suspensão dos direitos políticos.</p></div><div class="tri"><div style="background:var(--m);color:#fff"><b>14</b>Art. 9º<br>Enriquecimento ilícito</div><div style="background:var(--y)"><b>12</b>Art. 10<br>Lesão ao erário</div><div style="background:var(--c)"><b>0</b>Art. 11<br>Violação de princípios: só multa e proibição de contratar</div></div>
-<div><h2>Quem decide na UFPE</h2><p>Estatuto, art. 9º.</p></div><div class="org"><div style="--t:var(--m)"><b>Deliberação superior</b><br>CONSUNI, instância máxima; CEPE, acadêmico; CONSAD, administrativo, financeiro e patrimonial; CONFIS, fiscalização</div><div style="--t:var(--c)"><b>Consulta</b><br>Conselho Social (CONSOL)</div><div style="--t:var(--y)"><b>Administração geral</b><br>Reitoria</div><div style="--t:var(--k)"><b>Execução</b><br>Centros Acadêmicos e suas unidades</div></div></div>
+<div class="band info" data-v="Improbidade" data-m="lg"><div><h2>Improbidade: três artigos, pesos diferentes</h2><p>Todos exigem dolo desde 2021. O número é o teto, em anos, da suspensão dos direitos políticos.</p></div><div class="tri"><div style="background:var(--m);color:#fff"><b>14</b>Art. 9º<br>Enriquecimento ilícito</div><div style="background:var(--y)"><b>12</b>Art. 10<br>Lesão ao erário</div><div style="background:var(--c)"><b>0</b>Art. 11<br>Violação de princípios: só multa e proibição de contratar</div></div></div>
+
+<div class="band info" data-v="Órgãos da UFPE" data-m="lg"><div><h2>Quem decide na UFPE</h2><p>Estatuto, art. 9º.</p></div><div class="org"><div style="--t:var(--m)"><b>Deliberação superior</b><br>CONSUNI, instância máxima; CEPE, acadêmico; CONSAD, administrativo, financeiro e patrimonial; CONFIS, fiscalização</div><div style="--t:var(--c)"><b>Consulta</b><br>Conselho Social (CONSOL)</div><div style="--t:var(--y)"><b>Administração geral</b><br>Reitoria</div><div style="--t:var(--k)"><b>Execução</b><br>Centros Acadêmicos e suas unidades</div></div></div>
 
 <div class="band info" data-v="Crase" data-m="pt"><div><h2>Crase é uma soma</h2><p>A preposição vem do verbo. O artigo vem do nome. Só há crase quando os dois são “a”.</p><label for="crV">Verbo</label><select id="crV" class="sel2"></select><label for="crN">Destino</label><select id="crN" class="sel2"></select></div><div class="palco" id="crP" role="status"></div></div>
 
@@ -177,9 +186,13 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 </section>
 
 </main>
-<footer class="band nota" style="border-top:2px solid var(--ink)">As questões e os cartões foram escritos para este site com base no programa do edital. Não são da FADE. A legislação foi conferida em textos salvos em agosto de 2026: confirme no Planalto e no site da UFPE antes da prova.</footer>
+<footer class="band nota" style="border-top:2px solid var(--ink)">As aulas, as questões e os cartões foram escritos para este site com base no programa do edital. Não são da FADE. A legislação foi conferida em textos salvos em agosto de 2026: confirme no Planalto e no site da UFPE antes da prova.</footer>
 <script src="dados.js"></script>
 <script src="conteudo.js"></script>
+<script src="aulas-es.js"></script>
+<script src="aulas-pt.js"></script>
+<script src="aulas-lg.js"></script>
+<script src="aulas-rl.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
