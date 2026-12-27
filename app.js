@@ -99,7 +99,7 @@ const focaNum = (el, i) => el.querySelector(`[data-i="${i}"]:not([data-seta])`)?
 let M = "es", filtro = "tudo", rod = [], ri = 0, rmax = 0; /* rod: rodada do treino, com as respostas; ri: questão na tela; rmax: até onde já foi */
 function pintaEstudar() {
   const l = TEMAS[M].map(t => TEMA[t[0]]), n = l.filter(t => E.l[t.id]).length;
-  $("p-estudar").innerHTML = `<h2>Aulas por tema</h2><p>${n} de ${l.length} concluídas. Juntas, elas cobrem todos os itens desta matéria no edital.</p><ol>${l.map(t => { const b = doTema(t), ok = b.filter(x => E.r[x.id]?.[2]).length; return `<li><a href="#${ROTA[M]}-aula-${t.id}"><b>${esc(t.nome)}</b><small>${esc(AULAS[t.id].ed)}</small><small>${ok}/${b.length} questões certas</small><span class="lida ${E.l[t.id] ? "ok" : ""}">${E.l[t.id] ? "Concluída" : "Abrir"}</span></a></li>`; }).join("")}${M === "rl" ? `<li><a href="#logica-dicas"><b>Dicas do prof. Sormany</b><small>Os atalhos de todas as aulas em uma página, para revisar</small><span class="lida">Abrir</span></a></li>` : ""}</ol>`;
+  $("p-estudar").innerHTML = `${M === "rl" ? `<div class="dicas"><h2>${TEMAS.rl.flatMap(t => AULAS[t[0]].b).filter(b => b[0] === "d").length} dicas do prof. Sormany</h2><p>Atalhos para resolver mais rápido, com exemplo e o ponto do vídeo em que cada um é ensinado.</p><a href="#logica-dicas">Ver todas as dicas</a></div>` : ""}<h2>Aulas por tema</h2><p>${n} de ${l.length} concluídas. Juntas, elas cobrem todos os itens desta matéria no edital.</p><ol>${l.map(t => { const b = doTema(t), ok = b.filter(x => E.r[x.id]?.[2]).length; return `<li><a href="#${ROTA[M]}-aula-${t.id}"><b>${esc(t.nome)}</b><small>${esc(AULAS[t.id].ed)}</small><small>${ok}/${b.length} questões certas</small><span class="lida ${E.l[t.id] ? "ok" : ""}">${E.l[t.id] ? "Concluída" : "Abrir"}</span></a></li>`; }).join("")}</ol>`;
 }
 /* Todas as dicas das aulas de Lógica em uma página, por tema */
 function pintaDicas() {
@@ -118,7 +118,7 @@ const BLOCO = {
   c: b => tit(b[1]) + `<button data-mem aria-pressed="false">Testar memória</button><div class="mem">${b[2].map(x => `<button data-vira><b>${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join("")}</div>`,
   e: b => `<p class="exe">${b[1].split(" | ").map(esc).join("<br><br>")}</p>`,
   v: b => `<div data-slot="${esc(b[1])}"></div>`,
-  d: b => `<aside class="dica"><small>Dica do prof. Sormany</small><h3>${esc(b[1])}</h3><p>${esc(b[2])}</p><p class="dex"><b>Exemplo:</b> ${esc(b[3])}</p><a ${video(b[4], b[5])}>Ver no vídeo${b[5] ? ` a partir de ${minuto(b[5])}` : ""}</a></aside>`,
+  d: b => `<aside class="dica"><small>Dica do prof. Sormany</small><h3>${esc(b[1])}</h3><p>${esc(b[2])}</p><p class="dex"><b>Exemplo:</b> ${esc(b[3])}</p><a ${video(b[4], b[5])}>Ver no vídeo${b[5] ? b[6] ? `, por volta de ${minuto(b[5])}` : `, em ${minuto(b[5])}` : ""}</a></aside>`,
   a: b => tit(b[1]) + `<ul class="pts">${b[2].map(x => `<li><a ${video(x[1])}>${esc(x[0])}</a></li>`).join("")}</ul>${b[3] ? `<p class="nota">${esc(b[3])}</p>` : ""}`,
   r: (b, i) => `<div class="res" data-res="${i}" data-n="0"></div>`,
   o: (b, i) => tit(b[1]) + `<div class="jogo" data-jogo="${i}"></div>`

@@ -40,7 +40,7 @@ Contador numérico: use `cinco` (listas longas) ou `numeros` (poucas etapas), em
 - `s` texto, `l` lista (`Termo:: definição` põe o termo em negrito), `c` cartões de memória
 - `p` passo a passo, `t` tabela, `o` jogo de classificar, `r` exercício resolvido por etapas
 - `v` infográfico, pelo nome em `data-v`; `e` exemplo
-- `d` dica do prof. Sormany: título, como fazer, exemplo, id do vídeo e segundo em que começa (0 se não souber). Reescreva com palavras e exemplo próprios e confira a conta: não copie a fala do vídeo. Só Lógica usa; `#logica-dicas` junta todas
+- `d` dica do prof. Sormany: título, como fazer, exemplo, id do vídeo e segundo em que começa (0 se não souber), com `1` no fim se for aproximado. Reescreva com palavras e exemplo próprios e confira a conta: não copie a fala do vídeo. Só Lógica usa; `#logica-dicas` junta todas
 - `a` vídeos de apoio: `[[assunto, id do vídeo]]` e uma observação opcional
 
 Copie a estrutura de um bloco que já existe.
