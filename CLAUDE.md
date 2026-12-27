@@ -8,6 +8,7 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 
 - HTML, CSS e JS puros, sem build e sem dependências. O `index.html` precisa funcionar aberto direto do disco.
 - **Só acrescente questões e cartões no fim da lista de cada matéria.** O progresso salvo usa a posição de cada item. Reordenar ou apagar embaralha o histórico de quem estuda.
+- Não mude a ordem de `PROVAS`: o `PLANO` aponta para a posição. Prova nova vai no fim.
 - Em `dados.js`, a primeira alternativa é sempre a correta. O site embaralha na tela.
 - Não mude a chave `ufpe2027` do localStorage nem o formato do estado: `l` aulas concluídas, `d` tarefas por data, `r` respostas, `c` cartões, `s` simulado aberto, `h` histórico.
 - Tudo precisa caber em tela de 340 px, sem rolagem lateral, nos temas claro e escuro.
@@ -18,10 +19,11 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - `index.html`: página, estilos e infográficos (cada um tem `data-v` com o nome)
 - `app.js`: rotas, aulas, treino, cartões, simulado e "Dia a dia"
 - `dados.js`: questões, cartões e lista de provas anteriores
+- `provas.js`: `PROVA_Q`, as provas que se resolvem no site. Alternativas na ordem do PDF e a certa em `certa`
 - `conteudo.js`: `TEMAS` (resumo por tema) e `PLANO` (calendário)
 - `aulas-es.js`, `aulas-pt.js`, `aulas-lg.js`, `aulas-rl.js`: 12, 8, 8 e 4 aulas
 
-Rotas: `#dia`, `#simulado`, `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`). `-treinar-erros` e `-treinar-<id>` abrem o treino já filtrado.
+Rotas: `#dia`, `#simulado`, `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`). `-treinar-erros` e `-treinar-<id>` abrem o treino já filtrado. `#simulado-prova-<chave>` abre uma prova de `provas.js`.
 
 Tarefas do `PLANO` com link: `["texto", "destinos"]`. Os destinos aceitos estão no comentário acima de `PLANO`. Não mude a ordem das tarefas de um dia: as marcações usam a posição.
 
