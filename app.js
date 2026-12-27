@@ -159,6 +159,7 @@ $("tq").onclick = e => {
 };
 
 /* ---------- Simulado ---------- */
+const AN = ANALISE({ esc, num, TEMA, ROTA, nomeProva });
 const TIPOS = { rapido: { n: { es: 6, pt: 5, lg: 3, rl: 1 }, min: 30 }, completo: { n: { es: 25, pt: 20, lg: 10, rl: 5 }, min: 240 } };
 let rev = null, sair = false, larga = false, pedida = null;
 /* prova sem relógio: fim fica nulo e as respostas esperam até a pessoa submeter */
@@ -167,13 +168,15 @@ function comeca(t) {
   const ids = Object.entries(TIPOS[t].n).flatMap(([m, n]) => { const s = mistura(Q.filter(x => x.m === m)).slice(0, n); return s.sort((a, b) => (a.apoio || "").localeCompare(b.apoio || "")).map(x => x.id); });
   E.s = { t, ids, p: ids.map(() => mistura([0, 1, 2, 3, 4])), a: ids.map(() => null), i: 0, fim: Date.now() + TIPOS[t].min * 6e4 }; rev = null; sair = false; salvar(); pintaSim(); scrollTo(0, 0);
 }
+/* só aqui um resultado entra no histórico e na análise: ao submeter ou quando o tempo acaba */
 function termina() {
-  const s = E.s, mm = {}; s.ids.forEach((id, i) => { const m = porId[id].sec || porId[id].m; mm[m] ??= [0, 0]; mm[m][1]++; if (s.a[i] === 0) mm[m][0]++; if (s.a[i] !== null) marca(id, s.a[i] === 0); });
-  const c = s.a.filter(a => a === 0).length; E.h.unshift({ d: Date.now(), t: s.t, c, n: s.ids.length, mm }); E.h = E.h.slice(0, 20); rev = { ...s, c, mm }; E.s = null; salvar(); pintaSim(); scrollTo(0, 0);
+  const s = E.s, mm = {}; if (s.fim && s.a.every(a => a === null) && Date.now() >= s.fim) { E.s = null; salvar(); return pintaSim(); }
+  s.ids.forEach((id, i) => { const m = porId[id].sec || porId[id].m; mm[m] ??= [0, 0]; mm[m][1]++; if (s.a[i] === 0) mm[m][0]++; if (s.a[i] !== null) marca(id, s.a[i] === 0); });
+  const c = s.a.filter(a => a === 0).length, u = s.fim ? { u: Math.min(TIPOS[s.t].min, Math.max(1, Math.ceil(TIPOS[s.t].min - (s.fim - Date.now()) / 6e4))) } : {};
+  E.h.unshift({ d: Date.now(), t: s.t, c, n: s.ids.length, mm, ...AN.resume(s.ids.map(id => porId[id]), s.a), ...u }); E.h = E.h.slice(0, 100); rev = { ...s, h: E.h[0] }; E.s = null; salvar(); pintaSim(); scrollTo(0, 0);
 }
 const relogio = () => { const s = E.s; if (!s || !s.fim) return; const r = s.fim - Date.now(); if (r <= 0) return termina(); const e = $("tempo"), t = Math.floor(r / 1000); if (e) e.textContent = `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
 setInterval(relogio, 1000);
-const barras = mm => Object.entries(mm).map(([m, [c, n]]) => `<div class="bar"><b>${MAT[m]?.nome || m}</b><span><i style="width:${100 * c / n}%;background:var(--${MAT[m]?.tinta || "ink"})"></i></span><b>${c}/${n}</b></div>`).join("");
 const avisaAberta = s => pedida && "prova-" + pedida !== s.t ? '<p class="porque">Esta prova ainda está aberta. Submeta ou descarte para começar outra.</p>' : "";
 const opc = s => ({ cls: k => s.a[k] === null ? "" : "f", nome: k => porId[s.ids[k]].n || k + 1 });
 /* prova em página única: o contador acompanha a rolagem. `trava` segura o número tocado até a rolagem acabar */
@@ -203,13 +206,13 @@ function pintaSim() {
     relogio(); return;
   }
   if (rev) {
-    el.innerHTML = `<h1>Resultado</h1>${nomeProva(rev.t) ? `<p><b>${esc(nomeProva(rev.t))}</b></p>` : ""}<div class="placar">${num(100 * rev.c / rev.ids.length)}</div><p>pontos de 100, com ${rev.c} acertos em ${rev.ids.length} questões.</p>${barras(rev.mm)}<div class="fila" style="margin:22px 0 30px">${nomeProva(rev.t) ? `<button class="cheio" data-prova="${rev.t.slice(6)}">Refazer</button><button data-novo>Voltar aos simulados</button>` : "<button class=\"cheio\" data-novo>Novo simulado</button>"}</div>${rev.ids[0].startsWith("p-") ? `<h2>Gabarito</h2>${porId[rev.ids[0]].folha ? "<p>A letra grande é a do gabarito oficial. Nas erradas, a sua vem embaixo.</p>" : ""}<div class="grade gab">${rev.ids.map((id, i) => `<a href="#" data-vai="${i}" class="${rev.a[i] === 0 ? "ce" : "er"}" aria-label="Questão ${porId[id].n}, gabarito ${LET[rev.p[i].indexOf(0)]}, ${rev.a[i] === 0 ? "certa" : rev.a[i] === null ? "em branco" : "errada"}"><small>${porId[id].n}</small>${LET[rev.p[i].indexOf(0)]}${porId[id].folha && rev.a[i] !== 0 ? `<small>${rev.a[i] === null ? "–" : LET[rev.p[i].indexOf(rev.a[i])]}</small>` : ""}</a>`).join("")}</div>` : ""}${porId[rev.ids[0]].folha ? `<p><a class="bt" href="${esc(PROVAS.find(p => "prova-" + p[4] === rev.t)[2])}" target="_blank" rel="noopener">Rever no PDF</a></p>` : `<h2>Correção</h2><div class="q">${rev.ids.map((id, i) => `<div id="cor-${i}" style="margin-bottom:34px;scroll-margin-top:60px"><b>${porId[id].n || i + 1}. ${rev.a[i] === 0 ? "Certa" : rev.a[i] === null ? "Em branco" : "Errada"}</b><br>${questao(porId[id], rev.p[i], rev.a[i], true)}${porId[id].porque ? `<div class="porque">${esc(porId[id].porque)}</div>` : ""}</div>`).join("")}</div>`}`; return;
+    el.innerHTML = `<h1>Resultado</h1>${nomeProva(rev.t) ? `<p><b>${esc(nomeProva(rev.t))}</b></p>` : ""}${AN.um(rev.h, E.h.filter(h => h.d < rev.h.d))}<p style="margin-top:28px"><a class="bt" href="#desempenho">Ver desempenho geral</a></p><div class="fila" style="margin:16px 0 30px">${nomeProva(rev.t) ? `<button class="cheio" data-prova="${rev.t.slice(6)}">Refazer</button><button data-novo>Voltar aos simulados</button>` : "<button class=\"cheio\" data-novo>Novo simulado</button>"}</div>${rev.ids[0].startsWith("p-") ? `<h2>Gabarito</h2>${porId[rev.ids[0]].folha ? "<p>A letra grande é a do gabarito oficial. Nas erradas, a sua vem embaixo.</p>" : ""}<div class="grade gab">${rev.ids.map((id, i) => `<a href="#" data-vai="${i}" class="${rev.a[i] === 0 ? "ce" : "er"}" aria-label="Questão ${porId[id].n}, gabarito ${LET[rev.p[i].indexOf(0)]}, ${rev.a[i] === 0 ? "certa" : rev.a[i] === null ? "em branco" : "errada"}"><small>${porId[id].n}</small>${LET[rev.p[i].indexOf(0)]}${porId[id].folha && rev.a[i] !== 0 ? `<small>${rev.a[i] === null ? "–" : LET[rev.p[i].indexOf(rev.a[i])]}</small>` : ""}</a>`).join("")}</div>` : ""}${porId[rev.ids[0]].folha ? `<p><a class="bt" href="${esc(PROVAS.find(p => "prova-" + p[4] === rev.t)[2])}" target="_blank" rel="noopener">Rever no PDF</a></p>` : `<h2>Correção</h2><div class="q">${rev.ids.map((id, i) => `<div id="cor-${i}" style="margin-bottom:34px;scroll-margin-top:60px"><b>${porId[id].n || i + 1}. ${rev.a[i] === 0 ? "Certa" : rev.a[i] === null ? "Em branco" : "Errada"}</b><br>${questao(porId[id], rev.p[i], rev.a[i], true)}${porId[id].porque ? `<div class="porque">${esc(porId[id].porque)}</div>` : ""}</div>`).join("")}</div>`}`; return;
   }
   if (pedida) {
     const p = PROVAS.find(x => x[4] === pedida);
     el.innerHTML = `<h1>${esc(p[0])}</h1><p>${PQ[pedida].length} questões${PROVA_FOLHA[pedida] ? "" : ", na ordem do original"}. ${esc(p[1])}</p><p>${PROVA_FOLHA[pedida] ? "As questões ficam no PDF e as respostas você marca aqui. " : "Marque as alternativas e, "}${PROVA_FOLHA[pedida] ? "No fim," : "no fim,"} toque em “Submeter e conferir gabarito”. Não há limite de tempo.</p><div class="fila"><button class="cheio" data-prova="${pedida}">Começar a prova</button><a href="#simulado">Voltar aos simulados</a></div>`; return;
   }
-  el.innerHTML = `<h1>Simulado</h1><p>As questões seguem a proporção do edital e são sorteadas do banco de ${Q.length} questões do site. O relógio continua se você sair da página.</p><div class="escolha"><div style="background:var(--c);color:#111"><b>15</b><p>questões em 30 minutos. Bom para o fim do dia.</p><button data-t="rapido" style="background:#111;color:#fff;border-color:#111">Começar o rápido</button></div><div style="background:var(--m);color:#fff"><b>60</b><p>questões em 4 horas, como na prova.</p><button data-t="completo" style="background:#fff;color:#111;border-color:#fff">Começar o completo</button></div></div>${E.h.length ? `<h2>Seus resultados</h2>${E.h.map(h => `<div class="bar hist"><b>${new Date(h.d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}, ${h.n}q${nomeProva(h.t) ? `<small>${esc(nomeProva(h.t))}</small>` : ""}</b><span><i style="width:${100 * h.c / h.n}%;background:var(--m)"></i></span><b>${num(100 * h.c / h.n)}</b></div>`).join("")}` : ""}`;
+  el.innerHTML = `<h1>Simulado</h1><p>As questões seguem a proporção do edital e são sorteadas do banco de ${Q.length} questões do site. O relógio continua se você sair da página.</p><div class="escolha"><div style="background:var(--c);color:#111"><b>15</b><p>questões em 30 minutos. Bom para o fim do dia.</p><button data-t="rapido" style="background:#111;color:#fff;border-color:#111">Começar o rápido</button></div><div style="background:var(--m);color:#fff"><b>60</b><p>questões em 4 horas, como na prova.</p><button data-t="completo" style="background:#fff;color:#111;border-color:#fff">Começar o completo</button></div></div>${AN.previa(E.h)}`;
 }
 $("sim").onclick = e => {
   const g = e.target.closest("[data-vai]"); if (g) { e.preventDefault(); return $("cor-" + g.dataset.vai)?.scrollIntoView(); }
@@ -226,6 +229,15 @@ $("sim").onclick = e => {
 };
 /* primeiro as que abrem aqui; a posição em PROVAS não muda */
 $("lp").innerHTML = [...PROVAS].sort((a, b) => !!b[4] - !!a[4]).map(p => `<li><b>${p[4] ? esc(p[0]) : `<a href="${p[2]}" target="_blank" rel="noopener">${esc(p[0])}</a>`}</b>${p[3] && !p[4] ? ` · <a href="${p[3]}" target="_blank" rel="noopener">gabarito</a>` : ""}<br><span class="nota">${esc(p[1])}</span>${p[4] ? `<br><a class="bt" href="#simulado-prova-${p[4]}">${PROVA_FOLHA[p[4]] ? "Marcar respostas" : "Resolver aqui"}</a>${PROVA_FOLHA[p[4]] ? ` <a href="${p[2]}" target="_blank" rel="noopener">${/\.pdf$/.test(p[2]) ? "Abrir PDF" : "Baixar prova no PCI"}</a>` : ""}` : ""}</li>`).join("");
+
+/* ---------- Desempenho: geral, por matéria ou um resultado guardado (pela data) ---------- */
+function pintaDes(x) {
+  const m = DE[x], um = !m && E.h.some(h => h.d === +x);
+  $("subD").innerHTML = [["", "Geral"], ...Object.entries(ROTA).map(([k, r]) => ["-" + r, MAT[k].nome])].map(([r, n]) => `<a href="#desempenho${r}" aria-current="${!um && r === (m ? "-" + x : "")}">${n}</a>`).join("");
+  $("des").innerHTML = m ? AN.materia(E.h, m) : AN.guardado(E.h, x);
+}
+const ponto = e => { const b = e.target.closest?.("[data-ponto]"); if (!b) return; $("des").querySelectorAll("[data-ponto]").forEach(x => x.classList.toggle("a", x === b)); $("pontoT").innerHTML = b.dataset.ponto; };
+for (const v of ["pointerover", "focusin", "click"]) $("des").addEventListener(v, ponto);
 
 /* ---------- Cartões: caixas de 1, 3 e 7 dias ---------- */
 const INT = [0, 1, 3, 7]; let ci = null, vira = false;
@@ -345,11 +357,11 @@ crase(); conec("Oposição"); vozes("Direto"); virgula(true); sipac(); pombos();
 /* ---------- Navegação ---------- */
 const ABAS = { estudar: "Estudar", visuais: "Visuais", treinar: "Treinar", cartoes: "Cartões" }, TX = { es: "#fff", pt: "#111", lg: "var(--bg)", rl: "#111" };
 function rota() {
-  const [b, s, z] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" ? "simulado" : "dia", aula = m && s === "aula" && TEMA[z]?.m === m ? z : null, ab = aula ? "aula" : ABAS[s] ? s : "estudar";
-  for (const n of ["dia", "mat", "simulado"]) $("v-" + n).hidden = n !== v;
+  const [b, s, z] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" || b === "desempenho" ? b : "dia", aula = m && s === "aula" && TEMA[z]?.m === m ? z : null, ab = aula ? "aula" : ABAS[s] ? s : "estudar";
+  for (const n of ["dia", "mat", "simulado", "desempenho"]) $("v-" + n).hidden = n !== v;
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + (m ? b : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.querySelectorAll("[data-volta]").forEach(x => { x.hidden = v === "dia"; });
-  if (v === "dia") pintaDia(); if (v === "simulado") { const k = s === "prova" && PQ[z] ? z : null; if (k !== pedida) rev = null; pedida = k; pos = 0; sair = larga = false; pintaSim(); }
+  if (v === "dia") pintaDia(); if (v === "desempenho") pintaDes(s); if (v === "simulado") { const k = s === "prova" && PQ[z] ? z : null; if (k !== pedida) rev = null; pedida = k; pos = 0; sair = larga = false; pintaSim(); }
   if (m) {
     if (m !== M) { M = m; if (!TEMAS[M].some(t => t[0] === filtro)) filtro = "tudo"; rod = []; ci = null; }
     if (s === "treinar" && (z === "erros" || TEMA[z]?.m === M)) { filtro = z; rod = []; }
