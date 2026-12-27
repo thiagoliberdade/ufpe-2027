@@ -17,6 +17,7 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 ## Arquivos
 
 - `index.html`: página, estilos e infográficos (cada um tem `data-v` com o nome)
+- `celular.css`: ajustes só para telas de até 640 px e celular deitado, sempre dentro de `@media`. Mudança visual do celular vai aqui; o que está no `index.html` vale para o computador. No celular, as quatro matérias ficam na barra de baixo e as outras páginas no topo
 - `app.js`: rotas, aulas, treino, cartões, simulado e "Dia a dia"
 - `analise.js`: infográfico de cada prova ou simulado concluído e as páginas da aba Desempenho. Lê só `E.h`, gravado em `termina()`. Itens antigos do histórico não têm `mt`, `te`, `b` nem `u`
 - `dados.js`: questões, cartões e lista de provas anteriores
