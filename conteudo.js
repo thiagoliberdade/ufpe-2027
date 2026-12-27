@@ -55,7 +55,7 @@ const PLANO = [
  ["2027-01-10", "prova", "Simulado 2", [["Simulado completo do site, 60 questões", "simulado"], ["Corrigir no mesmo dia", "simulado erros"], ["Prova UFPE 2019: questões específicas", "prova:1"], ["Rever os temas com menos de 60% de acerto", "fracos:60"]]],
  ["2027-01-11", "tema", "es10", "pt4"], ["2027-01-12", "tema", "es5", "lg6"], ["2027-01-13", "tema", "es11", "rl3"],
  ["2027-01-14", "tema", "pt5", "lg7"], ["2027-01-15", "tema", "es12", "pt8"], ["2027-01-16", "tema", "rl4", "lg8"],
- ["2027-01-17", "prova", "Simulado 3", [["Simulado completo, das 9h15 às 13h15", "simulado"], "Preencher uma folha de respostas à mão", ["Corrigir no mesmo dia", "simulado erros"], ["Listar os cinco temas mais fracos", "fracos"]]],
+ ["2027-01-17", "prova", "Simulado final", [["Simulado final, 60 questões difíceis, das 9h15 às 13h15", "prova:6"], "Preencher uma folha de respostas à mão", ["Corrigir no mesmo dia", "simulado erros"], ["Listar os cinco temas mais fracos", "fracos"]]],
  ["2027-01-18", "prova", "Fechar lacunas", [["Resolver a prova de Assistente em Administração, que a FADE divulga hoje: Português, Lógica e Legislação", "fade"], ["Corrigir pelo gabarito preliminar", "fade"], ["Rever os temas mais fracos", "fracos"], ["Zerar os cartões vencidos", "cartoes"]]],
  ["2027-01-19", "revisao", "Revisão de Português", [["Refazer os erros de Português", "erros:pt"], ["Reler os oito resumos", "aulas:pt"]]],
  ["2027-01-20", "revisao", "Revisão de Legislação", [["Refazer os erros de Legislação", "erros:lg"], ["Baixar o Cartão de Inscrição, liberado de 20 a 23/01", "fade"]]],
