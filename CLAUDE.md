@@ -19,7 +19,8 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - `index.html`: página, estilos e infográficos (cada um tem `data-v` com o nome)
 - `app.js`: rotas, aulas, treino, cartões, simulado e "Dia a dia"
 - `dados.js`: questões, cartões e lista de provas anteriores
-- `provas.js`: `PROVA_Q`, as provas que se resolvem no site. Alternativas na ordem do PDF e a certa em `certa`. `PROVA_FOLHA` são as que têm só a folha de respostas com gabarito oficial, para usar com o PDF
+- `provas.js`: `PROVA_Q`, as provas que se resolvem no site. Alternativas na ordem do PDF e a certa em `certa` (`"X"` se a banca anulou). `sec` é a parte da prova, `m` só entra se for uma das quatro matérias, `apoio` é o texto de leitura (`PROVA_TEXTO`), `fig` a tabela ou figura e `depois` o enunciado que vem após ela; `__trecho__` sai sublinhado. `PROVA_FOLHA` são as que têm só a folha de respostas com gabarito oficial, para usar com o PDF
+- `img/`: imagens das provas anteriores
 - `conteudo.js`: `TEMAS` (resumo por tema) e `PLANO` (calendário)
 - `aulas-es.js`, `aulas-pt.js`, `aulas-lg.js`, `aulas-rl.js`: 12, 8, 8 e 4 aulas
 
@@ -48,7 +49,7 @@ Calendário: estudo de 28/12 a 18/01, com folga em 31/12 e 01/01. Revisão de 19
 - Legislação: conferida em textos de agosto de 2026. Confirme no Planalto antes de mudar prazos ou penas.
 - SIPAC: baseado em manuais de outras instituições federais. As telas da UFPE podem diferir.
 - Específicos: o edital só traz os nomes dos temas; o detalhamento é um recorte.
-- Não invente questão de prova anterior. As questões são autorais e não são da FADE.
+- Não invente questão de prova anterior. As questões de `dados.js` são autorais e não são da FADE. As de `provas.js` com `sec` são das bancas, transcritas dos PDFs originais: não mude o texto delas nem o gabarito.
 
 ## Antes de publicar
 

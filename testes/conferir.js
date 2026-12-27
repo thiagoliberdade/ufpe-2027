@@ -10,5 +10,5 @@ if(!(/^(simulado|fade|fracos(:\d+)?|(aulas|visuais|erros|cartoes)(:(es|pt|lg|rl)
 
 for(const p of PV)if(p[4]&&!PQ[p[4]]&&!PF[p[4]])console.log("prova sem questões?",p[0]);
 const tags=m=>T[m].flatMap(t=>t[2]);
-for(const k in PQ){if(!PV.some(p=>p[4]==k))console.log("prova fora de PROVAS?",k);PQ[k].forEach((q,i)=>{if(!T[q.m]||!tags(q.m).includes(q.tema)||!q.texto||q.ops.length!=5||!/^[A-E]$/.test(q.certa))console.log("questão de prova?",k,i+1)})}
+for(const k in PQ){if(!PV.some(p=>p[4]==k))console.log("prova fora de PROVAS?",k);PQ[k].forEach((q,i)=>{if((q.m?!T[q.m]||!tags(q.m).includes(q.tema):!q.sec)||!q.texto||q.ops.some(o=>!o)||q.ops.length!=PQ[k][0].ops.length||!/^[A-EX]$/.test(q.certa)||(q.certa!="X"&&!q.ops["ABCDE".indexOf(q.certa)]))console.log("questão de prova?",k,i+1)})}
 for(const k in PF){const f=PF[k];if(PQ[k]||!PV.some(p=>p[4]==k&&p[2])||f.partes.at(-1)[1]!=f.gab.length||!new RegExp("^["+"ABCDE".slice(0,f.letras)+"X]+$").test(f.gab))console.log("folha de prova?",k)}
