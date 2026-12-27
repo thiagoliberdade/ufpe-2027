@@ -1,0 +1,56 @@
+# Prova de cor: UFPE 2027
+
+Site de estudo para o concurso UFPE TAE, cargo Desenhista de Artes Gráficas. Prova em 24/01/2027. Escreva sempre em português do Brasil.
+
+No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`, raiz). Todo push na `main` atualiza o site.
+
+## Regras que não podem quebrar
+
+- HTML, CSS e JS puros, sem build e sem dependências. O `index.html` precisa funcionar aberto direto do disco.
+- **Só acrescente questões e cartões no fim da lista de cada matéria.** O progresso salvo usa a posição de cada item. Reordenar ou apagar embaralha o histórico de quem estuda.
+- Em `dados.js`, a primeira alternativa é sempre a correta. O site embaralha na tela.
+- Não mude a chave `ufpe2027` do localStorage nem o formato do estado: `l` aulas concluídas, `d` tarefas por data, `r` respostas, `c` cartões, `s` simulado aberto, `h` histórico.
+- Tudo precisa caber em tela de 340 px, sem rolagem lateral, nos temas claro e escuro.
+- As quatro matérias têm o mesmo destaque na navegação.
+
+## Arquivos
+
+- `index.html`: página, estilos e infográficos (cada um tem `data-v` com o nome)
+- `app.js`: rotas, aulas, treino, cartões, simulado e "Dia a dia"
+- `dados.js`: questões, cartões e lista de provas anteriores
+- `conteudo.js`: `TEMAS` (resumo por tema) e `PLANO` (calendário)
+- `aulas-es.js`, `aulas-pt.js`, `aulas-lg.js`, `aulas-rl.js`: 12, 8, 8 e 4 aulas
+
+Rotas: `#dia`, `#simulado`, `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`).
+
+## Formato das aulas
+
+`AULAS.id = {ed: "item do edital", b: [blocos]}`. O primeiro campo de cada bloco é o tipo:
+
+- `s` texto, `l` lista (`Termo:: definição` põe o termo em negrito), `c` cartões de memória
+- `p` passo a passo, `t` tabela, `o` jogo de classificar, `r` exercício resolvido por etapas
+- `v` infográfico, pelo nome em `data-v`; `e` exemplo
+
+Copie a estrutura de um bloco que já existe.
+
+## Prova
+
+60 questões: Específicos 25, Português 20, Legislação 10, Raciocínio Lógico 5. Cinco alternativas. O programa de Português foi trocado por uma retificação: vale a versão retificada, com leitura em cinco esferas.
+
+Calendário: estudo de 28/12 a 18/01, com folga em 31/12 e 01/01. Revisão de 19 a 23/01.
+
+## Conteúdo: o que está conferido
+
+- Legislação: conferida em textos de agosto de 2026. Confirme no Planalto antes de mudar prazos ou penas.
+- SIPAC: baseado em manuais de outras instituições federais. As telas da UFPE podem diferir.
+- Específicos: o edital só traz os nomes dos temas; o detalhamento é um recorte.
+- Não invente questão de prova anterior. As questões são autorais e não são da FADE.
+
+## Antes de publicar
+
+```
+node --check app.js
+node testes/conferir.js
+```
+
+O segundo comando deve mostrar `[] 32` e `visuais sem aula: []`, sem linhas de erro. Depois abra o site em largura de celular.
