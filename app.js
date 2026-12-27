@@ -1,8 +1,8 @@
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const CH = "ufpe2027", LET = "ABCDE", porId = Object.fromEntries(Q.map(x => [x.id, x]));
-/* r: respostas {id:[acertos, erros, última certa?]}, t: tarefas {dia:[...]}, c: cartões {i:[caixa, data]}, s: simulado aberto, h: histórico */
-let E = { r: {}, t: {}, c: {}, s: null, h: [] };
+/* d: tarefas por data, r: respostas {id:[acertos, erros, última certa?]}, t: tarefas {dia:[...]}, c: cartões {i:[caixa, data]}, s: simulado aberto, h: histórico */
+let E = { d: {}, r: {}, t: {}, c: {}, s: null, h: [] };
 try { E = Object.assign(E, JSON.parse(localStorage.getItem(CH) || "{}")); } catch (e) {}
 const salvar = () => { try { localStorage.setItem(CH, JSON.stringify(E)); } catch (e) {} };
 const mistura = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -13,49 +13,57 @@ const num = (v, c = 1) => v.toLocaleString("pt-BR", { maximumFractionDigits: c }
 const chip = x => `<span class="chip ${MAT[x.m].tinta}">${MAT[x.m].nome}: ${esc(x.tema)}</span>`;
 const marca = (id, ok) => { const r = E.r[id] || [0, 0, 0]; r[ok ? 0 : 1]++; r[2] = ok ? 1 : 0; E.r[id] = r; };
 
-/* ---------- Hoje ---------- */
-const BL = ["Revisão, 20 min", "Específicos, 70 min", "Matéria básica, 70 min", "Fechamento, 20 min"];
-let dSel = Math.max(0, Math.min(19, dias(dataDe(PLANO[0][0]), hoje())));
-function pintaHoje() {
-  const f = dias(hoje(), dataDe("2027-01-24"));
-  $("faltam").textContent = Math.max(0, f);
-  $("faltamTxt").textContent = f > 1 ? "dias para a prova" : f === 1 ? "dia para a prova" : f === 0 ? "é hoje. Boa prova!" : "a prova já passou";
-  const dom = m => { const b = Q.filter(x => x.m === m); return Math.round(100 * b.filter(x => E.r[x.id]?.[2]).length / b.length); };
-  const pos = { es: [150, 135, "#e6007e", 100, 95], pt: [290, 135, "#00a3e0", 338, 95], rl: [220, 250, "#ffe500", 220, 300] };
-  $("tintas").innerHTML = Object.entries(pos).map(([m, p]) => `<circle cx="${p[0]}" cy="${p[1]}" r="120" fill="${p[2]}"/>`).join("") +
-    Object.entries(pos).map(([m, p]) => `<text x="${p[3]}" y="${p[4]}" text-anchor="middle" class="g">${dom(m)}%</text><text x="${p[3]}" y="${p[4] + 21}" text-anchor="middle">${MAT[m].nome}</text>`).join("") +
-    `<rect x="165" y="130" width="110" height="68" fill="#111"/><text x="220" y="165" text-anchor="middle" class="g" style="fill:#fff;font-size:25px">${dom("lg")}%</text><text x="220" y="185" text-anchor="middle" style="fill:#fff">Legislação</text>`;
-  $("tira").innerHTML = PLANO.map((p, i) => `<button data-d="${i}" aria-pressed="${i === dSel}" aria-label="Dia ${i + 1}" style="--h:${(E.t[i] || []).filter(Boolean).length * 25}%"><i></i><b>${i + 1}</b></button>`).join("");
-  const p = PLANO[dSel];
-  $("diaT").textContent = "Dia " + (dSel + 1);
-  $("diaD").textContent = dataDe(p[0]).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }) + (dSel === 0 && hoje() < dataDe(p[0]) ? ". O plano ainda não começou." : ".");
-  const sub = ["Cartões vencidos e erros anteriores", p[1], p[2], "Anotar os erros e rever as explicações"];
-  $("tarefas").innerHTML = BL.map((b, i) => `<li><label for="t${i}"><input type="checkbox" id="t${i}" data-t="${i}" ${(E.t[dSel] || [])[i] ? "checked" : ""}><span><b>${esc(sub[i])}</b><small>${b}</small></span></label></li>`).join("");
+/* tarefas da versão antiga eram por número do dia: só as do diagnóstico continuam iguais */
+if (E.t && E.t[0] && !E.d["2026-12-28"]) E.d["2026-12-28"] = E.t[0]; E.t = {};
+const TEMA = {}; for (const m in TEMAS) for (const t of TEMAS[m]) TEMA[t[0]] = { id: t[0], m, nome: t[1], tags: t[2], pontos: t[3], cui: t[4] };
+const doTema = t => Q.filter(x => x.m === t.m && t.tags.includes(x.tema));
+const ROTA = { es: "especificos", pt: "portugues", lg: "legislacao", rl: "logica" }, DE = Object.fromEntries(Object.entries(ROTA).map(([a, b]) => [b, a]));
+
+/* ---------- Dia a dia ---------- */
+const PROVA = dataDe("2027-01-24"); let aberto = null;
+const tarefas = p => p[1] === "tema" ? [["Cartões vencidos e erros anteriores", "Revisão, 20 min"], [TEMA[p[2]].nome, MAT[TEMA[p[2]].m].nome + ", 70 min", TEMA[p[2]]], [TEMA[p[3]].nome, MAT[TEMA[p[3]].m].nome + ", 70 min", TEMA[p[3]]], ["Anotar os erros e rever as explicações", "Fechamento, 20 min"]] : (p[3] || []).map(x => [x]);
+const feitas = p => (E.d[p[0]] || []).filter(Boolean).length;
+function pintaDia() {
+  const h = hoje(), f = dias(h, PROVA), ini = dias(h, dataDe(PLANO[0][0])), est = PLANO.filter(p => p[1] === "tema" || p[1] === "prova");
+  $("faltam").textContent = Math.max(0, f); $("faltamTxt").textContent = f > 1 ? "dias para a prova" : f === 1 ? "dia para a prova" : f === 0 ? "é hoje. Boa prova!" : "a prova já passou";
+  const p = PLANO.find(x => dias(h, dataDe(x[0])) === 0), prox = PLANO.find(x => dataDe(x[0]) > h && x[1] !== "folga");
+  $("status").textContent = ini === 1 ? "O plano começa amanhã." : ini > 1 ? `O plano começa em ${ini} dias.` : p && p[1] === "folga" ? `Hoje é folga. Você volta em ${dataDe(prox[0]).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}.` : p && est.includes(p) ? `Dia ${est.indexOf(p) + 1} de ${est.length} do plano.` : f > 0 ? "Semana de revisão, sem tema novo." : "";
+  $("tubos").innerHTML = Object.entries(MAT).map(([m, x]) => { const b = Q.filter(q => q.m === m), v = Math.round(100 * b.filter(q => E.r[q.id]?.[2]).length / b.length); return `<a href="#${ROTA[m]}" style="--t:var(--${x.tinta});--h:${v * .7}%"><b>${v}%</b>${x.nome}<i></i></a>`; }).join("");
+  if (aberto === null) aberto = (p && p[1] !== "folga" ? p : prox || PLANO[0])[0];
+  $("lista").innerHTML = PLANO.map(p => {
+    const d = dataDe(p[0]), n = dias(d, PROVA), quando = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }).replace("-feira", ""), hj = dias(h, d) === 0;
+    if (p[1] === "folga") return `<div class="folga"><span class="n">Folga</span><span>${quando}</span></div>`;
+    const t = tarefas(p), k = feitas(p), i = est.indexOf(p), tit = p[1] === "tema" ? [p[2], p[3]].map(x => `<span style="--t:var(--${MAT[TEMA[x].m].tinta})">${esc(TEMA[x].nome)}</span>`).join("") : esc(p[2]);
+    return `<details data-d="${p[0]}" ${p[0] === aberto ? "open" : ""}><summary class="${hj ? "hj" : ""}"><span class="n">${n}</span><span><span class="d">${hj ? "Hoje, " : ""}${quando}${i >= 0 ? `, dia ${i + 1}` : ""}</span><span class="tt">${tit}</span></span><span class="fe">${k}/${t.length}</span></summary><ul class="tar">${t.map((x, j) => `<li><label for="t-${p[0]}-${j}"><input type="checkbox" id="t-${p[0]}-${j}" data-j="${j}" ${(E.d[p[0]] || [])[j] ? "checked" : ""}><span><b>${esc(x[0])}</b>${x[1] ? `<small>${x[1]}</small>` : ""}</span></label>${x[2] ? `<a href="#${ROTA[x[2].m]}" data-tema="${x[2].id}">Estudar</a>` : ""}</li>`).join("")}</ul></details>`;
+  }).join("");
 }
-$("tira").onclick = e => { const b = e.target.closest("button"); if (b) { dSel = +b.dataset.d; pintaHoje(); } };
-$("tarefas").onchange = e => { const a = E.t[dSel] || [0, 0, 0, 0]; a[e.target.dataset.t] = e.target.checked ? 1 : 0; E.t[dSel] = a; salvar(); const id = e.target.id; pintaHoje(); $(id).focus(); };
+$("lista").onchange = e => { const de = e.target.closest("details"), k = de.dataset.d, p = PLANO.find(x => x[0] === k), a = E.d[k] || []; for (let i = 0; i < tarefas(p).length; i++) a[i] = a[i] || 0; a[e.target.dataset.j] = e.target.checked ? 1 : 0; E.d[k] = a; salvar(); de.querySelector(".fe").textContent = feitas(p) + "/" + tarefas(p).length; };
+$("lista").onclick = e => { const a = e.target.closest("a[data-tema]"); if (a) temaAberto = a.dataset.tema; const s = e.target.closest("summary"); if (s) aberto = s.parentNode.dataset.d; };
 $("bCopiar").onclick = async () => { const s = JSON.stringify(E); $("codigo").value = s; try { await navigator.clipboard.writeText(s); $("bMsg").textContent = "Código copiado."; } catch (e) { $("codigo").select(); $("bMsg").textContent = "Copie o texto selecionado abaixo."; } };
-$("bColar").onclick = () => { try { const n = JSON.parse($("codigo").value); if (!n || typeof n.r !== "object" || typeof n.t !== "object" || typeof n.c !== "object") throw 0; E = Object.assign({ r: {}, t: {}, c: {}, s: null, h: [] }, n); salvar(); pintaHoje(); $("bMsg").textContent = "Progresso carregado."; } catch (e) { $("bMsg").textContent = "Código inválido. Cole o texto completo."; } };
+$("bColar").onclick = () => { try { const n = JSON.parse($("codigo").value); if (!n || typeof n.r !== "object" || typeof n.c !== "object") throw 0; E = Object.assign({ d: {}, r: {}, t: {}, c: {}, s: null, h: [] }, n); salvar(); aberto = null; pintaDia(); $("bMsg").textContent = "Progresso carregado."; } catch (e) { $("bMsg").textContent = "Código inválido. Cole o texto completo."; } };
 
 /* ---------- Questão ---------- */
 const questao = (x, perm, marcada, revela) => `${chip(x)}${x.apoio ? `<p class="apoio">${esc(x.apoio)}</p>` : ""}<p class="enun">${esc(x.texto)}</p><div class="ops">${perm.map((o, i) => `<button data-o="${o}" ${revela ? "disabled" : ""} class="${revela ? (o === 0 ? "certa" : o === marcada ? "errada" : "") : o === marcada ? "sel" : ""}"><b>${LET[i]}</b><span>${esc(x.ops[o])}</span></button>`).join("")}</div>`;
 
-/* ---------- Treino ---------- */
-let filtro = "tudo", fila = [], at = null;
-const FIL = { tudo: "Tudo", es: "Específicos", pt: "Português", lg: "Legislação", rl: "Lógica", erros: "Meus erros" };
-const pega = () => Q.filter(x => filtro === "tudo" || (filtro === "erros" ? E.r[x.id] && !E.r[x.id][2] : x.m === filtro));
+/* ---------- Matéria: estudar, visuais, treinar, cartões ---------- */
+let M = "es", temaAberto = null, filtro = "tudo", fila = [], at = null;
+function pintaEstudar() {
+  const l = TEMAS[M].map(t => TEMA[t[0]]), ab = l.some(t => t.id === temaAberto) ? temaAberto : l[0].id;
+  $("p-estudar").innerHTML = l.map(t => { const b = doTema(t), ok = b.filter(x => E.r[x.id]?.[2]).length; return `<details id="tema-${t.id}" ${t.id === ab ? "open" : ""}><summary><span>${esc(t.nome)}</span><small>${ok}/${b.length} certas</small></summary><ul>${t.pontos.map(p => `<li>${esc(p)}</li>`).join("")}</ul><p class="cui"><b>Atenção</b>${esc(t.cui)}</p><button data-treina="${t.id}">Treinar ${b.length} questões</button></details>`; }).join("");
+}
+$("p-estudar").onclick = e => { const b = e.target.closest("[data-treina]"); if (b) { filtro = temaAberto = b.dataset.treina; fila = []; at = null; location.hash = ROTA[M] + "-treinar"; } };
+const pega = () => Q.filter(x => x.m === M && (filtro === "tudo" || (filtro === "erros" ? E.r[x.id] && !E.r[x.id][2] : doTema(TEMA[filtro]).includes(x))));
 function proxima() {
   if (!fila.length) { const b = mistura(pega()); fila = [...b.filter(x => !E.r[x.id]), ...b.filter(x => E.r[x.id] && !E.r[x.id][2]), ...b.filter(x => E.r[x.id]?.[2])]; }
   const x = fila.shift(); at = x ? { x, perm: mistura([0, 1, 2, 3, 4]), m: null } : null; pintaTreino();
 }
 function pintaTreino() {
-  $("filtros").innerHTML = Object.entries(FIL).map(([k, v]) => `<button data-f="${k}" aria-pressed="${k === filtro}">${v}</button>`).join("");
-  if (!at) { $("tq").innerHTML = "<p>Nenhum erro pendente. Escolha outra matéria.</p>"; return; }
-  const ok = at.m === 0;
-  $("tq").innerHTML = questao(at.x, at.perm, at.m, at.m !== null) + (at.m === null ? "" : `<div class="porque" role="status"><b>${ok ? "Certo." : "Não foi desta vez."}</b>${esc(at.x.porque)}</div><button class="cheio" id="prox">Próxima</button>`);
+  $("tema").innerHTML = `<option value="tudo">Tudo de ${MAT[M].nome}</option><option value="erros">Meus erros</option>` + TEMAS[M].map(t => `<option value="${t[0]}">${esc(t[1])}</option>`).join(""); $("tema").value = filtro;
+  if (!at) { $("tq").innerHTML = "<p>Nenhum erro pendente nesta matéria.</p>"; return; }
+  $("tq").innerHTML = questao(at.x, at.perm, at.m, at.m !== null) + (at.m === null ? "" : `<div class="porque" role="status"><b>${at.m === 0 ? "Certo." : "Não foi desta vez."}</b>${esc(at.x.porque)}</div><button class="cheio" id="prox">Próxima</button>`);
 }
-$("filtros").onclick = e => { const b = e.target.closest("button"); if (b) { filtro = b.dataset.f; fila = []; proxima(); } };
-$("tq").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.id === "prox") { proxima(); scrollTo(0, 0); return; } at.m = +b.dataset.o; marca(at.x.id, at.m === 0); salvar(); pintaTreino(); $("prox").focus({ preventScroll: true }); };
+$("tema").onchange = e => { filtro = e.target.value; fila = []; proxima(); };
+$("tq").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.id === "prox") { proxima(); $("tema").scrollIntoView({ block: "center" }); return; } at.m = +b.dataset.o; marca(at.x.id, at.m === 0); salvar(); pintaTreino(); $("prox").focus({ preventScroll: true }); };
 
 /* ---------- Simulado ---------- */
 const TIPOS = { rapido: { n: { es: 6, pt: 5, lg: 3, rl: 1 }, min: 30 }, completo: { n: { es: 25, pt: 20, lg: 10, rl: 5 }, min: 240 } };
@@ -93,9 +101,9 @@ $("lp").innerHTML = PROVAS.map(p => `<li><b><a href="${p[2]}" target="_blank" re
 
 /* ---------- Cartões: caixas de 1, 3 e 7 dias ---------- */
 const INT = [0, 1, 3, 7]; let ci = null, vira = false;
-const vencidos = () => CARTOES.map((_, i) => i).filter(i => !E.c[i] || E.c[i][1] <= hoje().getTime());
+const vencidos = () => CARTOES.map((_, i) => i).filter(i => CARTOES[i][0] === M).filter(i => !E.c[i] || E.c[i][1] <= hoje().getTime());
 function pintaCartao() {
-  const v = vencidos(); $("cInfo").textContent = v.length ? `${v.length} para rever hoje. Quem você lembra volta em 1, 3 e 7 dias.` : "Nada para rever hoje. Volte amanhã.";
+  const v = vencidos(); $("cInfo").textContent = v.length ? `${v.length} para rever hoje. Quem você lembra volta em 1, 3 e 7 dias.` : "Nada para rever hoje nesta matéria.";
   if (ci === null || !v.includes(ci)) { ci = v.length ? v[Math.random() * v.length | 0] : null; vira = false; }
   if (ci === null) { $("cc").innerHTML = ""; return; } const [m, p, r] = CARTOES[ci];
   $("cc").innerHTML = `<button class="carta ${MAT[m].tinta}" data-v><small>${MAT[m].nome}${vira ? ": " + esc(p) : ""}</small><span>${esc(vira ? r : p)}</span><small>${vira ? "Lembrou?" : "Tente responder e toque para ver"}</small></button>${vira ? '<div class="fila"><button data-r="0">Não lembrei</button><button class="cheio" data-r="1">Lembrei</button></div>' : ""}`;
@@ -175,19 +183,53 @@ $("dgB").onclick = e => { const b = e.target.closest("button"); if (b) diagrama(
 const PZ = [["Atos do processo (9.784)", 5], ["Manifestação após instrução (9.784)", 10], ["Recurso (9.784)", 10], ["Entrar em exercício (8.112)", 15], ["Posse (8.112)", 30], ["Decidir o processo (9.784)", 30], ["Sindicância (8.112)", 30], ["Processo disciplinar (8.112)", 60], ["Suspensão máxima (8.112)", 90]]; let esc2 = false;
 const prazos = () => { $("pzB").setAttribute("aria-pressed", esc2); $("pzB").textContent = esc2 ? "Mostrar números" : "Esconder números"; $("pz").innerHTML = PZ.map(([n, d]) => `<span>${n}</span><div>${esc2 ? "<b>?</b>" : `<i style="width:${d / 90 * 78}%"></i><b>${d}</b>`}</div>`).join(""); };
 $("pzB").onclick = () => { esc2 = !esc2; prazos(); };
-const VS = [...document.querySelectorAll("[data-v]")]; $("irVis").innerHTML = "<option value=''>Ir para um infográfico</option>" + VS.map((v, i) => `<option value="${i}">${v.dataset.v}</option>`).join("");
-$("irVis").onchange = e => { if (e.target.value !== "") VS[e.target.value].scrollIntoView({ block: "start" }); e.target.value = ""; };
 const telas = () => { reticula(); vetor(); tipo(); };
 sintese(false); corte(); processo("Offset"); contraste(); diedro(true); diagrama("Todo A é B"); prazos(); telas();
 document.fonts?.load("800 40px Archivo").then(telas).catch(() => {}); new MutationObserver(telas).observe(document.documentElement, { attributeFilter: ["data-theme"] }); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", telas);
 
+/* Português */
+const VB = [["Fui", 1], ["Visitei", 0], ["Refiro-me", 1], ["Conheço", 0]], NM = [["escola", "a"], ["parque", "o"], ["Bahia", "a"], ["Recife", ""], ["uma feira", ""]];
+$("crV").innerHTML = VB.map((v, i) => `<option value="${i}">${v[0]}${v[1] ? " (pede a)" : " (sem preposição)"}</option>`).join(""); $("crN").innerHTML = NM.map((n, i) => `<option value="${i}">${n[1] ? n[1] + " " : ""}${n[0]}</option>`).join("");
+function crase() { const [v, p] = VB[$("crV").value], [n, g] = NM[$("crN").value], r = p ? g === "a" ? "à" : g === "o" ? "ao" : "a" : g;
+  $("crP").innerHTML = `<p class="frase">${v} ${r ? `<mark>${r}</mark> ` : ""}${n}.</p><p class="soma">${p ? "preposição a" : "sem preposição"} + ${g ? "artigo " + g : "sem artigo"} = ${r || "nada"}</p><p>${r === "à" ? "Dois “a” se fundem: há crase." : p && g === "o" ? "Com artigo masculino, a soma dá “ao”. É o teste para saber se há crase." : p ? "O nome não traz artigo “a”. Fica só a preposição, sem acento." : "O verbo não pede preposição. Não há o que fundir."}</p>`; }
+$("crV").onchange = $("crN").onchange = crase;
+const CN = { "Oposição": ["O prazo é curto, <mark>mas</mark> o projeto será entregue.", "Contraria a expectativa. Também: porém, contudo, entretanto."], "Concessão": ["<mark>Embora</mark> o prazo seja curto, o projeto será entregue.", "Admite um obstáculo que não impede. O verbo vai ao subjuntivo."], "Causa": ["<mark>Como</mark> o prazo é curto, o projeto será simplificado.", "Dá o motivo. Também: porque, já que, visto que."], "Consequência": ["O prazo é <mark>tão</mark> curto <mark>que</mark> o projeto será simplificado.", "Mostra o resultado. Também: de modo que, de forma que."], "Condição": ["<mark>Caso</mark> o prazo seja curto, o projeto será simplificado.", "Traz uma hipótese. Também: se, desde que, contanto que."], "Finalidade": ["O projeto será simplificado <mark>para que</mark> caiba no prazo.", "Mostra o objetivo. Também: a fim de que."] };
+const VZ = { "Direto": ["Zefa disse: <mark>“O ônibus não vem hoje.”</mark>", "A personagem fala com suas palavras, marcadas por aspas ou travessão."], "Indireto": ["Zefa disse que <mark>o ônibus não viria naquele dia</mark>.", "O narrador relata a fala. Mudam o tempo verbal e o advérbio: vem vira viria, hoje vira naquele dia."], "Indireto livre": ["Zefa olhou a rua. <mark>E esse ônibus que não vinha?</mark>", "O pensamento dela entra na voz do narrador, sem “disse que” e sem aspas."] };
+const abas = (O, B, F, T, k) => { $(B).innerHTML = Object.keys(O).map(n => `<button data-k="${n}" aria-pressed="${n === k}">${n}</button>`).join(""); $(F).innerHTML = O[k][0]; $(T).textContent = O[k][1]; };
+const conec = k => abas(CN, "cnB", "cnF", "cnT", k), vozes = k => abas(VZ, "vzB", "vzF", "vzT", k);
+$("cnB").onclick = e => { const b = e.target.closest("button"); if (b) conec(b.dataset.k); }; $("vzB").onclick = e => { const b = e.target.closest("button"); if (b) vozes(b.dataset.k); };
+function virgula(c) { liga("vi1", "vi0", c); $("viF").innerHTML = c ? "Os candidatos<mark>,</mark> que chegaram cedo<mark>,</mark> entraram." : "Os candidatos que chegaram cedo entraram."; $("viT").textContent = c ? "Explicativa: todos chegaram cedo e todos entraram." : "Restritiva: só entraram os que chegaram cedo. Os outros ficaram de fora.";
+  $("viS").innerHTML = Array.from({ length: 8 }, (_, i) => { const x = 32 + i * 59, on = c || i < 5; return `<g fill="${on ? "var(--c)" : "none"}" stroke="${on ? "var(--c)" : "var(--sub)"}" stroke-width="3"><circle cx="${x}" cy="34" r="16"/><path d="M${x - 21} 112v-26a21 21 0 0 1 42 0v26z"/></g>`; }).join(""); }
+$("vi1").onclick = () => virgula(true); $("vi0").onclick = () => virgula(false);
+/* Legislação */
+const SP = [["Cadastrar o processo", "Na Mesa Virtual, informe origem, tipo, assunto detalhado e natureza: ostensivo, restrito ou sigiloso."], ["Adicionar documentos", "Escreva no editor ou anexe um arquivo. Informe tipo, assunto e natureza de cada documento."], ["Indicar assinantes e assinar", "Você, um servidor da unidade ou de outra unidade. A assinatura usa a senha do sistema."], ["Informar interessados", "São as pessoas ou unidades a quem o processo diz respeito."], ["Enviar", "Escolha a unidade de destino. Dá para cancelar o envio só enquanto o destino não recebeu."], ["Receber", "A unidade de destino confirma o recebimento. Só então o processo fica sob sua responsabilidade."], ["Despachar", "Despacho informativo dá andamento. Despacho decisório resolve a questão, a favor ou contra."]]; let sp = 0;
+const sipac = () => { $("spS").innerHTML = `<div class="fila" style="gap:4px;margin-bottom:18px">${SP.map((_, i) => `<i style="flex:1;height:14px;background:${i <= sp ? "var(--m)" : "var(--line)"}"></i>`).join("")}</div><p class="passo">${sp + 1}. ${SP[sp][0]}</p><p>${SP[sp][1]}</p>`; $("spA").disabled = !sp; $("spP").disabled = sp === SP.length - 1; };
+$("spA").onclick = () => { sp--; sipac(); }; $("spP").onclick = () => { sp++; sipac(); };
+/* Lógica */
+function pombos() { const k = +$("pbK").value, n = +$("pbN").value; $("pbKn").textContent = k; $("pbNn").textContent = n; $("pbN2").textContent = n; $("pbT").innerHTML = `Pior caso: ${n - 1} de cada cor, ${k} × ${n - 1} = ${k * (n - 1)}. O próximo completa ${n} iguais: <b>${k * (n - 1) + 1} lápis</b>.`; $("pbG").innerHTML = Array.from({ length: k }, (_, i) => `<div>${"<i></i>".repeat(n - 1)}${i ? "" : '<i class="u"></i>'}</div>`).join(""); }
+$("pbK").oninput = $("pbN").oninput = pombos;
+function mmc() { const a = +$("mcA").value, b = +$("mcB").value, g = (x, y) => y ? g(y, x % y) : x, m = a * b / g(a, b), X = t => 16 + t / m * 448; $("mcAn").textContent = a; $("mcBn").textContent = b; $("mcT").innerHTML = `MMC(${a}, ${b}) = <b>${m}</b>. Piscam juntas de novo em ${m} segundos.`;
+  const linha = (s, y, c) => `<path d="M16 ${y}H464" stroke="var(--line)" stroke-width="3"/>` + Array.from({ length: m / s + 1 }, (_, i) => `<circle cx="${X(i * s)}" cy="${y}" r="7" fill="${c}"/>`).join("");
+  $("mcS").innerHTML = `<path d="M16 25V125M464 25V125" stroke="var(--ink)" stroke-width="3" stroke-dasharray="6 5"/>${linha(a, 45, "var(--c)")}${linha(b, 105, "var(--m)")}<text x="16" y="155">0 s</text><text x="464" y="155" text-anchor="end">${m} s</text>`; }
+$("mcA").oninput = $("mcB").oninput = mmc;
+crase(); conec("Oposição"); vozes("Direto"); virgula(true); sipac(); pombos(); mmc();
+
 /* ---------- Navegação ---------- */
-const VISTAS = ["hoje", "visuais", "treino", "simulado", "cartoes"];
+const ABAS = { estudar: "Estudar", visuais: "Visuais", treinar: "Treinar", cartoes: "Cartões" }, TX = { es: "#fff", pt: "#111", lg: "var(--bg)", rl: "#111" };
 function rota() {
-  const h = location.hash.slice(1), v = VISTAS.includes(h) ? h : "hoje";
-  for (const n of VISTAS) $("v-" + n).hidden = n !== v;
-  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  if (v === "hoje") pintaHoje(); if (v === "treino" && !at) proxima(); if (v === "simulado") pintaSim(); if (v === "cartoes") pintaCartao(); if (v === "visuais") telas(); scrollTo(0, 0);
+  const [b, s] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" ? "simulado" : "dia", ab = ABAS[s] ? s : "estudar";
+  for (const n of ["dia", "mat", "simulado"]) $("v-" + n).hidden = n !== v;
+  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + (m ? b : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (v === "dia") pintaDia(); if (v === "simulado") pintaSim();
+  if (m) {
+    if (m !== M) { M = m; if (!TEMAS[M].some(t => t[0] === filtro)) filtro = "tudo"; fila = []; at = null; ci = null; }
+    $("topo").style.cssText = `--t:var(--${MAT[M].tinta});--tx:${TX[M]}`; $("mT").textContent = M === "rl" ? "Raciocínio Lógico" : M === "es" ? "Conhecimentos Específicos" : MAT[M].nome; $("mD").textContent = `${MAT[M].peso} das 60 questões, ${num(MAT[M].peso / 60 * 100)} pontos de 100`;
+    $("sub").innerHTML = Object.entries(ABAS).map(([k, n]) => `<a href="#${b}${k === "estudar" ? "" : "-" + k}" aria-current="${k === ab}">${n}</a>`).join("");
+    for (const k in ABAS) $("p-" + k).hidden = k !== ab;
+    if (ab === "estudar") pintaEstudar(); if (ab === "treinar" && !at) proxima(); if (ab === "cartoes") pintaCartao();
+    if (ab === "visuais") { document.querySelectorAll(".info").forEach(x => { x.hidden = x.dataset.m !== M; }); telas(); }
+  }
+  scrollTo(0, 0); if (m && ab === "estudar" && temaAberto && TEMA[temaAberto].m === M) { const e = $("tema-" + temaAberto); if (e) e.scrollIntoView({ block: "start" }); temaAberto = null; }
 }
 addEventListener("hashchange", rota); rota();
 }

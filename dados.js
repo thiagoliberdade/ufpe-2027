@@ -8,29 +8,6 @@ const MAT = {
   rl: { nome: "Lógica", tinta: "y", peso: 5 }
 };
 
-const PLANO = [
-  ["2026-12-28", "Diagnóstico: questões 31 a 56 da prova UFPE 2015", "Português da prova 2015 e simulado de Lógica"],
-  ["2026-12-29", "Planejamento e produção de projetos gráficos", "Constituição, arts. 37 e 38"],
-  ["2026-12-30", "Tipografia e projeto tipográfico", "Português: esfera pública e oficial"],
-  ["2026-12-31", "Identidade visual e branding", "Lógica: racionais, MMC, MDC, medidas"],
-  ["2027-01-01", "Dia leve: só cartões e erros", "Constituição, arts. 39 a 41"],
-  ["2027-01-02", "Design editorial", "Lei 8.112: provimento e vacância"],
-  ["2027-01-03", "Design de interfaces", "Português: esfera jornalística e publicitária"],
-  ["2027-01-04", "Gerenciamento de cores", "Lei 8.112: direitos e vantagens"],
-  ["2027-01-05", "Processos de impressão", "Lei 8.112: disciplina e processo disciplinar"],
-  ["2027-01-06", "Finalização: fechamento e acabamento", "Lógica: razão, porcentagem, pombos, reversão"],
-  ["2027-01-07", "Ilustração tradicional", "Português: esfera científica e acadêmica"],
-  ["2027-01-08", "Ilustração digital", "Lei 9.784: processo administrativo"],
-  ["2027-01-09", "Softwares de criação e imagem", "Lei 11.091: plano de carreira"],
-  ["2027-01-10", "Simulado 2: 25 questões", "Simulado 2: 35 questões e correção"],
-  ["2027-01-11", "Desenho técnico", "Lei 8.429: improbidade"],
-  ["2027-01-12", "Normas técnicas da área gráfica", "Decretos 1.171 e 7.602"],
-  ["2027-01-13", "Acessibilidade em comunicação visual", "Português: esferas literária e cotidiana"],
-  ["2027-01-14", "Direitos autorais e propriedade intelectual", "Estatuto e Regimento da UFPE; SIPAC"],
-  ["2027-01-15", "Soluções para mídias impressas e digitais", "Lógica: sequências, verdade e mentira, diagramas"],
-  ["2027-01-16", "Simulado 3 completo, das 9h15 às 13h15", "60 questões na proporção da prova"]
-];
-
 const Q = [];
 const q = (m, tema, texto, ops, porque, apoio) => Q.push({ id: m + (Q.filter(x => x.m === m).length + 1), m, tema, texto, ops, porque, apoio });
 
@@ -121,6 +98,31 @@ q("pt", "Análise linguística", "Assinale a frase com concordância verbal corr
 q("pt", "Análise linguística", "Em “Os candidatos, que chegaram cedo, entraram”, as vírgulas indicam que:", ["todos os candidatos chegaram cedo", "só alguns candidatos chegaram cedo", "nenhum candidato chegou atrasado e saiu", "os que chegaram tarde também entraram", "a chegada ocorreu depois da entrada"], "Entre vírgulas, a oração adjetiva é explicativa. Sem vírgulas, seria restritiva.");
 q("pt", "Análise linguística", "Assinale a frase em que a regência segue a norma de referência.", ["O servidor assistiu à palestra sobre acessibilidade.", "O servidor obedeceu o regulamento interno.", "O cargo que ele aspira exige experiência.", "Prefiro desenhar do que diagramar.", "O projeto implica em custos maiores."], "Assistir (ver) pede a. Obedecer pede a; aspirar (desejar) pede a; preferir X a Y; implicar (acarretar) é transitivo direto.");
 
+const T7 = "Art. 3º O empréstimo de equipamentos será concedido ao estudante regularmente matriculado, desde que haja disponibilidade. Parágrafo único. Em caso de dano, o usuário deverá ressarcir a instituição, salvo se comprovar defeito preexistente.";
+q("pt", "Esfera pública", "A expressão “desde que haja disponibilidade” estabelece uma relação de:", ["condição", "causa", "tempo", "consequência", "finalidade"], "“Desde que” com verbo no subjuntivo é condicional. Com sentido de tempo, viria no indicativo: “desde que chegou”.", T7);
+q("pt", "Esfera pública", "Pelo parágrafo único, o usuário fica livre de ressarcir quando:", ["prova que o defeito já existia", "devolve o equipamento no prazo", "comunica o dano no mesmo dia", "está regularmente matriculado", "não havia outro equipamento"], "“Salvo se” introduz a única exceção à regra.", T7);
+q("pt", "Esfera pública", "Em “o usuário deverá ressarcir”, o verbo “dever” exprime:", ["obrigação", "probabilidade", "permissão", "desejo", "dúvida"], "No texto normativo, “deverá” é modal de obrigação. Em “deve chover”, seria probabilidade.", T7);
+const T8 = "Pesquisa mostra que 7 em cada 10 leitores compartilham notícias sem abrir o link. Para especialistas, o hábito alimenta as bolhas de informação, pois as plataformas tendem a exibir mais do que já recebeu cliques.";
+q("pt", "Esfera jornalística", "O conectivo “pois” introduz:", ["a explicação do efeito citado", "a conclusão da pesquisa", "uma ressalva à opinião", "a condição para compartilhar", "uma comparação entre leitores"], "“Pois” antes do verbo tem valor explicativo. Depois do verbo, seria conclusivo.", T8);
+q("pt", "Esfera jornalística", "Segundo o texto, as bolhas de informação crescem porque as plataformas:", ["repetem conteúdos parecidos com os já clicados", "impedem o leitor de abrir os links", "mostram apenas notícias comprovadas", "limitam o número de compartilhamentos", "selecionam especialistas para cada tema"], "A lógica do algoritmo é mostrar mais do que já teve cliques.", T8);
+q("pt", "Esfera jornalística", "A expressão “Para especialistas” tem a função de:", ["atribuir a avaliação a outra fonte", "indicar o público do texto", "marcar a finalidade da pesquisa", "negar o dado numérico anterior", "resumir a opinião dos leitores"], "O jornalista marca que a avaliação não é dele. É um recurso de distanciamento.", T8);
+const T9 = "O contraste entre figura e fundo influencia a velocidade de leitura. Em ensaio com 60 participantes, textos de baixo contraste foram lidos mais devagar. Os resultados sugerem, contudo, que o efeito diminui em corpos maiores.";
+q("pt", "Esfera científica", "O verbo “sugerem” foi usado para:", ["apresentar a conclusão com cautela", "ordenar a adoção de corpos maiores", "indicar que o ensaio não foi feito", "aconselhar o leitor em tom pessoal", "afirmar um resultado definitivo"], "O discurso científico modaliza as conclusões e evita certeza absoluta.", T9);
+q("pt", "Esfera científica", "A voz passiva em “foram lidos” contribui para:", ["dar foco aos textos e objetividade ao relato", "esconder um erro cometido no ensaio", "indicar que a leitura foi obrigatória", "aproximar o autor dos participantes", "expressar uma opinião do pesquisador"], "A passiva põe em destaque o objeto do estudo e apaga o agente.", T9);
+q("pt", "Coesão", "O conectivo “contudo” pode ser trocado, sem prejuízo de sentido, por:", ["entretanto", "portanto", "porquanto", "conforme", "por conseguinte"], "“Contudo” e “entretanto” são adversativos. “Porquanto” é causal ou explicativo.", T9);
+const T10 = "A cidade acorda antes do sol. Buzina, pregão, sino: tudo fala ao mesmo tempo, e ninguém se escuta. Só o rio, velho paciente, continua a conversa baixa que começou há séculos.";
+q("pt", "Esfera literária", "Em “o rio, velho paciente”, a imagem é construída por:", ["metáfora", "comparação com conectivo", "eufemismo", "onomatopeia", "antítese"], "O rio é chamado de velho paciente sem conectivo como “como” ou “tal qual”.", T10);
+q("pt", "Esfera literária", "A oposição central do texto se dá entre:", ["o barulho apressado da cidade e a calma do rio", "a noite silenciosa e o dia ensolarado", "a pobreza dos pregoeiros e a riqueza do rio", "a juventude da cidade e a morte do rio", "a fé dos sinos e o comércio dos pregões"], "“Tudo fala ao mesmo tempo” contrasta com “conversa baixa”.", T10);
+q("pt", "Esfera cotidiana", "Em uma resenha se lê: “Entrega rápida, SÓ QUE a caixa veio aberta…”. A caixa alta e as reticências servem para:", ["destacar a ressalva e sugerir insatisfação", "indicar o nome da loja avaliada", "corrigir a ortografia do comentário", "tornar o texto mais formal", "marcar a fala de outra pessoa"], "Recursos gráficos expressivos orientam a leitura da crítica. “Só que” é adversativo informal.");
+q("pt", "Coesão", "Em “Embora o prazo fosse curto, a equipe entregou o projeto”, a oração iniciada por “embora” expressa:", ["concessão", "causa", "condição", "conclusão", "proporção"], "A concessão traz um obstáculo que não impede o fato principal.");
+q("pt", "Análise linguística", "Assinale a frase com uso correto do acento grave.", ["Refiro-me à versão final do cartaz.", "O prazo vai de segunda à sexta.", "Começou à revisar o texto.", "Entregou o arquivo à ela.", "Ficaram frente à frente."], "Referir-se pede a, e “versão” aceita artigo. Não há crase antes de verbo, de pronome pessoal nem entre palavras repetidas.");
+q("pt", "Pontuação", "Assinale a frase pontuada de acordo com a norma de referência.", ["Os novos cartazes, segundo a gráfica, chegam hoje.", "Os novos cartazes, chegam hoje segundo a gráfica.", "Os novos cartazes segundo a gráfica, chegam hoje.", "Os novos, cartazes chegam hoje segundo a gráfica.", "Os novos cartazes chegam, hoje segundo, a gráfica."], "O termo intercalado fica entre duas vírgulas. Não se separa sujeito de verbo.");
+q("pt", "Pontuação", "Assinale a frase com colocação pronominal adequada à escrita formal.", ["Não se aceitam inscrições fora do prazo.", "Não aceitam-se inscrições fora do prazo.", "Me enviaram o edital ontem.", "Enviarão-me o edital amanhã.", "Quando enviarem-me o edital, avisarei."], "Palavra negativa e conjunção subordinativa atraem o pronome. Não se inicia período com pronome átono, e o futuro não aceita ênclise.");
+q("pt", "Coesão", "Em “Choveu tanto que a gráfica alagou”, a oração iniciada por “que” expressa:", ["consequência", "causa", "finalidade", "concessão", "comparação"], "O par “tanto... que” marca consequência. A causa é a chuva.");
+q("pt", "Coesão", "Em “Comprei tinta e papel; esta acabou, aquela sobrou”, a norma formal pede ajuste porque:", ["“este” retoma o mais próximo e “aquele” o mais distante", "“esta” retoma o mais distante e “aquela” o mais próximo", "os demonstrativos não podem retomar substantivos", "a frase exige um conectivo de oposição", "o ponto e vírgula impede a retomada dos termos"], "O mais próximo é “papel”, masculino: este (papel) e aquela (tinta).");
+q("pt", "Pontuação", "Em “A equipe tem um objetivo: entregar o livro em março”, os dois-pontos:", ["anunciam a especificação do objetivo", "marcam a fala de um personagem", "separam o sujeito do predicado", "indicam uma ideia de oposição", "substituem uma conjunção condicional"], "O que vem depois esclarece o termo anterior.");
+q("pt", "Pontuação", "Em qual frase a vírgula separa um vocativo?", ["Marta, envie o arquivo final.", "Marta, a revisora, enviou o arquivo.", "Marta enviou o arquivo, a prova e a capa.", "Quando pôde, Marta enviou o arquivo.", "Marta enviou o arquivo, mas sem a capa."], "Vocativo é o chamamento. Na segunda frase, “a revisora” é aposto.");
+
 /* ---------- LEGISLAÇÃO ---------- */
 q("lg", "Lei 8.112", "O prazo para a posse, contado da publicação do ato de provimento, é de:", ["30 dias, prorrogável por mais 30", "15 dias, improrrogável", "30 dias, improrrogável", "60 dias, prorrogável por mais 60", "10 dias, prorrogável por mais 10"], "Art. 13, § 1º. Se a posse não ocorrer no prazo, o ato de provimento perde o efeito.");
 q("lg", "Lei 8.112", "Depois da posse, o servidor deve entrar em exercício no prazo de:", ["15 dias", "30 dias", "10 dias", "5 dias", "60 dias"], "Art. 15, § 1º. Se não entrar em exercício, será exonerado (§ 2º).");
@@ -151,6 +153,15 @@ q("lg", "Decreto 7.602", "É princípio da PNSST:", ["universalidade", "lucrativ
 q("lg", "Estatuto UFPE", "O órgão máximo de deliberação da UFPE é o:", ["Conselho Universitário", "Conselho Social", "Conselho Fiscal", "Conselho de Administração", "Colégio de Aplicação"], "Arts. 9º e 10. O CONSAD cuida de matéria administrativa, financeira e patrimonial; o CEPE, da acadêmica.");
 q("lg", "Estatuto UFPE", "Na estrutura da UFPE, o Conselho Social é órgão de:", ["consulta", "deliberação superior", "administração geral", "fiscalização financeira", "execução do ensino"], "Art. 9º, II. São de deliberação superior: CONSUNI, CEPE, CONSAD e CONFIS.");
 
+q("lg", "SIPAC", "No SIPAC, a Mesa Virtual reúne principalmente operações com:", ["processos e documentos do protocolo", "notas e frequência dos estudantes", "folha de pagamento dos servidores", "matrícula em componentes curriculares", "currículos e projetos de pesquisa"], "A Mesa Virtual faz parte do módulo Protocolo. Vida acadêmica fica no SIGAA; pessoal, no SIGRH.");
+q("lg", "SIPAC", "No protocolo, autuar um documento avulso significa:", ["transformá-lo em processo", "enviá-lo para o arquivo", "corrigir seu conteúdo", "retirar sua assinatura", "mudar sua natureza para sigilosa"], "Autuar é dar início ao processo a partir do documento já cadastrado.");
+q("lg", "SIPAC", "O despacho que põe fim à questão, de forma favorável ou não, é o:", ["decisório", "informativo", "ordinatório", "avulso", "restrito"], "O despacho informativo só dá andamento ou presta informação.");
+q("lg", "SIPAC", "Um processo foi enviado por engano a outra unidade. O remetente ainda pode cancelar o encaminhamento:", ["antes de a unidade de destino recebê-lo", "até 30 dias depois do recebimento", "somente depois de arquivado", "a qualquer tempo, sem restrição", "apenas se o processo for sigiloso"], "Depois do recebimento, a unidade de destino é que precisa devolver.");
+q("lg", "SIPAC", "Quanto à natureza, a regra para documentos no protocolo é que sejam:", ["ostensivos, pois o sigilo é exceção", "restritos, até autorização da chefia", "reservados, por cinco anos", "sigilosos, até o fim do processo", "secretos, se houver dados pessoais"], "A publicidade é a regra. A restrição exige hipótese legal.");
+q("lg", "Lei 8.112", "Configura abandono de cargo a ausência intencional por mais de:", ["30 dias consecutivos", "15 dias consecutivos", "60 dias consecutivos", "30 dias interpolados", "60 dias interpolados"], "Art. 138. Não confunda com inassiduidade habitual: 60 dias interpolados em 12 meses (art. 139).");
+q("lg", "Lei 8.112", "O deslocamento do servidor no âmbito do mesmo quadro, com ou sem mudança de sede, é a:", ["remoção", "redistribuição", "readaptação", "recondução", "reversão"], "Art. 36. Na redistribuição, o que se desloca é o cargo, para outro órgão do mesmo Poder (art. 37).");
+q("lg", "Constituição", "O servidor eleito vereador, havendo compatibilidade de horários:", ["acumula o cargo e o mandato, com as duas remunerações", "fica afastado do cargo, sem direito a escolha", "perde o cargo efetivo com a posse", "exerce o mandato sem receber subsídio", "deve pedir exoneração antes da eleição"], "Art. 38, III. Sem compatibilidade, aplica-se a regra do prefeito: afasta-se e escolhe a remuneração.");
+
 /* ---------- RACIOCÍNIO LÓGICO ---------- */
 q("rl", "MMC", "Três luzes piscam a cada 12, 15 e 20 segundos. Se piscaram juntas agora, voltarão a piscar juntas em:", ["60 segundos", "30 segundos", "47 segundos", "120 segundos", "180 segundos"], "MMC(12, 15, 20) = 60.");
 q("rl", "MDC", "Duas tiras de papel, de 84 cm e 126 cm, serão cortadas em pedaços iguais, do maior tamanho possível e sem sobra. O total de pedaços será:", ["5", "2", "3", "7", "10"], "MDC(84, 126) = 42. São 2 + 3 = 5 pedaços.");
@@ -168,6 +179,13 @@ q("rl", "Correlacionamento", "Lia, Rui e Téo usam offset, serigrafia ou digital
 q("rl", "Planificação", "A planificação de um cubo tem quatro faces em fila, A, B, C e D, e as outras duas coladas acima e abaixo de B. Montado o cubo, a face oposta a A é:", ["C", "B", "D", "a colada acima de B", "a colada abaixo de B"], "Em uma fila de quatro, faces separadas por uma casa ficam opostas: A e C, B e D.");
 q("rl", "Orientação espacial", "Voltado para o norte, giro 90° à direita, depois 180° e, por fim, 90° à direita. Fico voltado para o:", ["norte", "sul", "leste", "oeste", "nordeste"], "Norte, leste, oeste, norte.");
 q("rl", "Tempo", "Uma impressão começou às 22h50 e durou 3h45. Terminou às:", ["2h35", "1h35", "2h25", "2h45", "3h35"], "22h50 + 3h = 1h50; mais 45 min = 2h35.");
+
+q("rl", "Racionais", "Três quartos de dois quintos de 200 folhas correspondem a:", ["60 folhas", "80 folhas", "90 folhas", "120 folhas", "150 folhas"], "2/5 de 200 = 80; 3/4 de 80 = 60.");
+q("rl", "Razão", "Em uma turma de 64 pessoas, a razão entre inscritos em manhã e tarde é 3 para 5. A diferença entre os grupos é de:", ["16", "8", "12", "24", "40"], "São 8 partes de 8 pessoas: 24 e 40. A diferença é 16.");
+q("rl", "Divisibilidade", "O menor número natural que devemos somar a 1.000 para obter um múltiplo de 9 é:", ["8", "1", "7", "9", "17"], "1.000 deixa resto 1 na divisão por 9. Faltam 8 para 1.008.");
+q("rl", "Porcentagem", "Um preço subiu 25%. Para voltar ao valor original, o desconto deve ser de:", ["20%", "25%", "15%", "22%", "30%"], "De 100 foi a 125. Voltar 25 sobre 125 é 20%.");
+q("rl", "Proposições", "Nenhum estagiário é fiscal. Todo monitor é estagiário. Logo:", ["nenhum monitor é fiscal", "algum monitor é fiscal", "todo estagiário é monitor", "nenhum fiscal é servidor", "todo fiscal é monitor"], "O conjunto dos monitores está dentro do dos estagiários, que não toca o dos fiscais.");
+q("rl", "Tempo", "Se hoje é terça-feira, daqui a 100 dias será:", ["quinta-feira", "quarta-feira", "sexta-feira", "terça-feira", "sábado"], "100 = 14 × 7 + 2. Avançam-se 2 dias.");
 
 /* ---------- CARTÕES: [matéria, pergunta, resposta] ---------- */
 const CARTOES = [
@@ -216,14 +234,30 @@ const CARTOES = [
   ["rl", "Negação de “algum A é B”", "Nenhum A é B."],
   ["rl", "Garantir n iguais entre k tipos", "k × (n − 1) + 1."],
   ["rl", "1 m³ em litros", "1.000 litros."],
-  ["rl", "MMC ou MDC: “voltar a coincidir”", "MMC. “Maior pedaço sem sobra” pede MDC."]
+  ["rl", "MMC ou MDC: “voltar a coincidir”", "MMC. “Maior pedaço sem sobra” pede MDC."],
+  ["pt", "Concessão: três conectivos", "Embora, ainda que, apesar de."],
+  ["pt", "“Pois” antes e depois do verbo", "Antes: explicação. Depois: conclusão."],
+  ["pt", "Quando não há crase", "Antes de verbo, masculino, pronome pessoal e entre palavras repetidas."],
+  ["pt", "O que atrai o pronome para antes do verbo", "Negação, advérbio, pronome relativo e conjunção subordinativa."],
+  ["pt", "Metáfora e comparação", "A comparação tem conectivo (como, tal qual). A metáfora não tem."],
+  ["pt", "“Implicar” no sentido de acarretar", "Sem preposição: implica custos."],
+  ["pt", "Fato e opinião", "Fato pode ser verificado. Opinião avalia, com adjetivos e modalizadores."],
+  ["pt", "Hiperônimo e hipônimo", "O geral e o específico: impresso, cartaz."],
+  ["rl", "Subiu x% e quero voltar: o desconto é igual?", "Não. Ele incide sobre a base maior: subiu 25%, desce 20%."],
+  ["rl", "Dia da semana daqui a n dias", "Use o resto da divisão de n por 7."],
+  ["rl", "Critério de divisibilidade por 9", "A soma dos algarismos é múltipla de 9."],
+  ["rl", "Grandezas inversas: exemplo e conta", "Máquinas e tempo. Multiplique na horizontal: 4 × 6 = 3 × 8."],
+  ["lg", "Abandono e inassiduidade habitual", "Mais de 30 dias seguidos; 60 dias interpolados em 12 meses."],
+  ["lg", "Remoção e redistribuição", "Remoção desloca o servidor. Redistribuição desloca o cargo."],
+  ["lg", "SIPAC: documento avulso e processo", "O avulso informa sozinho. O processo reúne documentos e tramita. Autuar transforma um no outro."],
+  ["lg", "Anular e revogar", "Anula-se por ilegalidade. Revoga-se por conveniência ou oportunidade."]
 ];
 
 const PROVAS = [
-  ["UFPE 2015, Desenhista de Artes Gráficas", "Dia 1. Pule Flash e Windows 8.", "https://www.estudegratis.com.br/images/provas/33523-covest-copset-2015-ufpe-desenhista-de-artes-graficas-prova.pdf", "https://www.estudegratis.com.br/images/provas/33523-covest-copset-2015-ufpe-desenhista-de-artes-graficas-gabarito.pdf"],
-  ["UFPE 2019, Desenhista de Artes Gráficas", "Dia 14. Baixe pela lista do PCI Concursos.", "https://www.pciconcursos.com.br/provas/ufpe-medio"],
-  ["UFG 2022, Desenhista de Artes Gráficas", "Dias 8 a 10: cor, impressão e acabamento.", "https://centrodeselecao.ufg.br/2022/concurso-tae-ufg/sistema/provas_gabaritos/provas/medio/DESENHISTA_ARTES_GRAFICAS.pdf"],
-  ["UFV, Técnico em Artes Gráficas", "Dia 20: reforço do simulado.", "https://concursos.ufv.br/wp-content/uploads/2023/01/tecnicoartesgraficas.pdf"],
+  ["UFPE 2015, Desenhista de Artes Gráficas", "28/12, diagnóstico. Pule Flash e Windows 8.", "https://www.estudegratis.com.br/images/provas/33523-covest-copset-2015-ufpe-desenhista-de-artes-graficas-prova.pdf", "https://www.estudegratis.com.br/images/provas/33523-covest-copset-2015-ufpe-desenhista-de-artes-graficas-gabarito.pdf"],
+  ["UFPE 2019, Desenhista de Artes Gráficas", "10/01, junto do simulado 2. Baixe pela lista do PCI Concursos.", "https://www.pciconcursos.com.br/provas/ufpe-medio"],
+  ["UFG 2022, Desenhista de Artes Gráficas", "4 a 6/01: cor, impressão e acabamento.", "https://centrodeselecao.ufg.br/2022/concurso-tae-ufg/sistema/provas_gabaritos/provas/medio/DESENHISTA_ARTES_GRAFICAS.pdf"],
+  ["UFV, Técnico em Artes Gráficas", "17/01: reforço do simulado 3.", "https://concursos.ufv.br/wp-content/uploads/2023/01/tecnicoartesgraficas.pdf"],
   ["UFMG 2018, Técnico em Artes Gráficas", "Reforço de Específicos e Legislação.", "https://www2.ufmg.br/concursos/content/download/10961/90427/version/1/file/PROVA+Tecnico+em+Artes+Graficas.pdf"],
   ["UFRRJ 2018, Técnico em Artes Gráficas", "Reforço.", "https://servicos.ufrrj.br/concursos/editais/prova_tecnico_artes_graficas_30_2018.pdf"]
 ];

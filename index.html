@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prova de cor: UFPE 2027</title>
-<meta name="claude:search" content="Site de estudo em português para o concurso UFPE 2027, cargo Desenhista de Artes Gráficas. Traz plano de 20 dias com marcação, infográficos interativos de cor, impressão, tipografia e prazos legais, treino de questões comentadas, simulado com cronômetro e cartões de revisão. Visual de prova de impressão em ciano, magenta, amarelo e preto.">
+<meta name="claude:search" content="Site de estudo em português para o concurso UFPE 2027, cargo Desenhista de Artes Gráficas. Tem uma aba de contagem regressiva com o conteúdo de cada dia e uma aba para cada matéria: Específicos, Português, Legislação e Lógica, cada uma com resumos, infográficos interativos, treino comentado e cartões. Inclui simulado com cronômetro. Visual de prova de impressão em ciano, magenta, amarelo e preto.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
 /* Ideia: uma folha de prova de impressão. Cada matéria é uma tinta. */
@@ -23,53 +23,49 @@ button{min-height:44px;padding:8px 18px;border:2px solid var(--ink);background:n
 .band{padding:clamp(26px,4vw,52px) max(16px,calc((100vw - 1160px)/2))}
 .fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.nota{color:var(--sub);font-size:14px}
 [hidden]{display:none!important}
+.sel2{min-height:44px;width:100%;border:2px solid var(--ink);background:var(--bg);font-size:16px;padding:6px 10px;border-radius:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
 nav{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:2px solid var(--ink);display:flex;justify-content:center}
-nav a{flex:0 1 150px;text-align:center;padding:13px 2px 10px;text-decoration:none;font-weight:700;font-size:15px;border-bottom:5px solid transparent}
-nav a[aria-current=page]{border-color:var(--m)}
-@media(max-width:640px){nav{position:fixed;inset:auto 0 0;border:0;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}nav a{font-size:13px;border:0;border-top:5px solid transparent;padding:9px 0 12px;flex:1}body{padding-bottom:72px}}
+nav a{flex:0 1 150px;text-align:center;padding:13px 2px 10px;text-decoration:none;font-weight:700;font-size:15px;border-bottom:5px solid transparent;white-space:nowrap}
+nav a[aria-current=page]{border-color:var(--t,var(--ink))}
+@media(max-width:640px){nav{position:fixed;inset:auto 0 0;border:0;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}nav a{font:700 13px Archivo,"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-stretch:72%;border:0;border-top:5px solid transparent;padding:10px 0 13px;flex:1 1 auto}body{padding-bottom:72px}}
 </style>
-<nav aria-label="Seções"><a href="#hoje">Hoje</a><a href="#visuais">Visuais</a><a href="#treino">Treino</a><a href="#simulado">Simulado</a><a href="#cartoes">Cartões</a></nav>
+<nav aria-label="Seções"><a href="#dia">Dia a dia</a><a href="#especificos" style="--t:var(--m)">Específicos</a><a href="#portugues" style="--t:var(--c)">Português</a><a href="#legislacao" style="--t:var(--k)">Legislação</a><a href="#logica" style="--t:var(--y)">Lógica</a><a href="#simulado">Simulado</a></nav>
 
 <main>
-<section id="v-hoje">
+<section id="v-dia">
 <style>
-.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:28px;align-items:center}
-.hero .num{font-size:clamp(96px,19vw,210px);font-weight:900;font-stretch:125%;line-height:.82;letter-spacing:-.05em;display:block;margin:0 0 14px -4px}
-.tintas{width:100%;display:block}.tintas circle{mix-blend-mode:var(--mix,multiply)}
-:root{--mix:multiply}@media(prefers-color-scheme:dark){:root{--mix:screen}}:root[data-theme=dark]{--mix:screen}:root[data-theme=light]{--mix:multiply}
-.tintas text{font:800 17px Archivo,Arial;fill:#111}.tintas .g{font-size:30px;font-stretch:118%}
-.tira{display:grid;grid-template-columns:repeat(20,1fr);border:2px solid var(--ink)}
-.tira button{border:0;border-right:1px solid var(--line);padding:0;min-height:58px;font-size:14px;position:relative}
-.tira button:nth-child(4n+1){--t:var(--c)}.tira button:nth-child(4n+2){--t:var(--m)}.tira button:nth-child(4n+3){--t:var(--y)}.tira button:nth-child(4n){--t:var(--k)}
-.tira i{position:absolute;inset:auto 0 0;background:var(--t);height:var(--h,0)}.tira b{position:relative;background:var(--bg);padding:2px 3px}
-.tira [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
-.dia{display:grid;grid-template-columns:1fr 1.4fr;gap:28px;margin-top:26px}
-.tar{list-style:none;margin:0;padding:0}.tar label{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line);cursor:pointer}
-.tar input{width:24px;height:24px;flex:none;accent-color:var(--m);margin:0}.tar small{display:block;color:var(--sub);font-size:14px}
-@media(max-width:640px){.hero,.dia{grid-template-columns:1fr;gap:16px}.hero .tintas{max-height:330px}.tira{grid-template-columns:repeat(10,1fr)}}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:stretch}
+.hero .num{font-size:clamp(104px,20vw,220px);font-weight:900;font-stretch:125%;line-height:.82;letter-spacing:-.05em;display:block;margin:0 0 14px -4px}
+.tubos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-height:300px}
+.tubos a{position:relative;background:var(--soft);text-decoration:none;display:flex;flex-direction:column;justify-content:flex-start;padding:10px 6px;overflow:hidden;font-weight:700;font-size:14px}
+.tubos b{font-size:26px;font-stretch:112%;line-height:1.1}.tubos i{position:absolute;inset:auto 0 0;background:var(--t);height:var(--h);min-height:10px}
+.lista{border-top:2px solid var(--ink)}
+.lista details{border-bottom:1px solid var(--line)}
+.lista summary,.lista .folga{display:grid;grid-template-columns:clamp(64px,13vw,110px) 1fr auto;gap:14px;align-items:center;padding:12px 0;cursor:pointer;list-style:none}
+.lista summary::-webkit-details-marker{display:none}
+.lista .n{font-size:clamp(38px,8vw,64px);font-weight:900;font-stretch:115%;line-height:1;letter-spacing:-.03em}
+.lista .folga{cursor:default;color:var(--sub);border-bottom:1px solid var(--line)}.lista .folga .n{font-size:26px}
+.lista .d{display:block;color:var(--sub);font-size:14px}.lista .tt{font-weight:700;line-height:1.35;display:block}
+.lista .tt span{display:block;padding-left:20px;position:relative}.lista .tt span::before{content:"";position:absolute;left:0;top:.28em;width:12px;height:12px;background:var(--t)}
+.lista .fe{font-size:14px;font-weight:700;white-space:nowrap}.lista .hj{background:var(--y);color:#111;margin-inline:-16px;padding-inline:16px}.lista .hj .d{color:#111}
+.tar{list-style:none;margin:0 0 18px;padding:0 0 0 calc(clamp(64px,13vw,110px) + 14px)}
+.tar li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);flex-wrap:wrap}
+.tar label{display:flex;gap:12px;padding:11px 0;cursor:pointer;flex:1 1 200px}.tar input{width:24px;height:24px;flex:none;accent-color:var(--m);margin:0}
+.tar small{display:block;color:var(--sub);font-size:14px}.tar a{font-weight:700;padding:12px 0}
+@media(max-width:640px){.hero{grid-template-columns:1fr;gap:20px}.tubos{min-height:190px}.tar{padding-left:0}}
 </style>
 <div class="band hero">
   <div><h1><span class="num" id="faltam">28</span><span id="faltamTxt">dias para a prova</span></h1>
-  <p>Domingo, 24 de janeiro de 2027. Portões das 8h às 9h, prova das 9h15 às 13h15.</p>
-  <div class="fila"><a href="#treino" class="bt">Treinar agora</a><a href="#simulado">Fazer simulado</a></div></div>
-  <svg class="tintas" id="tintas" viewBox="0 0 440 380" role="img" aria-label="Domínio por matéria"></svg>
+  <p id="status" style="font-size:19px;font-weight:600"></p>
+  <p>Domingo, 24 de janeiro de 2027. Portões das 8h às 9h, prova das 9h15 às 13h15.</p></div>
+  <div class="tubos" id="tubos"></div>
 </div>
-<div class="band" style="padding-top:0">
-  <h2>Tira de controle dos 20 dias</h2>
-  <p class="nota">Toque em um dia. A tinta sobe conforme você marca as tarefas.</p>
-  <div class="tira" id="tira"></div>
-  <div class="dia"><div><h3 id="diaT"></h3><p id="diaD" class="nota"></p></div><ul class="tar" id="tarefas"></ul></div>
-</div>
-<div class="band" style="background:var(--y);color:#111">
-  <h2>Semana final, 17 a 23 de janeiro</h2>
-  <p>Nenhum tema novo. Refaça os erros, resolva a prova de Assistente em Administração, que a FADE divulga no dia 18, e baixe o Cartão de Inscrição entre os dias 20 e 23.</p>
-  <p><b>Ordem sugerida na prova:</b> Específicos 75 min, Português 75 min, Legislação 30 min, Lógica 25 min. Sobram 35 min para dúvidas e folha de respostas.</p>
-</div>
+<div class="band" style="padding-top:0"><h2>Contagem dia a dia</h2><p class="nota">O número grande é quanto falta para a prova. Toque em um dia para abrir as tarefas. Cada dia tem dois temas, de matérias diferentes.</p><div class="lista" id="lista"></div></div>
 <div class="band"><h3>Levar o progresso para outro aparelho</h3>
   <p class="nota">O progresso fica salvo só neste navegador. Copie o código aqui e cole no outro aparelho.</p>
   <div class="fila"><button id="bCopiar">Copiar código</button><button id="bColar">Usar código colado</button><span id="bMsg" role="status" class="nota"></span></div>
@@ -77,8 +73,25 @@ nav a[aria-current=page]{border-color:var(--m)}
 </div>
 </section>
 
-<section id="v-visuais" hidden>
+<section id="v-mat" hidden>
 <style>
+.topo{background:var(--t);color:var(--tx)}.topo h1{margin-bottom:6px}.topo p{margin:0;font-weight:600}
+.sub{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--ink)}
+.sub a{text-align:center;padding:14px 2px;font-weight:700;text-decoration:none;border-right:1px solid var(--line)}.sub a[aria-current=true]{background:var(--ink);color:var(--bg)}
+.temas details{border-bottom:1px solid var(--line)}.temas summary{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px 0;cursor:pointer;font-weight:800;font-size:20px;line-height:1.25;list-style:none}
+.temas summary::-webkit-details-marker{display:none}.temas summary small{font-size:14px;font-weight:600;color:var(--sub);text-align:right}
+.temas ul{margin:0 0 14px;padding-left:20px;max-width:70ch}.temas li{margin-bottom:7px}.temas li::marker{color:var(--sub)}
+.temas .cui{background:var(--soft);padding:12px 14px;max-width:70ch}.temas .cui b{display:block}
+.temas button{margin:0 0 20px}
+</style>
+<div class="band topo" id="topo"><h1 id="mT"></h1><p id="mD"></p></div>
+<div class="sub" id="sub"></div>
+<div id="p-estudar" class="band temas"></div>
+<div id="p-visuais">
+<style>
+.frase{font-size:clamp(24px,4.6vw,38px);font-weight:800;line-height:1.25}.frase mark{background:var(--y);color:#111;padding:0 .15em}.soma{font-size:20px;font-weight:700;margin-top:14px}
+.gav{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px}.gav div{border:3px solid var(--ink);border-top:0;min-height:120px;display:flex;flex-direction:column-reverse;align-items:center;gap:4px;padding:6px}.gav i{width:26px;height:26px;border-radius:50%;background:var(--c)}.gav i.u{background:var(--m)}
+.passo{font-size:clamp(22px,4vw,32px);font-weight:800;line-height:1.2;margin:0 0 10px}
 .info{border-top:2px solid var(--ink);display:grid;grid-template-columns:1fr 1.5fr;gap:28px}
 .palco{background:var(--soft);padding:18px}.palco svg,.palco canvas{display:block;width:100%;height:auto}
 .info label{display:block;font-weight:700;margin:10px 0 4px}.info input[type=range]{width:100%;height:32px;accent-color:var(--m)}
@@ -90,34 +103,44 @@ nav a[aria-current=page]{border-color:var(--m)}
 .org{display:grid;gap:8px}.org>div{padding:12px 14px;border-left:14px solid var(--t)}
 @media(max-width:700px){.info{grid-template-columns:1fr;gap:12px}.palco{margin:0 -16px;padding:16px}.tri{grid-template-columns:1fr}}
 </style>
-<div class="band"><h1>Infográficos para mexer</h1><p>Onze visuais sobre temas do edital. Mude os controles e veja a regra acontecer.</p>
-<select id="irVis" aria-label="Ir para um infográfico" style="min-height:44px;width:100%;max-width:420px;border:2px solid var(--ink);background:var(--bg);font-size:16px;padding:6px 10px"></select></div>
+<div class="band info" data-v="Síntese das cores" data-m="es"><div><h2>Luz soma, tinta subtrai</h2><p id="corTxt"></p><div class="fila"><button id="corA" aria-pressed="false">Tela, RGB</button><button id="corS" aria-pressed="true">Tinta, CMY</button></div></div><div class="palco" id="corP"></div></div>
 
-<div class="band info" data-v="Síntese das cores"><div><h2>Luz soma, tinta subtrai</h2><p id="corTxt"></p><div class="fila"><button id="corA" aria-pressed="false">Tela, RGB</button><button id="corS" aria-pressed="true">Tinta, CMY</button></div></div><div class="palco" id="corP"></div></div>
+<div class="band info" data-v="Retícula e lineatura" data-m="es"><div><h2>Pontos que fingem ser tons</h2><p>A lineatura (lpi) conta as linhas de pontos por polegada. Mais linhas, detalhe mais fino, desde que o papel suporte.</p><label for="lpi">Lineatura: <span id="lpiN"></span></label><input type="range" id="lpi" min="50" max="200" step="5" value="85"><p id="lpiT"></p></div><div class="palco"><canvas id="ret" width="720" height="360" role="img" aria-label="Degradê reticulado, ampliado"></canvas></div></div>
 
-<div class="band info" data-v="Retícula e lineatura"><div><h2>Pontos que fingem ser tons</h2><p>A lineatura (lpi) conta as linhas de pontos por polegada. Mais linhas, detalhe mais fino, desde que o papel suporte.</p><label for="lpi">Lineatura: <span id="lpiN"></span></label><input type="range" id="lpi" min="50" max="200" step="5" value="85"><p id="lpiT"></p></div><div class="palco"><canvas id="ret" width="720" height="360" role="img" aria-label="Degradê reticulado, ampliado"></canvas></div></div>
+<div class="band info" data-v="Vetor e bitmap" data-m="es"><div><h2>O vetor não perde a borda</h2><p>O bitmap tem um número fixo de pixels. O vetor é recalculado a cada ampliação.</p><label for="zoom">Ampliação: <span id="zoomN"></span></label><input type="range" id="zoom" min="1" max="8" step="0.5" value="3"></div><div class="palco"><canvas id="vb" width="720" height="380" role="img" aria-label="Mesma letra em vetor e em bitmap"></canvas></div></div>
 
-<div class="band info" data-v="Vetor e bitmap"><div><h2>O vetor não perde a borda</h2><p>O bitmap tem um número fixo de pixels. O vetor é recalculado a cada ampliação.</p><label for="zoom">Ampliação: <span id="zoomN"></span></label><input type="range" id="zoom" min="1" max="8" step="0.5" value="3"></div><div class="palco"><canvas id="vb" width="720" height="380" role="img" aria-label="Mesma letra em vetor e em bitmap"></canvas></div></div>
+<div class="band info" data-v="Sangria e corte" data-m="es"><div><h2>A sangria salva o corte torto</h2><p id="sanT"></p><label for="desv">Desvio da guilhotina: <span id="desvN"></span></label><input type="range" id="desv" min="0" max="3" step="0.5" value="2"><div class="fila" style="margin-top:8px"><button id="sanB" aria-pressed="false">Sangria de 3 mm</button></div></div><div class="palco"><svg id="sanS" viewBox="0 0 480 330"></svg></div></div>
 
-<div class="band info" data-v="Sangria e corte"><div><h2>A sangria salva o corte torto</h2><p id="sanT"></p><label for="desv">Desvio da guilhotina: <span id="desvN"></span></label><input type="range" id="desv" min="0" max="3" step="0.5" value="2"><div class="fila" style="margin-top:8px"><button id="sanB" aria-pressed="false">Sangria de 3 mm</button></div></div><div class="palco"><svg id="sanS" viewBox="0 0 480 330"></svg></div></div>
+<div class="band info" data-v="Processos de impressão" data-m="es"><div><h2>Quatro matrizes, quatro caminhos</h2><p id="impT"></p><div class="fila" id="impB"></div></div><div class="palco"><svg id="impS" viewBox="0 0 480 300"></svg></div></div>
 
-<div class="band info" data-v="Processos de impressão"><div><h2>Quatro matrizes, quatro caminhos</h2><p id="impT"></p><div class="fila" id="impB"></div></div><div class="palco"><svg id="impS" viewBox="0 0 480 300"></svg></div></div>
+<div class="band info" data-v="Anatomia tipográfica" data-m="es"><div><h2>As linhas que sustentam a letra</h2><p>A altura-x vai da linha de base ao topo do x. Fontes com altura-x maior parecem maiores no mesmo corpo.</p><label for="trk">Tracking: <span id="trkN"></span></label><input type="range" id="trk" min="-60" max="200" step="10" value="0"></div><div class="palco"><canvas id="tipo" width="760" height="380" role="img" aria-label="Palavra Tipografia com linhas de ascendente, altura-x, base e descendente"></canvas></div></div>
 
-<div class="band info" data-v="Anatomia tipográfica"><div><h2>As linhas que sustentam a letra</h2><p>A altura-x vai da linha de base ao topo do x. Fontes com altura-x maior parecem maiores no mesmo corpo.</p><label for="trk">Tracking: <span id="trkN"></span></label><input type="range" id="trk" min="-60" max="200" step="10" value="0"></div><div class="palco"><canvas id="tipo" width="760" height="380" role="img" aria-label="Palavra Tipografia com linhas de ascendente, altura-x, base e descendente"></canvas></div></div>
+<div class="band info" data-v="Contraste acessível" data-m="es"><div><h2>O texto passa no teste?</h2><p>Mínimo do nível AA: 4,5:1 para texto comum e 3:1 para texto grande.</p><div class="fila"><label for="cT">Texto <input type="color" id="cT" value="#e6007e" style="width:64px;height:44px;vertical-align:middle"></label><label for="cF">Fundo <input type="color" id="cF" value="#ffe500" style="width:64px;height:44px;vertical-align:middle"></label></div></div><div class="palco" id="ctr" style="padding:34px 22px"><div style="font-size:clamp(50px,10vw,84px);font-weight:900;font-stretch:118%;line-height:1" id="ctrN"></div><p id="ctrT" style="margin:12px 0 0;font-weight:600"></p></div></div>
 
-<div class="band info" data-v="Contraste acessível"><div><h2>O texto passa no teste?</h2><p>Mínimo do nível AA: 4,5:1 para texto comum e 3:1 para texto grande.</p><div class="fila"><label for="cT">Texto <input type="color" id="cT" value="#e6007e" style="width:64px;height:44px;vertical-align:middle"></label><label for="cF">Fundo <input type="color" id="cF" value="#ffe500" style="width:64px;height:44px;vertical-align:middle"></label></div></div><div class="palco" id="ctr" style="padding:34px 22px"><div style="font-size:clamp(50px,10vw,84px);font-weight:900;font-stretch:118%;line-height:1" id="ctrN"></div><p id="ctrT" style="margin:12px 0 0;font-weight:600"></p></div></div>
+<div class="band info" data-v="Diedros" data-m="es"><div><h2>Onde cai a vista superior</h2><p id="dieT"></p><div class="fila"><button id="d1" aria-pressed="true">1º diedro</button><button id="d3" aria-pressed="false">3º diedro</button></div></div><div class="palco"><svg id="dieS" viewBox="0 0 480 360"></svg></div></div>
 
-<div class="band info" data-v="Diedros"><div><h2>Onde cai a vista superior</h2><p id="dieT"></p><div class="fila"><button id="d1" aria-pressed="true">1º diedro</button><button id="d3" aria-pressed="false">3º diedro</button></div></div><div class="palco"><svg id="dieS" viewBox="0 0 480 360"></svg></div></div>
+<div class="band info" data-v="Diagramas lógicos" data-m="rl"><div><h2>Todo, algum e nenhum</h2><p id="dgT"></p><div class="fila" id="dgB"></div></div><div class="palco"><svg id="dgS" viewBox="0 0 480 260"></svg></div></div>
 
-<div class="band info" data-v="Diagramas lógicos"><div><h2>Todo, algum e nenhum</h2><p id="dgT"></p><div class="fila" id="dgB"></div></div><div class="palco"><svg id="dgS" viewBox="0 0 480 260"></svg></div></div>
+<div class="band info" data-v="Prazos das leis" data-m="lg"><div><h2>Prazos em dias, lado a lado</h2><p>Leis 8.112 e 9.784. Esconda os números, diga cada prazo em voz alta e confira.</p><button id="pzB" aria-pressed="false">Esconder números</button></div><div class="palco pz" id="pz"></div></div>
 
-<div class="band info" data-v="Prazos das leis"><div><h2>Prazos em dias, lado a lado</h2><p>Leis 8.112 e 9.784. Esconda os números, diga cada prazo em voz alta e confira.</p><button id="pzB" aria-pressed="false">Esconder números</button></div><div class="palco pz" id="pz"></div></div>
-
-<div class="band info" data-v="Improbidade e UFPE"><div><h2>Improbidade: três artigos, pesos diferentes</h2><p>Todos exigem dolo desde 2021. O número é o teto, em anos, da suspensão dos direitos políticos.</p></div><div class="tri"><div style="background:var(--m);color:#fff"><b>14</b>Art. 9º<br>Enriquecimento ilícito</div><div style="background:var(--y)"><b>12</b>Art. 10<br>Lesão ao erário</div><div style="background:var(--c)"><b>0</b>Art. 11<br>Violação de princípios: só multa e proibição de contratar</div></div>
+<div class="band info" data-v="Improbidade e UFPE" data-m="lg"><div><h2>Improbidade: três artigos, pesos diferentes</h2><p>Todos exigem dolo desde 2021. O número é o teto, em anos, da suspensão dos direitos políticos.</p></div><div class="tri"><div style="background:var(--m);color:#fff"><b>14</b>Art. 9º<br>Enriquecimento ilícito</div><div style="background:var(--y)"><b>12</b>Art. 10<br>Lesão ao erário</div><div style="background:var(--c)"><b>0</b>Art. 11<br>Violação de princípios: só multa e proibição de contratar</div></div>
 <div><h2>Quem decide na UFPE</h2><p>Estatuto, art. 9º.</p></div><div class="org"><div style="--t:var(--m)"><b>Deliberação superior</b><br>CONSUNI, instância máxima; CEPE, acadêmico; CONSAD, administrativo, financeiro e patrimonial; CONFIS, fiscalização</div><div style="--t:var(--c)"><b>Consulta</b><br>Conselho Social (CONSOL)</div><div style="--t:var(--y)"><b>Administração geral</b><br>Reitoria</div><div style="--t:var(--k)"><b>Execução</b><br>Centros Acadêmicos e suas unidades</div></div></div>
-</section>
 
-<section id="v-treino" hidden>
+<div class="band info" data-v="Crase" data-m="pt"><div><h2>Crase é uma soma</h2><p>A preposição vem do verbo. O artigo vem do nome. Só há crase quando os dois são “a”.</p><label for="crV">Verbo</label><select id="crV" class="sel2"></select><label for="crN">Destino</label><select id="crN" class="sel2"></select></div><div class="palco" id="crP" role="status"></div></div>
+
+<div class="band info" data-v="Conectivos" data-m="pt"><div><h2>Troque o conectivo, mude a relação</h2><p id="cnT"></p><div class="fila" id="cnB"></div></div><div class="palco"><p class="frase" id="cnF" role="status"></p></div></div>
+
+<div class="band info" data-v="Vozes do discurso" data-m="pt"><div><h2>Quem está falando?</h2><p id="vzT"></p><div class="fila" id="vzB"></div></div><div class="palco"><p class="frase" id="vzF" role="status"></p><p class="nota">O destaque marca a voz da personagem.</p></div></div>
+
+<div class="band info" data-v="Vírgula que muda o sentido" data-m="pt"><div><h2>Duas vírgulas, outro grupo</h2><p id="viT"></p><div class="fila"><button id="vi1" aria-pressed="true">Com vírgulas</button><button id="vi0" aria-pressed="false">Sem vírgulas</button></div></div><div class="palco"><p class="frase" id="viF"></p><svg id="viS" viewBox="0 0 480 130" role="img" aria-label="Oito candidatos; os pintados entraram"></svg></div></div>
+
+<div class="band info" data-v="Caminho do processo no SIPAC" data-m="lg"><div><h2>O processo passo a passo</h2><p>Sequência geral na Mesa Virtual, com base em manuais do SIPAC de universidades e institutos federais.</p><div class="fila"><button id="spA">Anterior</button><button id="spP" class="cheio">Próximo</button></div></div><div class="palco" id="spS" role="status"></div></div>
+
+<div class="band info" data-v="Casa dos pombos" data-m="rl"><div><h2>O pior caso, mais um</h2><p>Quantos lápis tirar, sem olhar, para garantir <b id="pbN2"></b> da mesma cor?</p><label for="pbK">Cores: <span id="pbKn"></span></label><input type="range" id="pbK" min="2" max="6" value="3"><label for="pbN">Iguais: <span id="pbNn"></span></label><input type="range" id="pbN" min="2" max="4" value="3"><p id="pbT" role="status"></p></div><div class="palco"><div class="gav" id="pbG"></div></div></div>
+
+<div class="band info" data-v="MMC na linha do tempo" data-m="rl"><div><h2>Quando voltam a coincidir</h2><label for="mcA">Primeira luz, a cada <span id="mcAn"></span> s</label><input type="range" id="mcA" min="2" max="12" value="4"><label for="mcB">Segunda luz, a cada <span id="mcBn"></span> s</label><input type="range" id="mcB" min="2" max="12" value="6"><p id="mcT" role="status"></p></div><div class="palco"><svg id="mcS" viewBox="0 0 480 170"></svg></div></div>
+</div>
+<div id="p-treinar" class="band">
 <style>
 .q{max-width:760px}.q .apoio{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:14px 0;margin:0 0 16px;font-size:17px}
 .q .enun{font-size:19px;font-weight:600;line-height:1.4}
@@ -127,15 +150,22 @@ nav a[aria-current=page]{border-color:var(--m)}
 .porque{background:var(--soft);padding:14px 16px;margin:0 0 16px}.porque b{display:block}
 .chip{display:inline-block;padding:3px 9px;font-size:14px;font-weight:700;margin-bottom:12px}
 .chip.m{background:var(--m);color:#fff}.chip.c{background:var(--c);color:#111}.chip.y{background:var(--y);color:#111}.chip.k{background:var(--k);color:var(--bg)}
-.filtros{margin:0 0 24px}.filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.filtros{margin:0 0 24px;max-width:760px}.filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
-<div class="band"><h1>Treino comentado</h1><div class="fila filtros" id="filtros"></div><div class="q" id="tq"></div></div>
+<div class="filtros"><label for="tema" style="font-weight:700;display:block;margin-bottom:6px">O que treinar</label><select id="tema" class="sel2"></select></div><div class="q" id="tq"></div></div>
+<div id="p-cartoes" class="band">
+<style>
+.carta{max-width:620px;min-height:300px;width:100%;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;padding:24px;margin:0 0 14px;font-weight:700}
+.carta span{font-size:clamp(23px,4.4vw,34px);line-height:1.2;font-stretch:110%}.carta small{font-size:14px;font-weight:600}
+.carta.m{background:var(--m);color:#fff}.carta.c{background:var(--c);color:#111}.carta.y{background:var(--y);color:#111}.carta.k{background:var(--k);color:var(--bg)}
+</style>
+<p id="cInfo"></p><div id="cc"></div></div>
 </section>
 
 <section id="v-simulado" hidden>
 <style>
 .escolha{display:grid;grid-template-columns:1fr 1fr;margin:20px 0}.escolha>div{padding:26px 22px}.escolha b{font-size:64px;font-weight:900;font-stretch:120%;line-height:1;display:block}
-.rel{position:sticky;top:52px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:2px solid var(--ink);margin-bottom:18px;z-index:4;font-weight:700}
+.rel{position:sticky;top:51px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:2px solid var(--ink);margin-bottom:18px;z-index:4;font-weight:700}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:18px 0}.grade button{padding:0;border:1px solid var(--line);font-size:14px}.grade .f{background:var(--ink);color:var(--bg)}.grade .a{outline:3px solid var(--m)}
 .placar{font-size:clamp(80px,17vw,170px);font-weight:900;font-stretch:125%;line-height:.9;letter-spacing:-.04em}
 .bar{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;margin:8px 0}.bar span{background:var(--soft);height:26px;display:block}.bar i{display:block;height:100%}
@@ -146,17 +176,10 @@ nav a[aria-current=page]{border-color:var(--m)}
 <div class="band" id="provas" style="background:var(--soft)"><h2>Provas reais para baixar</h2><p>Mesmo cargo ou cargo próximo, em universidades federais.</p><ul class="lp" id="lp"></ul></div>
 </section>
 
-<section id="v-cartoes" hidden>
-<style>
-.carta{max-width:620px;min-height:300px;width:100%;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;padding:24px;margin:0 0 14px;font-weight:700}
-.carta span{font-size:clamp(23px,4.4vw,34px);line-height:1.2;font-stretch:110%}.carta small{font-size:14px;font-weight:600}
-.carta.m{background:var(--m);color:#fff}.carta.c{background:var(--c);color:#111}.carta.y{background:var(--y);color:#111}.carta.k{background:var(--k);color:var(--bg)}
-</style>
-<div class="band"><h1>Cartões de revisão</h1><p id="cInfo"></p><div id="cc"></div></div>
-</section>
 </main>
 <footer class="band nota" style="border-top:2px solid var(--ink)">As questões e os cartões foram escritos para este site com base no programa do edital. Não são da FADE. A legislação foi conferida em textos salvos em agosto de 2026: confirme no Planalto e no site da UFPE antes da prova.</footer>
 <script src="dados.js"></script>
+<script src="conteudo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
