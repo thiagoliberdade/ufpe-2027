@@ -14,6 +14,15 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - Tudo precisa caber em tela de 340 px, sem rolagem lateral, nos temas claro e escuro. Simulado e Desempenho têm sempre fundo branco, também no tema escuro (regra `:has` no início do `index.html`).
 - As quatro matérias têm o mesmo destaque na navegação.
 
+## Visual
+
+Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra grande e justa (Inter Tight, peso 500), fios de 1 px, listas numeradas, blocos de cor chapada e sinais geométricos. Sem cantos arredondados, sombra ou degradê.
+
+- Cor por matéria, sempre com texto `#111` em cima: `--m` rosa Específicos, `--c` azul Português, `--o` laranja Legislação, `--y` amarelo Lógica. `--lil` é o destaque neutro (simulados, exemplos). `--certo` e `--erro` só para correção.
+- `ICO`, em `app.js`, tem o sinal de cada matéria. A faixa `#regua` do Dia a dia mostra o plano, uma coluna por dia.
+- As dicas do prof. Sormany ficam em bloco amarelo com etiqueta preta: é o maior destaque das aulas de Lógica.
+- Cores de tinta de verdade (ciano, magenta) só nos infográficos que ensinam cor e impressão.
+
 ## Arquivos
 
 - `index.html`: página, estilos e infográficos (cada um tem `data-v` com o nome)
