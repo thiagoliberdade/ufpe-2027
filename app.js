@@ -61,7 +61,9 @@ const pronto = p => p[1] !== "folga" && feitas(p) >= tarefas(p).length, EST = PL
 function pintaPlano() {
   const h = hoje(), n = EST.filter(pronto).length, r = EST.length - n, ontem = EST.filter(p => dataDe(p[0]) < h).length, ate = EST.filter(p => dataDe(p[0]) <= h).length, d = x => x === 1 ? "1 dia" : x + " dias";
   $("restam").textContent = r; $("restamTxt").textContent = r === 1 ? "dia de estudo para concluir o plano" : r ? "dias de estudo para concluir o plano" : "dias de estudo: plano concluído";
-  $("ritmo").textContent = !r || h >= PROVA ? "" : n > ate ? `Você está ${d(n - ate)} à frente do plano.` : n < ontem ? `Você está ${d(ontem - n)} atrás do plano.` : !ate ? "" : EST.some(p => pronto(p) && dias(h, dataDe(p[0])) === 0) ? "Você está em dia: o estudo de hoje está feito." : "Você está em dia.";
+  const falta = EST.find(p => dataDe(p[0]) < h && !pronto(p)), feito = EST.some(p => pronto(p) && dias(h, dataDe(p[0])) === 0), q = $("ritmo");
+  const [c, t, x] = !r || h >= PROVA ? [] : n > ate ? ["frente", d(n - ate) + (n - ate === 1 ? " adiantado" : " adiantados"), "Você está à frente do plano."] : n < ontem ? ["atras", d(ontem - n) + " de atraso", `Comece pelo dia ${dataDe(falta[0]).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}.`] : ate ? ["", "Em dia", feito ? "O estudo de hoje está feito." : "Você está no ritmo do plano."] : [];
+  q.hidden = !t; q.className = "ritmo " + c; q.innerHTML = t ? `<svg viewBox="0 0 40 40" aria-hidden="true">${c === "atras" ? '<path d="M20 3 39 37H1z"/><path class="v" d="M18 15h4v11h-4zM18 29h4v4h-4z"/>' : c ? '<path d="M20 3 38 21H27v16H13V21H2z"/>' : '<circle cx="20" cy="20" r="15"/>'}</svg><p><b>${t}</b><span>${x}</span></p>${c === "atras" ? `<button data-ir="${chaveDia(falta)}">Abrir esse dia</button>` : ""}` : "";
 }
 function pintaDia() {
   const h = hoje(), f = dias(h, PROVA), ini = dias(h, dataDe(PLANO[0][0])), est = EST; pintaPlano();
@@ -79,6 +81,7 @@ function pintaDia() {
   }).join("");
 }
 $("lista").onchange = e => { const de = e.target.closest("details"), k = de.dataset.d, p = PLANO.find(x => chaveDia(x) === k), a = E.d[k] || []; for (let i = 0; i < tarefas(p).length; i++) a[i] = a[i] || 0; a[e.target.dataset.j] = e.target.checked ? 1 : 0; E.d[k] = a; salvar(); de.querySelector(".fe").textContent = feitas(p) + "/" + tarefas(p).length; pintaPlano(); };
+$("ritmo").onclick = e => { const b = e.target.closest("[data-ir]"); if (!b) return; aberto = b.dataset.ir; pintaDia(); const x = $("lista").querySelector(`[data-d="${aberto}"]`); x.scrollIntoView({ block: "center" }); x.querySelector("summary").focus({ preventScroll: true }); };
 $("lista").onclick = e => { const s = e.target.closest("summary"); if (s) aberto = s.parentNode.dataset.d; };
 $("bCopiar").onclick = async () => { const s = JSON.stringify(E); $("codigo").value = s; try { await navigator.clipboard.writeText(s); $("bMsg").textContent = "Código copiado."; } catch (e) { $("codigo").select(); $("bMsg").textContent = "Copie o texto selecionado abaixo."; } };
 $("bColar").onclick = () => { try { let n = JSON.parse($("codigo").value); if (!n || typeof n.r !== "object" || typeof n.c !== "object") throw 0; n = Object.assign(vazio(), n); const na = CT?.entrou(); E = na ? JUNTA(E, n).e : n; salvar(); aberto = null; pintaDia(); $("bMsg").textContent = na ? "Progresso juntado ao da sua conta." : "Progresso carregado."; } catch (e) { $("bMsg").textContent = "Código inválido. Cole o texto completo."; } };
