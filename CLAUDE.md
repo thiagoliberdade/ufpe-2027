@@ -19,8 +19,9 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra grande e justa (Inter Tight, títulos em peso 700), fios de 1 px, listas numeradas, blocos de cor chapada e sinais geométricos. Sem cantos arredondados, sombra ou degradê.
 
 - O site inteiro, com Simulado, Desempenho e a barra do Login, abre sempre no modo escuro (`data-theme="dark"` no `<html>`), a pedido de Thiago. Sem o atributo, ele segue o aparelho: os dois temas continuam funcionando.
-- No Dia a dia, a lista de dias com o dia atual aberto e as tarefas vem logo depois da capa. Não esconda nem encurte.
-- Cor por matéria, sempre com texto `#111` em cima: `--m` rosa Específicos, `--c` azul Português, `--o` laranja Legislação, `--y` amarelo Lógica. `--lil` é o destaque neutro (simulados, exemplos). `--certo` e `--erro` só para correção.
+- No Dia a dia, a lista de dias com o dia atual aberto (ou o próximo pendente, se o de hoje já estiver pronto) e as tarefas vem logo depois da capa. Não esconda nem encurte.
+- A capa tem duas contagens. A grande são os dias até a prova, pelo calendário. `#restam` são os dias de estudo que faltam, e cai quando todas as tarefas de um dia são marcadas (`pintaPlano`). Ela sai de `E.d`, sem campo novo no estado.
+- Cor por matéria, sempre com texto `#111` em cima: `--m` rosa Específicos, `--c` azul Português, `--o` laranja Legislação, `--y` amarelo Lógica. `--lil` é o destaque neutro (simulados, exemplos). `--certo` e `--erro` só para correção. Exceção pedida por Thiago: `#ritmo`, o alerta no topo do Dia a dia, usa `--alerta` (tijolo) no atraso e `--adiante` (verde claro) no adiantado. Thiago pediu tons próximos da paleta, nada vibrante. O texto sempre diz o estado.
 - `ICO`, em `app.js`, tem o sinal de cada matéria. A faixa `#regua` do Dia a dia mostra o plano, uma coluna por dia.
 - As dicas do prof. Sormany ficam em bloco amarelo com etiqueta preta: é o maior destaque das aulas de Lógica.
 - Cores de tinta de verdade (ciano, magenta) só nos infográficos que ensinam cor e impressão.
@@ -46,7 +47,7 @@ Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra
 
 Rotas: `#dia`, `#conta` (só com o Firebase configurado), `#simulado`, `#desempenho` (com `-especificos`, `-portugues`, `-legislacao`, `-logica` ou a data de um resultado), `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`). `#logica-dicas` é a página de dicas. `-treinar-erros` e `-treinar-<id>` abrem o treino já filtrado. `#simulado-prova-<chave>` abre uma prova de `provas.js`.
 
-Tarefas do `PLANO` com link: `["texto", "destinos"]`. Os destinos aceitos estão no comentário acima de `PLANO`. Não mude a ordem das tarefas de um dia: as marcações usam a posição.
+Tarefas do `PLANO` com link: `["texto", "destinos"]`. Os destinos aceitos estão no comentário acima de `PLANO`. Não mude a ordem das tarefas de um dia: as marcações usam a posição. O último campo de cada dia é a chave das marcações em `E.d`: parece uma data antiga, e é de propósito. Para mudar um dia de lugar, troque só a data (primeiro campo).
 
 Contador numérico: use `cinco` (listas longas) ou `numeros` (poucas etapas), em `app.js`. O número traz `data-i` e volta à etapa sem apagar nem recontar respostas. Páginas fora do `#dia` mostram os links `data-volta`.
 
@@ -66,7 +67,7 @@ Copie a estrutura de um bloco que já existe.
 
 60 questões: Específicos 25, Português 20, Legislação 10, Raciocínio Lógico 5. Cinco alternativas. O programa de Português foi trocado por uma retificação: vale a versão retificada, com leitura em cinco esferas.
 
-Calendário: estudo de 28/12 a 18/01, com folga em 31/12 e 01/01. Revisão de 19 a 23/01.
+Calendário: estudo de 01/01 a 20/01, sem folga. Revisão de 21 a 23/01. Era de 28/12 a 18/01 até Thiago pedir o começo em 1º de janeiro.
 
 ## Conteúdo: o que está conferido
 

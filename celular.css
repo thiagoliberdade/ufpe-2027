@@ -30,7 +30,7 @@
   & .hero{padding-block:18px 0}
   & .capa{grid-template-columns:1fr;gap:18px;margin-bottom:18px}
   & .hero h1{display:flex;align-items:flex-end;gap:12px;font-size:min(8.4vw,38px);margin-bottom:16px}
-  & .hero .num{font-size:min(41vw,190px);margin-bottom:0}
+  & .hero .num{font-size:min(41vw,190px);margin-bottom:0;padding-right:.08em;flex:none}
   & .regua{height:52px}& .regua i{height:30px}& .regua .hj{height:52px}
   & .so-pc{display:none}
   /* as matérias em dois por dois, para a lista de dias e tarefas aparecer logo */

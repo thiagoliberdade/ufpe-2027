@@ -6,12 +6,12 @@
 <title>Prancheta Design TAE</title>
 <meta name="claude:search" content="Site de estudo em português para o concurso UFPE 2027, cargo Desenhista de Artes Gráficas. Tem uma aba de contagem regressiva com o conteúdo de cada dia e uma aba para cada matéria: Específicos, Português, Legislação e Lógica, cada uma com aulas resumidas por tema do edital, infográficos interativos, treino comentado e cartões. Inclui simulado com cronômetro. Visual de cartaz suíço, com blocos de cor chapada e letra grande.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..700;1,400..700&display=swap">
-<link rel="stylesheet" href="celular.css?v=21">
+<link rel="stylesheet" href="celular.css?v=22">
 <style>
 /* Ideia: cartaz suíço. Letra grande e justa, fios finos, listas numeradas e uma cor chapada por matéria, sempre com texto preto em cima.
    --m Específicos, --c Português, --o Legislação, --y Lógica. --lil é o destaque que não é de nenhuma matéria. --certo e --erro são só da correção. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f6f1e6);--sub:light-dark(#595650,#b8b2a6);--line:light-dark(#bdb8ac,#4a4741);--soft:light-dark(#f6f0e2,#1e1d1a);
---m:#ffa8e8;--c:#7391ff;--o:#ff7d4d;--y:#ffd257;--lil:#bdb2ff;--certo:#3fc380;--erro:light-dark(#b3261e,#ff9d92);--foco:light-dark(#2f55ff,#8ea6ff);--barra:51px}
+--m:#ffa8e8;--c:#7391ff;--o:#ff7d4d;--y:#ffd257;--lil:#bdb2ff;--alerta:#b5443c;--adiante:#93cfa3;--certo:#3fc380;--erro:light-dark(#b3261e,#ff9d92);--foco:light-dark(#2f55ff,#8ea6ff);--barra:51px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter Tight","Helvetica Neue",Arial,sans-serif;letter-spacing:.012em;overflow-x:clip}
@@ -52,6 +52,13 @@ nav .marca{flex:4 1 auto;justify-content:flex-start;border:0;padding-left:max(16
 <style>
 .hero{padding-block:28px 0}.capa{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px);margin-bottom:26px}.hero h1{font-size:clamp(34px,4.4vw,56px);margin:0 0 20px;line-height:.98}
 .hero .num{display:block;margin-bottom:.1em;font-size:clamp(170px,23vw,290px);line-height:.76;letter-spacing:-.07em;margin-left:-.05em;padding-right:.05em;font-variant-numeric:lining-nums}
+.restam{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;border-top:1px solid var(--ink);padding:14px 0;margin:0}.restam b{font-size:clamp(56px,7vw,88px);font-weight:700;line-height:.8;letter-spacing:-.055em;font-variant-numeric:lining-nums;padding-right:.04em}.restam span{font-size:18px;font-weight:600;line-height:1.25}
+/* alerta do ritmo: tijolo no atraso, verde no adiantado, só contorno em dia. A palavra diz o estado, não só a cor */
+.ritmo{display:grid;grid-template-columns:clamp(40px,5vw,60px) 1fr auto;gap:12px clamp(14px,2vw,24px);align-items:center;border:1px solid var(--ink);padding:14px 16px;margin-bottom:26px}.ritmo[hidden]{display:none}
+.ritmo svg{display:block;width:100%;fill:currentColor}.ritmo p{margin:0}.ritmo b,.ritmo span{display:block}.ritmo b{font-size:clamp(26px,4vw,48px);font-weight:700;line-height:1;letter-spacing:-.035em}.ritmo span{font-size:16px;line-height:1.3;margin-top:5px}
+.ritmo.atras{background:var(--alerta);border-color:var(--alerta);color:#f6f1e6}.ritmo.frente{background:var(--adiante);border-color:var(--adiante);color:#111}.ritmo .v{fill:var(--alerta)}.ritmo button{background:#f6f1e6;border-color:#f6f1e6;color:#111}
+.ritmo.atras svg{animation:alerta 1s steps(2,jump-none) 4}@keyframes alerta{50%{opacity:.25}}
+@media(max-width:640px){.ritmo button{grid-column:1/-1}}
 .hero .dados{border-top:1px solid var(--ink);padding-top:10px}.hero .dados p{margin:0}
 /* o plano inteiro em uma faixa: uma coluna por dia, com as cores das duas matérias */
 .regua{display:flex;align-items:flex-end;gap:2px;height:78px}.regua i{flex:1;height:44px;display:flex;flex-direction:column;border-top:1px solid var(--ink)}.regua i::before,.regua i::after{content:"";flex:1;background:var(--a,none)}.regua i::after{background:var(--b,none)}
@@ -75,13 +82,15 @@ nav .marca{flex:4 1 auto;justify-content:flex-start;border:0;padding-left:max(16
 @media(max-width:640px){.tar{padding-left:0}}
 </style>
 <div class="band hero">
+  <div class="ritmo" id="ritmo" role="status" hidden></div>
   <div class="capa"><div>
     <h1><span class="num" id="faltam">28</span><span id="faltamTxt">dias para a prova</span></h1>
+    <p class="restam" role="status"><b id="restam">20</b><span id="restamTxt">dias de estudo para concluir o plano</span></p>
     <div class="dados"><p id="status" style="font-weight:600"></p><p>Domingo, 24 de janeiro de 2027. Portões das 8h às 9h, prova das 9h15 às 13h15.</p><p id="linkConta" hidden></p></div>
   </div><div class="tubos" id="tubos"></div></div>
-  <div class="regua" id="regua" aria-hidden="true"></div><div class="reguaT" aria-hidden="true"><span>28/12</span><span>Um dia por coluna<span class="so-pc">, na cor das matérias</span></span><span>24/01</span></div>
+  <div class="regua" id="regua" aria-hidden="true"></div><div class="reguaT" aria-hidden="true"><span>01/01</span><span>Um dia por coluna<span class="so-pc">, na cor das matérias</span></span><span>24/01</span></div>
 </div>
-<div class="band"><h2>Contagem dia a dia</h2><p class="nota">O número grande é quanto falta para a prova. Toque em um dia para abrir as tarefas e nos links para ir direto a cada uma. Cada dia tem dois temas, de matérias diferentes.</p><div class="lista" id="lista"></div></div>
+<div class="band"><h2>Contagem dia a dia</h2><p class="nota">O número grande é quanto falta para a prova. Toque em um dia para abrir as tarefas e nos links para ir direto a cada uma. Cada dia tem dois temas, de matérias diferentes. Pode adiantar: ao marcar todas as tarefas de um dia, os dias de estudo que faltam diminuem.</p><div class="lista" id="lista"></div></div>
 <div class="band"><h3>Levar o progresso para outro aparelho</h3>
   <p class="nota" id="notaCodigo">O progresso fica salvo só neste navegador. Copie o código aqui e cole no outro aparelho.</p>
   <div class="fila"><button id="bCopiar">Copiar código</button><button id="bColar">Usar código colado</button><span id="bMsg" role="status" class="nota"></span></div>
@@ -249,19 +258,19 @@ nav .marca{flex:4 1 auto;justify-content:flex-start;border:0;padding-left:max(16
 <div class="band volta fimp" data-volta hidden><a class="bv" href="#dia">← Voltar ao início</a></div>
 </main>
 <footer class="band nota" style="border-top:1px solid var(--ink)">As aulas, as questões de treino e os cartões foram escritos para este site com base no programa do edital. Não são da FADE. As provas anteriores são das bancas que as aplicaram. A legislação foi conferida em textos salvos em agosto de 2026: confirme no Planalto e no site da UFPE antes da prova.</footer>
-<script src="dados.js?v=21"></script>
-<script src="provas.js?v=21"></script>
-<script src="final.js?v=21"></script>
-<script src="porques.js?v=21"></script>
-<script src="conteudo.js?v=21"></script>
-<script src="aulas-es.js?v=21"></script>
-<script src="aulas-pt.js?v=21"></script>
-<script src="aulas-lg.js?v=21"></script>
-<script src="aulas-rl.js?v=21"></script>
-<script src="analise.js?v=21"></script>
-<script src="firebase.js?v=21"></script>
-<script src="junta.js?v=21"></script>
-<script src="conta.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="dados.js?v=22"></script>
+<script src="provas.js?v=22"></script>
+<script src="final.js?v=22"></script>
+<script src="porques.js?v=22"></script>
+<script src="conteudo.js?v=22"></script>
+<script src="aulas-es.js?v=22"></script>
+<script src="aulas-pt.js?v=22"></script>
+<script src="aulas-lg.js?v=22"></script>
+<script src="aulas-rl.js?v=22"></script>
+<script src="analise.js?v=22"></script>
+<script src="firebase.js?v=22"></script>
+<script src="junta.js?v=22"></script>
+<script src="conta.js?v=22"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>

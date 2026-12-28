@@ -17,3 +17,5 @@ for(const k in PP)if(PP[k].length!=PQ[k]?.length||PP[k].some((x,i)=>[x].flat().s
 
 /* todo arquivo do site leva o mesmo ?v= para o navegador não misturar versões */
 {const l=[...h.matchAll(/(?:src|href)="[\w-]+\.(?:js|css)(\?v=\d+)?"/g)].map(m=>m[1]);if(l.length<15||new Set(l).size!=1||!l[0])console.log("versão dos arquivos?",l.join())}
+{const k=P.map(p=>p[4]),t=P.filter(p=>p[1]=="tema").flatMap(p=>[p[2],p[3]]);if(k.some(x=>!x)||new Set(k).size!=k.length)console.log("chave do plano repetida ou ausente");
+if(P.some((p,i)=>i&&p[0]<P[i-1][0]))console.log("plano fora de ordem");if(ids.some(i=>t.filter(x=>x==i).length!=1))console.log("tema fora do plano ou repetido",ids.filter(i=>t.filter(x=>x==i).length!=1))}
