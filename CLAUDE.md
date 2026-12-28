@@ -20,6 +20,10 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - `celular.css`: ajustes só para telas de até 640 px e celular deitado, sempre dentro de `@media`. Mudança visual do celular vai aqui; o que está no `index.html` vale para o computador. No celular, as quatro matérias ficam na barra de baixo e as outras páginas no topo
 - `app.js`: rotas, aulas, treino, cartões, simulado e "Dia a dia"
 - `analise.js`: infográfico de cada prova ou simulado concluído e as páginas da aba Desempenho. Lê só `E.h`, gravado em `termina()`. Itens antigos do histórico não têm `mt`, `te`, `b` nem `u`
+- `conta.js`: login por e-mail e cópia da evolução no Firebase (página `#conta`), por `fetch`, sem biblioteca. O navegador continua sendo gravado primeiro. A sessão fica em `ufpe2027-conta`
+- `junta.js`: `JUNTA(a, b, base)`, que une o progresso de dois aparelhos sem perder nem contar em dobro. Mudou o formato do estado, mude aqui também
+- `firebase.js`: chave pública e id do projeto. Vazios, o site fica sem login. Nunca coloque chave privada ou senha
+- `firestore.rules`: regras de acesso do banco, cada conta só alcança o próprio documento. Mudar o arquivo não muda o banco: cole no console do Firebase, em Firestore > Regras, e publique
 - `dados.js`: questões, cartões e lista de provas anteriores
 - `provas.js`: `PROVA_Q`, as provas que se resolvem no site. Alternativas na ordem do PDF e a certa em `certa` (`"X"` se a banca anulou). `sec` é a parte da prova, `m` só entra se for uma das quatro matérias, `apoio` é o texto de leitura (`PROVA_TEXTO`), `fig` a tabela ou figura e `depois` o enunciado que vem após ela; `__trecho__` sai sublinhado e a alternativa `"img/arquivo|descrição"` vira imagem (com `|larga` no fim, ocupa a largura toda). `PROVA_NOSSA` lista as provas sem gabarito da banca, com respostas resolvidas para o site. `PROVA_FOLHA` são as que têm só a folha de respostas com gabarito oficial, para usar com o PDF
 - `final.js`: `PROVA_Q.final`, o simulado final (17/01): 60 questões autorais, difíceis, com `m`, `tema` e `porque`. Português, Lógica e Legislação seguem os moldes da FADE; Específicos seguem o edital. Não é prova da banca e fica fora do treino. O relógio vem da entrada `prova-final` de `TIPOS`, em `app.js`. Não reordene as questões
@@ -28,7 +32,7 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - `conteudo.js`: `TEMAS` (resumo por tema) e `PLANO` (calendário)
 - `aulas-es.js`, `aulas-pt.js`, `aulas-lg.js`, `aulas-rl.js`: 12, 8, 8 e 4 aulas
 
-Rotas: `#dia`, `#simulado`, `#desempenho` (com `-especificos`, `-portugues`, `-legislacao`, `-logica` ou a data de um resultado), `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`). `#logica-dicas` é a página de dicas. `-treinar-erros` e `-treinar-<id>` abrem o treino já filtrado. `#simulado-prova-<chave>` abre uma prova de `provas.js`.
+Rotas: `#dia`, `#conta` (só com o Firebase configurado), `#simulado`, `#desempenho` (com `-especificos`, `-portugues`, `-legislacao`, `-logica` ou a data de um resultado), `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`). `#logica-dicas` é a página de dicas. `-treinar-erros` e `-treinar-<id>` abrem o treino já filtrado. `#simulado-prova-<chave>` abre uma prova de `provas.js`.
 
 Tarefas do `PLANO` com link: `["texto", "destinos"]`. Os destinos aceitos estão no comentário acima de `PLANO`. Não mude a ordem das tarefas de um dia: as marcações usam a posição.
 
@@ -64,6 +68,8 @@ Calendário: estudo de 28/12 a 18/01, com folga em 31/12 e 01/01. Revisão de 19
 ```
 node --check app.js
 node --check analise.js
+node --check conta.js
+node testes/juntar.js
 node testes/conferir.js
 ```
 

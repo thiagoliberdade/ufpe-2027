@@ -44,6 +44,7 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 <nav aria-label="Seções"><a href="#dia">Dia a dia</a><a href="#especificos" style="--t:var(--m)">Específicos</a><a href="#portugues" style="--t:var(--c)">Português</a><a href="#legislacao" style="--t:var(--k)">Legislação</a><a href="#logica" style="--t:var(--y)">Lógica</a><a href="#simulado">Simulado</a><a href="#desempenho">Desempenho</a></nav>
 
 <main>
+<div class="band" id="aviso" role="status" style="padding-bottom:0" hidden></div>
 <div class="band volta" data-volta hidden><a class="bv" href="#dia">← Voltar ao início</a></div>
 <section id="v-dia">
 <style>
@@ -70,15 +71,26 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 <div class="band hero">
   <div><h1><span class="num" id="faltam">28</span><span id="faltamTxt">dias para a prova</span></h1>
   <p id="status" style="font-size:19px;font-weight:600"></p>
-  <p>Domingo, 24 de janeiro de 2027. Portões das 8h às 9h, prova das 9h15 às 13h15.</p></div>
+  <p>Domingo, 24 de janeiro de 2027. Portões das 8h às 9h, prova das 9h15 às 13h15.</p><p id="linkConta" hidden></p></div>
   <div class="tubos" id="tubos"></div>
 </div>
 <div class="band" style="padding-top:0"><h2>Contagem dia a dia</h2><p class="nota">O número grande é quanto falta para a prova. Toque em um dia para abrir as tarefas e nos links para ir direto a cada uma. Cada dia tem dois temas, de matérias diferentes.</p><div class="lista" id="lista"></div></div>
 <div class="band"><h3>Levar o progresso para outro aparelho</h3>
-  <p class="nota">O progresso fica salvo só neste navegador. Copie o código aqui e cole no outro aparelho.</p>
+  <p class="nota" id="notaCodigo">O progresso fica salvo só neste navegador. Copie o código aqui e cole no outro aparelho.</p>
   <div class="fila"><button id="bCopiar">Copiar código</button><button id="bColar">Usar código colado</button><span id="bMsg" role="status" class="nota"></span></div>
   <textarea id="codigo" aria-label="Código de progresso" rows="3" style="width:100%;margin-top:12px;background:var(--soft);border:1px solid var(--line);padding:10px;font-size:16px"></textarea>
 </div>
+</section>
+
+<section id="v-conta" hidden>
+<style>
+.conta form{display:grid;gap:14px;max-width:440px;margin:18px 0}.conta label{font-weight:700}
+.conta :is([type=email],[type=password]){display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;border:2px solid var(--ink);border-radius:0;background:var(--bg);font-size:16px}
+.conta label.junta{display:flex;gap:12px;font-weight:400}.conta .junta input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--m)}
+.conta .modo button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.conta .quem{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.conta .msg{font-weight:700}.conta .msg:empty{display:none}
+</style>
+<div class="band conta" id="conta"></div>
 </section>
 
 <section id="v-mat" hidden>
@@ -240,6 +252,9 @@ nav a[aria-current=page]{border-color:var(--t,var(--ink))}
 <script src="aulas-lg.js"></script>
 <script src="aulas-rl.js"></script>
 <script src="analise.js"></script>
+<script src="firebase.js"></script>
+<script src="junta.js"></script>
+<script src="conta.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

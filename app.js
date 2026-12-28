@@ -7,9 +7,13 @@ for (const k in PROVA_Q) PQ[k] = PROVA_Q[k].map((x, i) => { const c = LET.indexO
 for (const k in PROVA_FOLHA) { const f = PROVA_FOLHA[k]; PQ[k] = [...f.gab].map((g, i) => { const c = LET.indexOf(g), ls = [...LET.slice(0, f.letras)], pt = f.partes.find(x => i < x[1]); return { id: `p-${k}-${i + 1}`, n: i + 1, folha: 1, sec: pt[0], m: pt[2], nula: g === "X", ops: ls, p: ls.map((_, j) => j === c ? 0 : j < c ? j + 1 : j) }; }).filter(x => !x.nula); }
 const TODAS = [...Q, ...Object.values(PQ).flat()], porId = Object.fromEntries(TODAS.map(x => [x.id, x])), nomeProva = t => PROVAS.find(p => p[4] && "prova-" + p[4] === t)?.[0];
 /* d: tarefas por data, r: respostas {id:[acertos, erros, última certa?]}, t: tarefas {dia:[...]}, c: cartões {i:[caixa, data]}, s: simulado aberto, h: histórico */
-let E = { l: {}, d: {}, r: {}, t: {}, c: {}, s: null, h: [] };
-try { E = Object.assign(E, JSON.parse(localStorage.getItem(CH) || "{}")); } catch (e) {}
-const salvar = () => { try { localStorage.setItem(CH, JSON.stringify(E)); } catch (e) {} };
+const vazio = () => ({ l: {}, d: {}, r: {}, t: {}, c: {}, s: null, h: [] });
+let E = vazio(), gravado = null, CT = null; /* CT: a conta (conta.js), quando o Firebase está configurado */
+/* reler o que outra aba deste navegador gravou, para uma não apagar a outra */
+const reler = () => { try { const x = localStorage.getItem(CH); if (!x || x === gravado) return false; E = Object.assign(vazio(), JSON.parse(x)); gravado = x; return true; } catch (e) { return false; } };
+reler();
+const grava = () => { try { const x = JSON.stringify(E); localStorage.setItem(CH, x); gravado = x; } catch (e) {} };
+const salvar = () => { grava(); CT?.mudou(); };
 const mistura = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const dataDe = s => { const [a, m, d] = s.split("-"); return new Date(a, m - 1, d); };
 const hoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -66,7 +70,7 @@ function pintaDia() {
 $("lista").onchange = e => { const de = e.target.closest("details"), k = de.dataset.d, p = PLANO.find(x => x[0] === k), a = E.d[k] || []; for (let i = 0; i < tarefas(p).length; i++) a[i] = a[i] || 0; a[e.target.dataset.j] = e.target.checked ? 1 : 0; E.d[k] = a; salvar(); de.querySelector(".fe").textContent = feitas(p) + "/" + tarefas(p).length; };
 $("lista").onclick = e => { const s = e.target.closest("summary"); if (s) aberto = s.parentNode.dataset.d; };
 $("bCopiar").onclick = async () => { const s = JSON.stringify(E); $("codigo").value = s; try { await navigator.clipboard.writeText(s); $("bMsg").textContent = "Código copiado."; } catch (e) { $("codigo").select(); $("bMsg").textContent = "Copie o texto selecionado abaixo."; } };
-$("bColar").onclick = () => { try { const n = JSON.parse($("codigo").value); if (!n || typeof n.r !== "object" || typeof n.c !== "object") throw 0; E = Object.assign({ l: {}, d: {}, r: {}, t: {}, c: {}, s: null, h: [] }, n); salvar(); aberto = null; pintaDia(); $("bMsg").textContent = "Progresso carregado."; } catch (e) { $("bMsg").textContent = "Código inválido. Cole o texto completo."; } };
+$("bColar").onclick = () => { try { let n = JSON.parse($("codigo").value); if (!n || typeof n.r !== "object" || typeof n.c !== "object") throw 0; n = Object.assign(vazio(), n); const na = CT?.entrou(); E = na ? JUNTA(E, n).e : n; salvar(); aberto = null; pintaDia(); $("bMsg").textContent = na ? "Progresso juntado ao da sua conta." : "Progresso carregado."; } catch (e) { $("bMsg").textContent = "Código inválido. Cole o texto completo."; } };
 
 /* ---------- Questão ---------- */
 /* provas: __trecho__ sai sublinhado; o texto de leitura abre inteiro só na primeira questão que o usa */
@@ -189,7 +193,7 @@ function termina() {
   const c = s.a.filter(a => a === 0).length, u = s.fim ? { u: Math.min(TIPOS[s.t].min, Math.max(1, Math.ceil(TIPOS[s.t].min - (s.fim - Date.now()) / 6e4))) } : {};
   E.h.unshift({ d: Date.now(), t: s.t, c, n: s.ids.length, mm, ...AN.resume(s.ids.map(id => porId[id]), s.a), ...u }); E.h = E.h.slice(0, 100); rev = { ...s, h: E.h[0] }; E.s = null; fora = larga = false; salvar(); pintaSim(); scrollTo(0, 0);
 }
-const relogio = () => { const s = E.s; if (!s || !s.fim) return; const r = s.fim - Date.now(); if (r <= 0) return termina(); const e = $("tempo"), t = Math.floor(r / 1000); if (e) e.textContent = `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
+const relogio = () => { const s = E.s; if (!s || !s.fim) return; const r = s.fim - Date.now(); if (r <= 0) return CT?.espera() ? undefined : termina(); const e = $("tempo"), t = Math.floor(r / 1000); if (e) e.textContent = `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
 setInterval(relogio, 1000);
 const avisaAberta = s => pedida && "prova-" + pedida !== s.t ? `<p class="porque">${s.fim ? "Este simulado" : "Esta prova"} ainda está em andamento. Termine ou feche e descarte para começar outra.</p>` : "";
 const FECHA = '<button data-fecha>Fechar</button>', nomeAberta = s => nomeProva(s.t) || (s.t === "rapido" ? "Simulado rápido" : "Simulado completo");
@@ -383,11 +387,11 @@ crase(); conec("Oposição"); vozes("Direto"); virgula(true); sipac(); pombos();
 /* ---------- Navegação ---------- */
 const ABAS = { estudar: "Estudar", visuais: "Visuais", treinar: "Treinar", cartoes: "Cartões" }, TX = { es: "#fff", pt: "#111", lg: "var(--bg)", rl: "#111" };
 function rota() {
-  const [b, s, z] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" || b === "desempenho" ? b : "dia", aula = m && s === "aula" && TEMA[z]?.m === m ? z : null, dicas = m === "rl" && s === "dicas", ab = aula || dicas ? "aula" : ABAS[s] ? s : "estudar";
-  for (const n of ["dia", "mat", "simulado", "desempenho"]) $("v-" + n).hidden = n !== v;
+  const [b, s, z] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" || b === "desempenho" || (b === "conta" && CT) ? b : "dia", aula = m && s === "aula" && TEMA[z]?.m === m ? z : null, dicas = m === "rl" && s === "dicas", ab = aula || dicas ? "aula" : ABAS[s] ? s : "estudar";
+  for (const n of ["dia", "mat", "simulado", "desempenho", "conta"]) $("v-" + n).hidden = n !== v;
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + (m ? b : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.querySelectorAll("[data-volta]").forEach(x => { x.hidden = v === "dia"; });
-  if (v === "dia") pintaDia(); if (v === "desempenho") pintaDes(s); if (v === "simulado") { const k = s === "prova" && PQ[z] ? z : null; if (k !== pedida) rev = null; if (k) fora = false; pedida = k; if (!fora) pos = 0; sair = larga = avisa = false; pintaSim(); }
+  if (v === "dia") pintaDia(); if (v === "conta") CT.pinta(); if (v === "desempenho") pintaDes(s); if (v === "simulado") { const k = s === "prova" && PQ[z] ? z : null; if (k !== pedida) rev = null; if (k) fora = false; pedida = k; if (!fora) pos = 0; sair = larga = avisa = false; pintaSim(); }
   if (m) {
     if (m !== M) { M = m; if (!TEMAS[M].some(t => t[0] === filtro)) filtro = "tudo"; rod = []; ci = null; }
     if (s === "treinar" && (z === "erros" || TEMA[z]?.m === M)) { filtro = z; rod = []; }
@@ -400,5 +404,11 @@ function rota() {
   }
   scrollTo(0, 0);
 }
-addEventListener("hashchange", rota); rota();
+/* a conta trouxe algo de outro aparelho: atualiza a tela sem tirar a pessoa do lugar. Resultado, aula, treino e cartão abertos ficam como estão */
+function repinta() {
+  const y = scrollY; if (!$("v-dia").hidden) pintaDia(); if (!$("v-desempenho").hidden) pintaDes(location.hash.slice(1).split("-")[1]);
+  if (!$("v-simulado").hidden && !rev) pintaSim(); if (!$("v-mat").hidden && !$("p-estudar").hidden) pintaEstudar(); scrollTo(0, y);
+}
+if (FIREBASE.chave && FIREBASE.projeto) CT = CONTA({ $, esc, ler: () => E, trocar: e => { E = e; grava(); }, reler, vazio, repinta, nomeSim: nomeAberta });
+CT?.inicia(); addEventListener("hashchange", rota); rota();
 }

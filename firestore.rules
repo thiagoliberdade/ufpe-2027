@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{banco}/documents {
+    // Um documento por conta. Cada pessoa só alcança o próprio, e nada mais no banco é acessível.
+    match /progresso/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['e', 'ws'])
+        && request.resource.data.e is string && request.resource.data.e.size() < 400000
+        && request.resource.data.ws is list && request.resource.data.ws.size() <= 20;
+    }
+  }
+}
