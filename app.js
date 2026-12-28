@@ -177,7 +177,7 @@ $("tq").onclick = e => {
 };
 
 /* ---------- Simulado ---------- */
-const AN = ANALISE({ esc, num, TEMA, ROTA, nomeProva });
+const AN = ANALISE({ esc, num, TEMA, ROTA, nomeProva, dono: () => CT?.nome() || "" });
 const TIPOS = { rapido: { n: { es: 6, pt: 5, lg: 3, rl: 1 }, min: 30 }, completo: { n: { es: 25, pt: 20, lg: 10, rl: 5 }, min: 240 }, "prova-final": { min: 240 } }; /* prova de PROVA_Q com entrada aqui tem relógio e mostra uma questão por vez */
 let rev = null, sair = false, larga = false, pedida = null, fora = false, avisa = false; /* fora: a pessoa fechou a prova sem entregar e está na página dos simulados */
 /* prova sem relógio: fim fica nulo e as respostas esperam até a pessoa submeter */

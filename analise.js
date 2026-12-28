@@ -2,7 +2,7 @@
    Só lê o histórico `E.h`, gravado em termina(). Cada item: d data, t tipo, c acertos, n questões, mm por parte da prova
    e, desde a criação desta análise, mt por matéria, te por tema, b em branco e u minutos usados (só simulado).
    Itens antigos não têm os quatro últimos: tudo aqui precisa funcionar sem eles. */
-const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva }) => {
+const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva, dono }) => {
   const SEC = { "Específicos": "es", "Português": "pt" }, NOME = { rapido: "Simulado rápido", completo: "Simulado completo" };
   const nome = h => nomeProva(h.t) || NOME[h.t] || "Simulado", nota = h => 100 * h.c / h.n, s = (n, um, mais) => `${n} ${n === 1 ? um : mais}`;
   const data = h => new Date(h.d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
@@ -54,6 +54,8 @@ const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva }) => {
   }
 
   /* ---------- Aba Desempenho ---------- */
+  /* `dono` devolve o nome de quem entrou na conta, ou vazio */
+  const titulo = () => dono() ? `Desempenho de ${esc(dono())}` : "Desempenho geral";
   /* pontos: [{h, v}] do mais novo para o mais velho; v é a nota da prova ou o acerto na matéria, de 0 a 100 */
   const legenda = p => `<b>${num(p.v)}${p.m ? "%" : ""}</b> em ${data(p.h)}, ${esc(nome(p.h))}`;
   function curva(P, med, oque) {
@@ -64,11 +66,11 @@ const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva }) => {
   const historico = l => `<ul class="hs">${l.map(h => `<li><a href="#desempenho-${h.d}"><span><b>${esc(nome(h))}</b><small>${data(h)}, ${s(h.c, "acerto", "acertos")} em ${h.n}</small></span><b>${num(nota(h))}</b></a></li>`).join("")}</ul>`;
   const vazio = '<p><a class="bt" href="#simulado">Escolher prova ou simulado</a></p>', temasDe = H => temas(soma(H.map(h => h.te || {})));
   function geral(H) {
-    if (!H.length) return `<h1>Desempenho geral</h1><p>Conclua uma prova ou um simulado para ver sua análise aqui.</p>${vazio}`;
+    if (!H.length) return `<h1>${titulo()}</h1><p>Conclua uma prova ou um simulado para ver sua análise aqui.</p>${vazio}`;
     const mt = soma(H.map(porMat)), ms = Object.keys(MAT).filter(m => mt[m]), tm = temasDe(H), base = tm.some(x => x.n >= MIN) ? tm.filter(x => x.n >= MIN) : tm, fr = base.filter(x => x.p).sort(piores).slice(0, 5);
     const bons = tm.filter(x => x.n >= MIN && taxa(x) >= .8 && !fr.includes(x)).sort((a, b) => taxa(b) - taxa(a) || b.n - a.n).slice(0, 5);
     const est = ms.length === 4 ? Object.keys(MAT).reduce((a, m) => a + MAT[m].peso / 60 * 100 * mt[m][0] / mt[m][1], 0) : null, melhor = H.reduce((a, h) => nota(h) > nota(a) ? h : a);
-    return `<h1>Desempenho geral</h1><p>Soma de tudo o que você concluiu: ${s(H.length, "resultado", "resultados")} e ${H.reduce((a, h) => a + h.n, 0)} questões. Prova em andamento ou abandonada não entra.</p>
+    return `<h1>${titulo()}</h1><p>Soma de tudo o que você concluiu: ${s(H.length, "resultado", "resultados")} e ${H.reduce((a, h) => a + h.n, 0)} questões. Prova em andamento ou abandonada não entra.</p>
     <div class="fichas">${ficha("Média geral", num(media(H)), "de 100 pontos")}${ficha("Último", num(nota(H[0])), data(H[0]))}${ficha("Melhor", num(nota(melhor)), data(melhor))}${est === null ? "" : ficha("Com os pesos do edital", num(est), "estimativa")}</div>
     ${destaques(tm)}
     ${curva(H.map(h => ({ h, v: nota(h) })), media(H), "Média geral")}
@@ -77,7 +79,7 @@ const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva }) => {
     <h2>Todos os resultados</h2><p>Toque em um deles para abrir a análise.</p>${historico(H)}`;
   }
   function materia(H, m) {
-    const P = H.map(h => ({ h, m, r: porMat(h)[m] })).filter(p => p.r).map(p => ({ ...p, v: 100 * p.r[0] / p.r[1] })), tit = `<h1>${m === "rl" ? "Raciocínio Lógico" : MAT[m].nome}</h1>`;
+    const P = H.map(h => ({ h, m, r: porMat(h)[m] })).filter(p => p.r).map(p => ({ ...p, v: 100 * p.r[0] / p.r[1] })), tit = `${dono() ? `<p class="nota">Desempenho de ${esc(dono())}</p>` : ""}<h1>${m === "rl" ? "Raciocínio Lógico" : MAT[m].nome}</h1>`;
     const unicos = Object.values(TEMA).filter(t => t.m === m && mesmo(t)[0] === t);
     if (!P.length) return `${tit}<p>Nenhuma prova ou simulado concluído trouxe questões desta matéria ainda.</p>${vazio}`;
     const [c, n] = soma(P.map(p => ({ x: p.r }))).x, med = 100 * c / n, tm = temasDe(H).filter(x => x.t.m === m).sort(piores), falta = unicos.filter(t => !tm.some(x => x.t === t)), perdas = tm.reduce((a, x) => a + x.p, 0);

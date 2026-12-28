@@ -13,6 +13,13 @@
   & nav a[href="#legislacao"]{left:50%}
   & nav a[href="#logica"]{left:75%}
   & nav a[aria-current=page]{--bar:var(--t)}
+  /* Login: barra branca presa no topo, também no tema escuro. O que gruda no topo desce a altura dela */
+  &:has(#login:not([hidden])){--topo:calc(48px + env(safe-area-inset-top));padding-top:var(--topo)}
+  & nav:has(#login:not([hidden]))::before{content:"";position:fixed;z-index:10;inset:0 0 auto;height:var(--topo);background:#fff;border-bottom:1px solid #d9d9d9}
+  & #login{position:fixed;z-index:11;top:env(safe-area-inset-top);right:0;max-width:75%;height:47px;padding:0 16px;border:0;color:#111;font-size:16px;font-stretch:100%}
+  & #login[aria-current=page] span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+  & .rel{top:var(--topo,0px)}
+  & .pq{scroll-margin-top:calc(120px + var(--topo,0px))}
   /* o "Dia a dia" já está logo acima; o botão do fim da página continua */
   & .volta:not(.fimp){display:none}
 
