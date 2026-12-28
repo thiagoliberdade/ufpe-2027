@@ -19,7 +19,8 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra grande e justa (Inter Tight, títulos em peso 700), fios de 1 px, listas numeradas, blocos de cor chapada e sinais geométricos. Sem cantos arredondados, sombra ou degradê.
 
 - O site inteiro, com Simulado, Desempenho e a barra do Login, abre sempre no modo escuro (`data-theme="dark"` no `<html>`), a pedido de Thiago. Sem o atributo, ele segue o aparelho: os dois temas continuam funcionando.
-- No Dia a dia, a lista de dias com o dia atual aberto e as tarefas vem logo depois da capa. Não esconda nem encurte.
+- No Dia a dia, a lista de dias com o dia atual aberto (ou o próximo pendente, se o de hoje já estiver pronto) e as tarefas vem logo depois da capa. Não esconda nem encurte.
+- A capa tem duas contagens. A grande são os dias até a prova, pelo calendário. `#restam` são os dias de estudo que faltam, e cai quando todas as tarefas de um dia são marcadas (`pintaPlano`). Ela sai de `E.d`, sem campo novo no estado.
 - Cor por matéria, sempre com texto `#111` em cima: `--m` rosa Específicos, `--c` azul Português, `--o` laranja Legislação, `--y` amarelo Lógica. `--lil` é o destaque neutro (simulados, exemplos). `--certo` e `--erro` só para correção.
 - `ICO`, em `app.js`, tem o sinal de cada matéria. A faixa `#regua` do Dia a dia mostra o plano, uma coluna por dia.
 - As dicas do prof. Sormany ficam em bloco amarelo com etiqueta preta: é o maior destaque das aulas de Lógica.
