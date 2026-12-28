@@ -11,8 +11,19 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - Não mude a ordem de `PROVAS`: o `PLANO` aponta para a posição. Prova nova vai no fim.
 - Em `dados.js`, a primeira alternativa é sempre a correta. O site embaralha na tela.
 - Não mude a chave `ufpe2027` do localStorage nem o formato do estado: `l` aulas concluídas, `d` tarefas por data, `r` respostas, `c` cartões, `s` simulado aberto, `h` histórico.
-- Tudo precisa caber em tela de 340 px, sem rolagem lateral, nos temas claro e escuro. Simulado e Desempenho têm sempre fundo branco, também no tema escuro (regra `:has` no início do `index.html`).
+- Tudo precisa caber em tela de 340 px, sem rolagem lateral, nos temas claro e escuro.
 - As quatro matérias têm o mesmo destaque na navegação.
+
+## Visual
+
+Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra grande e justa (Inter Tight, títulos em peso 700), fios de 1 px, listas numeradas, blocos de cor chapada e sinais geométricos. Sem cantos arredondados, sombra ou degradê.
+
+- O site inteiro, com Simulado, Desempenho e a barra do Login, abre sempre no modo escuro (`data-theme="dark"` no `<html>`), a pedido de Thiago. Sem o atributo, ele segue o aparelho: os dois temas continuam funcionando.
+- No Dia a dia, a lista de dias com o dia atual aberto e as tarefas vem logo depois da capa. Não esconda nem encurte.
+- Cor por matéria, sempre com texto `#111` em cima: `--m` rosa Específicos, `--c` azul Português, `--o` laranja Legislação, `--y` amarelo Lógica. `--lil` é o destaque neutro (simulados, exemplos). `--certo` e `--erro` só para correção.
+- `ICO`, em `app.js`, tem o sinal de cada matéria. A faixa `#regua` do Dia a dia mostra o plano, uma coluna por dia.
+- As dicas do prof. Sormany ficam em bloco amarelo com etiqueta preta: é o maior destaque das aulas de Lógica.
+- Cores de tinta de verdade (ciano, magenta) só nos infográficos que ensinam cor e impressão.
 
 ## Arquivos
 
@@ -20,7 +31,7 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - `celular.css`: ajustes só para telas de até 640 px e celular deitado, sempre dentro de `@media`. Mudança visual do celular vai aqui; o que está no `index.html` vale para o computador. No celular, as quatro matérias ficam na barra de baixo e as outras páginas no topo
 - `app.js`: rotas, aulas, treino, cartões, simulado e "Dia a dia"
 - `analise.js`: infográfico de cada prova ou simulado concluído e as páginas da aba Desempenho. Lê só `E.h`, gravado em `termina()`. Itens antigos do histórico não têm `mt`, `te`, `b` nem `u`
-- `conta.js`: login por e-mail e cópia da evolução no Firebase (página `#conta`), por `fetch`, sem biblioteca. O navegador continua sendo gravado primeiro. A sessão fica em `ufpe2027-conta`. O nome da pessoa fica na conta do Firebase (`displayName`) e aparece no menu e no título de Desempenho. No celular, o Login fica em uma barra branca fixa no topo: o que gruda no topo usa `--topo`
+- `conta.js`: login por e-mail e cópia da evolução no Firebase (página `#conta`), por `fetch`, sem biblioteca. O navegador continua sendo gravado primeiro. A sessão fica em `ufpe2027-conta`. O nome da pessoa fica na conta do Firebase (`displayName`) e aparece no menu e no título de Desempenho. No celular, o Login fica em uma barra fixa no topo: o que gruda no topo usa `--topo`
   - Entrar com Google: a aba vai ao Google e volta com um código (`google()` e `voltaDoGoogle()`). Se o endereço do site mudar, atualize os domínios autorizados no Firebase e o URI de redirecionamento no cliente OAuth do Google Cloud. Não use o logo do Google fora desse botão
 - `junta.js`: `JUNTA(a, b, base)`, que une o progresso de dois aparelhos sem perder nem contar em dobro. Mudou o formato do estado, mude aqui também
 - `firebase.js`: chave pública e id do projeto. Vazios, o site fica sem login. Nunca coloque chave privada ou senha

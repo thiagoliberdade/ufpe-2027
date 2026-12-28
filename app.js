@@ -26,6 +26,8 @@ const marca = (id, ok) => { const r = E.r[id] || [0, 0, 0]; r[ok ? 0 : 1]++; r[2
 if (E.t && E.t[0] && !E.d["2026-12-28"]) E.d["2026-12-28"] = E.t[0]; E.t = {};
 const TEMA = {}; for (const m in TEMAS) for (const t of TEMAS[m]) TEMA[t[0]] = { id: t[0], m, nome: t[1], tags: t[2], pontos: t[3], cui: t[4] };
 const doTema = t => Q.filter(x => x.m === t.m && t.tags.includes(x.tema));
+/* um sinal geométrico por matéria: forma e traço, aspas, colunas e conjuntos */
+const ICO = Object.fromEntries(Object.entries({ es: "M14 0a14 14 0 1 0 .01 0zM48 48H16A32 32 0 0 1 48 16z", pt: "M0 44V24A20 20 0 0 1 20 4v11a9 9 0 0 0-9 9h10v20zM27 44V24A20 20 0 0 1 47 4v11a9 9 0 0 0-9 9h10v20z", lg: "M24 0 48 14H0zM3 18h9v20H3zM19.5 18h9v20h-9zM36 18h9v20h-9zM0 42h48v6H0z", rl: "M16 8a16 16 0 1 0 .01 0zM32 8a16 16 0 1 0 .01 0z" }).map(([m, d]) => [m, `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`]));
 const ROTA = { es: "especificos", pt: "portugues", lg: "legislacao", rl: "logica" }, DE = Object.fromEntries(Object.entries(ROTA).map(([a, b]) => [b, a]));
 
 /* ---------- Dia a dia ---------- */
@@ -58,7 +60,8 @@ function pintaDia() {
   $("faltam").textContent = Math.max(0, f); $("faltamTxt").textContent = f > 1 ? "dias para a prova" : f === 1 ? "dia para a prova" : f === 0 ? "é hoje. Boa prova!" : "a prova já passou";
   const p = PLANO.find(x => dias(h, dataDe(x[0])) === 0), prox = PLANO.find(x => dataDe(x[0]) > h && x[1] !== "folga");
   $("status").textContent = ini === 1 ? "O plano começa amanhã." : ini > 1 ? `O plano começa em ${ini} dias.` : p && p[1] === "folga" ? `Hoje é folga. Você volta em ${dataDe(prox[0]).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}.` : p && est.includes(p) ? `Dia ${est.indexOf(p) + 1} de ${est.length} do plano.` : f > 0 ? "Semana de revisão, sem tema novo." : "";
-  $("tubos").innerHTML = Object.entries(MAT).map(([m, x]) => { const b = Q.filter(q => q.m === m), v = Math.round(100 * b.filter(q => E.r[q.id]?.[2]).length / b.length); return `<a href="#${ROTA[m]}" style="--t:var(--${x.tinta});--h:${v * .7}%"><b>${v}%</b>${x.nome}<i></i></a>`; }).join("");
+  $("tubos").innerHTML = Object.entries(MAT).map(([m, x]) => { const b = Q.filter(q => q.m === m), v = Math.round(100 * b.filter(q => E.r[q.id]?.[2]).length / b.length); return `<a href="#${ROTA[m]}" style="--t:var(--${x.tinta});--h:${v}%"><span class="nm">${x.nome}</span><b>${v}%<small>certas</small></b>${ICO[m]}<i></i></a>`; }).join("");
+  $("regua").innerHTML = Array.from({ length: dias(dataDe(PLANO[0][0]), PROVA) + 1 }, (_, i) => { const d = dataDe(PLANO[0][0]); d.setDate(d.getDate() + i); const x = dias(d, PROVA) ? PLANO.find(y => dias(dataDe(y[0]), d) === 0) : null, t = x?.[1] === "tema" ? [x[2], x[3]].map(y => `var(--${MAT[TEMA[y].m].tinta})`) : x?.[1] === "folga" ? ["none", "none"] : x ? ["var(--line)", "var(--line)"] : ["var(--ink)", "var(--ink)"], n = dias(h, d); return `<i class="${n < 0 ? "ido" : n ? "" : "hj"}" style="--a:${t[0]};--b:${t[1]}"></i>`; }).join("");
   if (aberto === null) aberto = (p && p[1] !== "folga" ? p : prox || PLANO[0])[0];
   $("lista").innerHTML = PLANO.map(p => {
     const d = dataDe(p[0]), n = dias(d, PROVA), quando = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }).replace("-feira", ""), hj = dias(h, d) === 0;
@@ -103,7 +106,7 @@ const focaNum = (el, i) => el.querySelector(`[data-i="${i}"]:not([data-seta])`)?
 let M = "es", filtro = "tudo", rod = [], ri = 0, rmax = 0; /* rod: rodada do treino, com as respostas; ri: questão na tela; rmax: até onde já foi */
 function pintaEstudar() {
   const l = TEMAS[M].map(t => TEMA[t[0]]), n = l.filter(t => E.l[t.id]).length;
-  $("p-estudar").innerHTML = `${M === "rl" ? `<div class="dicas"><h2>${TEMAS.rl.flatMap(t => AULAS[t[0]].b).filter(b => b[0] === "d").length} dicas do prof. Sormany</h2><p>Atalhos para resolver mais rápido, com exemplo e o ponto do vídeo em que cada um é ensinado.</p><a href="#logica-dicas">Ver todas as dicas</a></div>` : ""}<h2>Aulas por tema</h2><p>${n} de ${l.length} concluídas. Juntas, elas cobrem todos os itens desta matéria no edital.</p><ol>${l.map(t => { const b = doTema(t), ok = b.filter(x => E.r[x.id]?.[2]).length; return `<li><a href="#${ROTA[M]}-aula-${t.id}"><b>${esc(t.nome)}</b><small>${esc(AULAS[t.id].ed)}</small><small>${ok}/${b.length} questões certas</small><span class="lida ${E.l[t.id] ? "ok" : ""}">${E.l[t.id] ? "Concluída" : "Abrir"}</span></a></li>`; }).join("")}</ol>`;
+  $("p-estudar").innerHTML = `${M === "rl" ? `<div class="dicas"><h2>${TEMAS.rl.flatMap(t => AULAS[t[0]].b).filter(b => b[0] === "d").length} dicas do prof. Sormany</h2><p>Atalhos para resolver mais rápido, com exemplo e o ponto do vídeo em que cada um é ensinado.</p><a href="#logica-dicas">Ver todas as dicas</a></div>` : ""}<h2>Aulas por tema</h2><p>${n} de ${l.length} concluídas. Juntas, elas cobrem todos os itens desta matéria no edital.</p><ol>${l.map(t => { const b = doTema(t), ok = b.filter(x => E.r[x.id]?.[2]).length; return `<li><a href="#${ROTA[M]}-aula-${t.id}"><b>${esc(t.nome)}</b><small>${esc(AULAS[t.id].ed)}</small><small>${ok}/${b.length} questões certas</small><span class="lida ${E.l[t.id] ? "ok" : ""}">${E.l[t.id] ? "Concluída" : "Abrir →"}</span></a></li>`; }).join("")}</ol>`;
 }
 /* Todas as dicas das aulas de Lógica em uma página, por tema */
 function pintaDicas() {
@@ -235,7 +238,7 @@ function pintaSim() {
     const p = PROVAS.find(x => x[4] === pedida);
     el.innerHTML = `<h1>${esc(p[0])}</h1><p>${PQ[pedida].length} questões${PROVA_FOLHA[pedida] ? "" : ", na ordem do original"}. ${esc(p[1])}</p><p>${PROVA_FOLHA[pedida] ? "As questões ficam no PDF e as respostas você marca aqui. " : "Marque as alternativas e, "}${PROVA_FOLHA[pedida] ? "No fim," : "no fim,"} toque em “Submeter e conferir gabarito”. Não há limite de tempo.</p><div class="fila"><button class="cheio" data-prova="${pedida}">Começar a prova</button><a href="#simulado">Voltar aos simulados</a></div>`; return;
   }
-  el.innerHTML = `<h1>Simulado</h1>${ab ? cartaoAberta(ab) : ""}<p>As questões seguem a proporção do edital e são sorteadas do banco de ${Q.length} questões do site. O relógio continua se você sair da página.</p><div class="escolha"><div style="background:var(--c);color:#111"><b>15</b><p>questões em 30 minutos. Bom para o fim do dia.</p><button data-t="rapido" style="background:#111;color:#fff;border-color:#111">Começar o rápido</button></div><div style="background:var(--m);color:#fff"><b>60</b><p>questões em 4 horas, como na prova.</p><button data-t="completo" style="background:#fff;color:#111;border-color:#fff">Começar o completo</button></div></div><div class="aberta"><h2>Simulado final</h2><p>60 questões inéditas e difíceis em 4 horas, nos moldes da FADE. Guarde para 17/01.</p><p style="margin:10px 0 0"><a class="bt" href="#simulado-prova-final">Ver o simulado final</a></p></div>${AN.previa(E.h)}`; relogio();
+  el.innerHTML = `<h1>Simulado</h1>${ab ? cartaoAberta(ab) : ""}<p>As questões seguem a proporção do edital e são sorteadas do banco de ${Q.length} questões do site. O relógio continua se você sair da página.</p><div class="escolha"><div class="ra"><b>15</b><p>questões em 30 minutos. Bom para o fim do dia.</p><button data-t="rapido">Começar o rápido</button></div><div class="co"><b>60</b><p>questões em 4 horas, como na prova.</p><button data-t="completo">Começar o completo</button></div></div><div class="aberta"><h2>Simulado final</h2><p>60 questões inéditas e difíceis em 4 horas, nos moldes da FADE. Guarde para 17/01.</p><p style="margin:10px 0 0"><a class="bt" href="#simulado-prova-final">Ver o simulado final</a></p></div>${AN.previa(E.h)}`; relogio();
 }
 $("sim").onclick = e => {
   const g = e.target.closest("[data-vai]"); if (g) { e.preventDefault(); return $("cor-" + g.dataset.vai)?.scrollIntoView(); }
@@ -276,7 +279,7 @@ function pintaCartao() {
   const v = vencidos(); $("cInfo").textContent = v.length ? `${v.length} para rever hoje. Quem você lembra volta em 1, 3 e 7 dias.` : "Nada para rever hoje nesta matéria.";
   if (ci === null || !v.includes(ci)) { ci = v.length ? v[Math.random() * v.length | 0] : null; vira = false; }
   if (ci === null) { $("cc").innerHTML = ""; return; } const [m, p, r] = CARTOES[ci];
-  $("cc").innerHTML = `<button class="carta ${MAT[m].tinta}" data-v><small>${MAT[m].nome}${vira ? ": " + esc(p) : ""}</small><span>${esc(vira ? r : p)}</span><small>${vira ? "Lembrou?" : "Tente responder e toque para ver"}</small></button>${vira ? '<div class="fila"><button data-r="0">Não lembrei</button><button class="cheio" data-r="1">Lembrei</button></div>' : ""}`;
+  $("cc").innerHTML = `<button class="carta ${MAT[m].tinta}" data-v><small>${MAT[m].nome}${vira ? ": " + esc(p) : ""}${ICO[m]}</small><span class="${(vira ? r : p).length > 60 ? "lg" : ""}">${esc(vira ? r : p)}</span><small>${vira ? "Lembrou?" : "Tente responder e toque para ver"}</small></button>${vira ? '<div class="fila"><button data-r="0">Não lembrei</button><button class="cheio" data-r="1">Lembrei</button></div>' : ""}`;
 }
 $("cc").onclick = e => { const b = e.target.closest("button"); if (!b) return; if ("v" in b.dataset) { vira = !vira; return pintaCartao(); }
   const ok = b.dataset.r === "1"; if (ok) { const cx = Math.min(3, (E.c[ci]?.[0] || 0) + 1), d = hoje(); d.setDate(d.getDate() + INT[cx]); E.c[ci] = [cx, d.getTime()]; } else E.c[ci] = [0, 0]; const ant = ci, v = vencidos().filter(i => i !== ant); ci = v.length ? v[Math.random() * v.length | 0] : ok ? null : ant; vira = false; salvar(); pintaCartao(); };
@@ -300,10 +303,10 @@ function reticula() {
 }
 $("lpi").oninput = reticula;
 function vetor() {
-  const z = +$("zoom").value, k = $("vb"), g = k.getContext("2d"), F = "Archivo, Arial"; $("zoomN").textContent = num(z) + "×"; g.fillStyle = cor("--soft"); g.fillRect(0, 0, 720, 380);
-  const corpo = 60 * z, m = document.createElement("canvas"); m.width = m.height = 40; const h = m.getContext("2d"); h.font = `800 26px ${F}`; h.textAlign = "center"; h.textBaseline = "middle"; h.fillStyle = "#e6007e"; h.fillText("g", 20, 18);
+  const z = +$("zoom").value, k = $("vb"), g = k.getContext("2d"), F = "Inter Tight, Arial"; $("zoomN").textContent = num(z) + "×"; g.fillStyle = cor("--soft"); g.fillRect(0, 0, 720, 380);
+  const corpo = 60 * z, m = document.createElement("canvas"); m.width = m.height = 40; const h = m.getContext("2d"); h.font = `800 26px ${F}`; h.textAlign = "center"; h.textBaseline = "middle"; h.fillStyle = "#f0562b"; h.fillText("g", 20, 18);
   const lado = (x, f) => { g.save(); g.beginPath(); g.rect(x, 0, 352, 330); g.clip(); f(x + 176); g.restore(); };
-  lado(0, x => { g.font = `800 ${corpo}px ${F}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#00a3e0"; g.fillText("g", x, 165); });
+  lado(0, x => { g.font = `800 ${corpo}px ${F}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#4d6dff"; g.fillText("g", x, 165); });
   lado(368, x => { g.imageSmoothingEnabled = false; const l = 40 * corpo / 26; g.drawImage(m, x - l / 2, 165 - 18 * corpo / 26, l, l); });
   g.fillStyle = cor("--ink"); g.font = `700 30px ${F}`; g.textAlign = "center"; g.fillText("Vetor", 176, 358); g.fillText("Bitmap", 544, 358);
 }
@@ -313,11 +316,11 @@ function corte() {
   const d = +$("desv").value, e = 9; $("desvN").textContent = num(d) + " mm"; $("sanB").setAttribute("aria-pressed", sang);
   $("sanT").textContent = sang ? "Com 3 mm de arte além do corte, o desvio só remove sobra. Não aparece papel branco." : d ? "Sem sangria, a arte termina na linha de corte. Qualquer desvio deixa um filete branco na borda." : "Corte perfeito. Agora aumente o desvio e veja o que acontece sem sangria.";
   const x = 110, y = 55, w = 260, h = 210, b = sang ? 3 * e : 0, s = d * e;
-  $("sanS").innerHTML = `<rect x="50" y="10" width="380" height="300" fill="#fff" stroke="#999"/><rect x="${x - b}" y="${y - b}" width="${w + 2 * b}" height="${h + 2 * b}" fill="#00a3e0"/><circle cx="240" cy="160" r="62" fill="#ffe500"/><text x="240" y="165" text-anchor="middle" style="fill:#111">Arte</text>${!sang && d ? `<path d="M${x + w} ${y + s}h${s}v${h}h${-w}v${-s}h${w - s}z" fill="#e6007e" opacity=".28"/>` : ""}<rect x="${x + s}" y="${y + s}" width="${w}" height="${h}" fill="none" stroke="#e6007e" stroke-width="3" stroke-dasharray="9 6"/><text x="${x + s + 8}" y="${y + s + 22}" style="fill:#111">Corte real</text>`;
+  $("sanS").innerHTML = `<rect x="50" y="10" width="380" height="300" fill="#fff" stroke="#999"/><rect x="${x - b}" y="${y - b}" width="${w + 2 * b}" height="${h + 2 * b}" fill="#4d6dff"/><circle cx="240" cy="160" r="62" fill="#ffd257"/><text x="240" y="165" text-anchor="middle" style="fill:#111">Arte</text>${!sang && d ? `<path d="M${x + w} ${y + s}h${s}v${h}h${-w}v${-s}h${w - s}z" fill="#f0562b" opacity=".28"/>` : ""}<rect x="${x + s}" y="${y + s}" width="${w}" height="${h}" fill="none" stroke="#f0562b" stroke-width="3" stroke-dasharray="9 6"/><text x="${x + s + 8}" y="${y + s + 22}" style="fill:#111">Corte real</text>`;
 }
 $("desv").oninput = corte; $("sanB").onclick = () => { sang = !sang; corte(); };
 const IMP = {
-  Offset: ["Plano e indireto. A chapa passa a imagem para a blanqueta de borracha, e ela imprime no papel. Compensa em tiragens médias e grandes.", `<circle cx="150" cy="75" r="58" fill="var(--m)"/><circle cx="250" cy="150" r="58" fill="var(--c)"/><circle cx="350" cy="225" r="0"/><rect x="60" y="212" width="380" height="10" fill="var(--ink)"/><text x="150" y="80" text-anchor="middle" style="fill:#fff">Chapa</text><text x="250" y="155" text-anchor="middle" style="fill:#111">Blanqueta</text><text x="250" y="248" text-anchor="middle">Papel</text>`],
+  Offset: ["Plano e indireto. A chapa passa a imagem para a blanqueta de borracha, e ela imprime no papel. Compensa em tiragens médias e grandes.", `<circle cx="150" cy="75" r="58" fill="var(--m)"/><circle cx="250" cy="150" r="58" fill="var(--c)"/><circle cx="350" cy="225" r="0"/><rect x="60" y="212" width="380" height="10" fill="var(--ink)"/><text x="150" y="80" text-anchor="middle" style="fill:#111">Chapa</text><text x="250" y="155" text-anchor="middle" style="fill:#111">Blanqueta</text><text x="250" y="248" text-anchor="middle">Papel</text>`],
   Serigrafia: ["A tinta atravessa uma tela permeável, empurrada pelo rodo. Serve a tecido, vidro, plástico e pequenas tiragens.", `<path d="M215 50h50l-8 95h-34z" fill="var(--m)"/><path d="M60 155h360" stroke="var(--c)" stroke-width="12" stroke-dasharray="14 6"/><path d="M130 172v32M190 172v32M250 172v32M310 172v32" stroke="var(--m)" stroke-width="7"/><rect x="60" y="212" width="380" height="10" fill="var(--ink)"/><text x="240" y="38" text-anchor="middle">Rodo</text><text x="62" y="138">Tela</text><text x="240" y="248" text-anchor="middle">Suporte</text>`],
   Flexografia: ["O clichê flexível em alto-relevo recebe tinta e carimba o suporte. É comum em embalagens, rótulos e sacolas.", `<circle cx="250" cy="125" r="66" fill="var(--c)"/>${Array.from({ length: 12 }, (_, i) => `<rect x="238" y="45" width="24" height="16" fill="var(--m)" transform="rotate(${i * 30} 250 125)"/>`).join("")}<rect x="60" y="212" width="380" height="10" fill="var(--ink)"/><text x="250" y="130" text-anchor="middle" style="fill:#111">Clichê</text><text x="250" y="248" text-anchor="middle">Embalagem</text>`],
   Rotogravura: ["O cilindro é gravado com alvéolos em baixo-relevo, que guardam a tinta. O preparo é caro; vale em tiragens muito altas.", `<circle cx="250" cy="130" r="80" fill="var(--c)"/>${Array.from({ length: 16 }, (_, i) => `<circle cx="250" cy="56" r="7" fill="var(--m)" transform="rotate(${i * 22.5} 250 130)"/>`).join("")}<rect x="60" y="212" width="380" height="10" fill="var(--ink)"/><text x="250" y="135" text-anchor="middle" style="fill:#111">Cilindro</text><text x="250" y="248" text-anchor="middle">Bobina</text>`]
@@ -325,12 +328,12 @@ const IMP = {
 function processo(k) { $("impB").innerHTML = Object.keys(IMP).map(n => `<button data-k="${n}" aria-pressed="${n === k}">${n}</button>`).join(""); $("impT").textContent = IMP[k][0]; $("impS").innerHTML = IMP[k][1]; }
 $("impB").onclick = e => { const b = e.target.closest("button"); if (b) processo(b.dataset.k); };
 function tipo() {
-  const k = $("tipo"), g = k.getContext("2d"), v = +$("trk").value, F = "Archivo, Arial", T = "Tipografia"; $("trkN").textContent = v;
+  const k = $("tipo"), g = k.getContext("2d"), v = +$("trk").value, F = "Inter Tight, Arial", T = "Tipografia"; $("trkN").textContent = v;
   g.clearRect(0, 0, 760, 380); let c = 124; const fonte = () => { g.font = `700 ${c}px ${F}`; }; fonte(); const larg = () => [...T].reduce((s, l) => s + g.measureText(l).width + v / 1000 * c, 0);
   while (larg() > 575) { c -= 2; fonte(); }
   const base = 225, md = l => g.measureText(l), X = md("x").actualBoundingBoxAscent, A = md("f").actualBoundingBoxAscent, C = md("T").actualBoundingBoxAscent, D = md("p").actualBoundingBoxDescent;
   let x = 10; g.textBaseline = "alphabetic"; g.textAlign = "left"; g.fillStyle = cor("--ink"); for (const l of T) { g.fillText(l, x, base); x += md(l).width + v / 1000 * c; }
-  const L = [["Ascendente", base - A, "#e6007e"], ["Altura-x", base - X, "#00a3e0"], ["Base", base, "#e6007e"], ["Descendente", base + D, "#00a3e0"]];
+  const L = [["Ascendente", base - A, "#f0562b"], ["Altura-x", base - X, "#4d6dff"], ["Base", base, "#f0562b"], ["Descendente", base + D, "#4d6dff"]];
   g.lineWidth = 2; g.font = `700 25px ${F}`; for (const [n, y, q] of L) { g.strokeStyle = q; g.beginPath(); g.moveTo(0, y); g.lineTo(592, y); g.stroke(); g.fillStyle = cor("--ink"); g.fillText(n, 600, y + 8); }
 }
 $("trk").oninput = tipo;
@@ -348,7 +351,7 @@ function diedro(um) {
 $("d1").onclick = () => diedro(true); $("d3").onclick = () => diedro(false);
 const DG = { "Todo A é B": ["Todo A está dentro de B. Não se conclui que todo B é A. Negação: algum A não é B.", [215, 130, 55], [250, 130, 112]], "Algum A é B": ["Há pelo menos um elemento em comum. Nada se afirma sobre o restante. Negação: nenhum A é B.", [180, 130, 95], [300, 130, 95]], "Nenhum A é B": ["Os conjuntos não se tocam. Vale nos dois sentidos: nenhum B é A. Negação: algum A é B.", [125, 130, 90], [355, 130, 90]] };
 function diagrama(k) { const [t, a, b] = DG[k]; $("dgT").textContent = t; $("dgB").innerHTML = Object.keys(DG).map(n => `<button data-k="${n}" aria-pressed="${n === k}">${n}</button>`).join(""); const dentro = k[0] === "T";
-  $("dgS").innerHTML = `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="var(--c)"/><circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="var(--m)" fill-opacity=".85"/><text x="${a[0] - (k[0] === "A" ? 40 : 0)}" y="138" text-anchor="middle" style="font-size:26px;fill:#fff">A</text><text x="${dentro ? 318 : b[0] + (k[0] === "A" ? 40 : 0)}" y="138" text-anchor="middle" style="font-size:26px;fill:#111">B</text>`; }
+  $("dgS").innerHTML = `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="var(--c)"/><circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="var(--m)" fill-opacity=".85"/><text x="${a[0] - (k[0] === "A" ? 40 : 0)}" y="138" text-anchor="middle" style="font-size:26px;fill:#111">A</text><text x="${dentro ? 318 : b[0] + (k[0] === "A" ? 40 : 0)}" y="138" text-anchor="middle" style="font-size:26px;fill:#111">B</text>`; }
 $("dgB").onclick = e => { const b = e.target.closest("button"); if (b) diagrama(b.dataset.k); };
 const PZ = [["Atos do processo (9.784)", 5], ["Manifestação após instrução (9.784)", 10], ["Recurso (9.784)", 10], ["Entrar em exercício (8.112)", 15], ["Posse (8.112)", 30], ["Decidir o processo (9.784)", 30], ["Sindicância (8.112)", 30], ["Processo disciplinar (8.112)", 60], ["Suspensão máxima (8.112)", 90]]; let esc2 = false;
 const prazos = () => { $("pzB").setAttribute("aria-pressed", esc2); $("pzB").textContent = esc2 ? "Mostrar números" : "Esconder números"; $("pz").innerHTML = PZ.map(([n, d]) => `<span>${n}</span><div>${esc2 ? "<b>?</b>" : `<i style="width:${d / 90 * 78}%"></i><b>${d}</b>`}</div>`).join(""); };
@@ -385,17 +388,17 @@ $("mcA").oninput = $("mcB").oninput = mmc;
 crase(); conec("Oposição"); vozes("Direto"); virgula(true); sipac(); pombos(); mmc();
 
 /* ---------- Navegação ---------- */
-const ABAS = { estudar: "Estudar", visuais: "Visuais", treinar: "Treinar", cartoes: "Cartões" }, TX = { es: "#fff", pt: "#111", lg: "var(--bg)", rl: "#111" };
+const ABAS = { estudar: "Estudar", visuais: "Visuais", treinar: "Treinar", cartoes: "Cartões" };
 function rota() {
   const [b, s, z] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" || b === "desempenho" || (b === "conta" && CT) ? b : "dia", aula = m && s === "aula" && TEMA[z]?.m === m ? z : null, dicas = m === "rl" && s === "dicas", ab = aula || dicas ? "aula" : ABAS[s] ? s : "estudar";
   for (const n of ["dia", "mat", "simulado", "desempenho", "conta"]) $("v-" + n).hidden = n !== v;
-  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + (m ? b : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll("nav a:not(.marca)").forEach(a => a.getAttribute("href") === "#" + (m ? b : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.querySelectorAll("[data-volta]").forEach(x => { x.hidden = v === "dia"; });
   if (v === "dia") pintaDia(); if (v === "conta") CT.pinta(); if (v === "desempenho") pintaDes(s); if (v === "simulado") { const k = s === "prova" && PQ[z] ? z : null; if (k !== pedida) rev = null; if (k) fora = false; pedida = k; if (!fora) pos = 0; sair = larga = avisa = false; pintaSim(); }
   if (m) {
     if (m !== M) { M = m; if (!TEMAS[M].some(t => t[0] === filtro)) filtro = "tudo"; rod = []; ci = null; }
     if (s === "treinar" && (z === "erros" || TEMA[z]?.m === M)) { filtro = z; rod = []; }
-    $("topo").style.cssText = `--t:var(--${MAT[M].tinta});--tx:${TX[M]}`; $("mT").textContent = M === "rl" ? "Raciocínio Lógico" : M === "es" ? "Conhecimentos Específicos" : MAT[M].nome; $("mD").textContent = `${MAT[M].peso} das 60 questões, ${num(MAT[M].peso / 60 * 100)} pontos de 100`;
+    $("topo").style.cssText = `--t:var(--${MAT[M].tinta})`; $("mI").innerHTML = ICO[M]; $("mT").textContent = M === "rl" ? "Raciocínio Lógico" : M === "es" ? "Conhecimentos Específicos" : MAT[M].nome; $("mD").textContent = `${MAT[M].peso} das 60 questões, ${num(MAT[M].peso / 60 * 100)} pontos de 100`;
     $("sub").innerHTML = Object.entries(ABAS).map(([k, n]) => `<a href="#${b}${k === "estudar" ? "" : "-" + k}" aria-current="${k === ab || (ab === "aula" && k === "estudar")}">${n}</a>`).join("");
     devolve(); for (const k of ["aula", ...Object.keys(ABAS)]) $("p-" + k).hidden = k !== ab; $("v-mat").style.cssText = $("topo").style.cssText; $("topo").hidden = ab === "aula";
     if (aula) pintaAula(aula); if (dicas) pintaDicas();

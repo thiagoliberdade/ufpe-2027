@@ -4,7 +4,7 @@
 const MAT = {
   es: { nome: "Específicos", tinta: "m", peso: 25 },
   pt: { nome: "Português", tinta: "c", peso: 20 },
-  lg: { nome: "Legislação", tinta: "k", peso: 10 },
+  lg: { nome: "Legislação", tinta: "o", peso: 10 },
   rl: { nome: "Lógica", tinta: "y", peso: 5 }
 };
 

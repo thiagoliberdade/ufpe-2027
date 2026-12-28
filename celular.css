@@ -2,21 +2,25 @@
    O seletor :root body dá prioridade a estas regras sobre as do index.html. */
 @media(max-width:640px){
 :root body{
-  padding-bottom:calc(58px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(56px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;
 
   /* Navegação: em cima, as páginas gerais; embaixo, fixas ao alcance do polegar, as quatro matérias */
-  & nav{position:static;display:grid;grid-template-columns:repeat(3,1fr);border:0;border-bottom:2px solid var(--ink);padding:0}
-  & nav a{font:700 15px/20px Archivo,"Helvetica Neue",Arial,sans-serif;font-stretch:88%;padding:14px 2px 9px;border:0;border-bottom:5px solid transparent}
-  & nav a[aria-current=page]{border-color:var(--t,var(--ink))}
-  & nav a:is([href="#especificos"],[href="#portugues"],[href="#legislacao"],[href="#logica"]){position:fixed;z-index:9;bottom:0;left:0;width:25%;background:var(--bg);border:0;border-top:2px solid var(--ink);box-shadow:inset 0 5px var(--bar,transparent);padding:17px 0 calc(15px + env(safe-area-inset-bottom))}
+  & nav{position:static;display:grid;grid-template-columns:repeat(3,1fr);border:0;border-bottom:1px solid var(--ink);padding:0}
+  & nav a{height:46px;padding:0 2px;border:0;border-left:1px solid var(--ink)}
+  & nav a[href="#dia"]{border-left:0}
+  & nav a:is([href="#especificos"],[href="#portugues"],[href="#legislacao"],[href="#logica"]){position:fixed;z-index:9;bottom:0;left:0;width:25%;height:calc(56px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--ink);padding:0 0 env(safe-area-inset-bottom);letter-spacing:-.01em}
   & nav a[href="#portugues"]{left:25%}
   & nav a[href="#legislacao"]{left:50%}
   & nav a[href="#logica"]{left:75%}
-  & nav a[aria-current=page]{--bar:var(--t)}
-  /* Login: barra branca presa no topo, também no tema escuro. O que gruda no topo desce a altura dela */
+  & nav a[href="#especificos"]{border-left:0}
+  & nav a[style][aria-current=page]{background:var(--t)}
+  & nav .marca{display:none}
+  /* Login: barra presa no topo. O que gruda no topo desce a altura dela */
   &:has(#login:not([hidden])){--topo:calc(48px + env(safe-area-inset-top));padding-top:var(--topo)}
-  & nav:has(#login:not([hidden]))::before{content:"";position:fixed;z-index:10;inset:0 0 auto;height:var(--topo);background:#fff;border-bottom:1px solid #d9d9d9}
-  & #login{position:fixed;z-index:11;top:env(safe-area-inset-top);right:0;max-width:75%;height:47px;padding:0 16px;border:0;color:#111;font-size:16px;font-stretch:100%}
+  & nav:has(#login:not([hidden]))::before{content:"";position:fixed;z-index:10;inset:0 0 auto;height:var(--topo);background:var(--bg);border-bottom:1px solid var(--ink)}
+  & nav:has(#login:not([hidden])) .marca{display:flex;position:fixed;z-index:11;top:env(safe-area-inset-top);left:0;height:47px;padding:0 16px;background:none;font-size:19px}
+  & nav .marca span{display:none}
+  & #login{position:fixed;z-index:11;top:env(safe-area-inset-top);right:0;max-width:calc(100% - 116px);height:47px;padding:0 16px;border:0;background:none;font-size:16px}
   & #login[aria-current=page] span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
   & .rel{top:var(--topo,0px)}
   & .pq{scroll-margin-top:calc(120px + var(--topo,0px))}
@@ -24,21 +28,32 @@
   & .volta:not(.fimp){display:none}
 
   /* Dia a dia */
-  & .hero{gap:14px;padding-block:20px 26px}
-  & .hero .num{font-size:96px;margin-bottom:10px}
-  & .tubos{min-height:124px;gap:6px}
-  & .tubos a{font-size:14px;font-stretch:76%;padding:8px 6px}
-  & .lista .folga .n{font-size:20px;font-stretch:88%;letter-spacing:0}
+  & .hero{padding-block:18px 0}
+  & .capa{grid-template-columns:1fr;gap:18px;margin-bottom:18px}
+  & .hero h1{display:flex;align-items:flex-end;gap:12px;font-size:min(8.4vw,38px);margin-bottom:16px}
+  & .hero .num{font-size:min(41vw,190px);margin-bottom:0}
+  & .regua{height:52px}& .regua i{height:30px}& .regua .hj{height:52px}
+  & .so-pc{display:none}
+  /* as matérias em dois por dois, para a lista de dias e tarefas aparecer logo */
+  & .tubos{grid-template-columns:1fr 1fr;margin-inline:-16px}
+  & .tubos a{grid-template-columns:1fr 24px;gap:4px 8px;padding:10px 12px 14px 16px}
+  & .tubos .nm{font-size:min(6.2vw,27px);grid-column:1/-1}
+  & .tubos b{font-size:17px;text-align:left}
+  & .tubos b small{display:inline;margin-left:4px}
+  & .lista .folga .n{font-size:20px}
   & .tar li{row-gap:0}
   & .tar .ir{margin-top:-10px;padding-bottom:4px}
   & .tar .ir a,& .ir2 a{display:inline-flex;align-items:center;min-height:44px;padding:0}
 
-  & .sub.cinco a{font-stretch:72%}
+  & .sub.cinco a{font-size:13.5px;letter-spacing:-.03em;padding-inline:0}
 
   /* Matérias: cabeçalho mais baixo, conteúdo mais perto do topo */
-  & .topo{padding-block:18px}
-  & .topo h1{font-size:28px;margin-bottom:4px}
-  & .carta{min-height:min(300px,46vh)}
+  & .topo{padding-block:14px 16px;gap:22px 12px;grid-template-columns:1fr 52px}
+  & .topo h1{font-size:min(12.3vw,58px)}
+  & .aula h1{font-size:min(9.8vw,44px)}
+  & .carta{min-height:min(340px,50vh)}
+  /* Simulado: um bloco embaixo do outro */
+  & .escolha>div{padding:18px 16px}
 
   /* Botões de ação largos e links soltos com área de toque de 44 px */
   & :is(#sim .fila,#cc .fila,#v-dia .fila,.pe)>:is(button,.bt){flex:1 1 auto;justify-content:center}
@@ -53,6 +68,5 @@
   & nav{position:static}
   & .rel{top:0}
   & .pq{scroll-margin-top:120px}
-  & .tubos a{font-stretch:88%}
 }
 }
