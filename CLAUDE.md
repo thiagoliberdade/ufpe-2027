@@ -47,7 +47,7 @@ Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra
 
 Rotas: `#dia`, `#conta` (só com o Firebase configurado), `#simulado`, `#desempenho` (com `-especificos`, `-portugues`, `-legislacao`, `-logica` ou a data de um resultado), `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`). `#logica-dicas` é a página de dicas. `-treinar-erros` e `-treinar-<id>` abrem o treino já filtrado. `#simulado-prova-<chave>` abre uma prova de `provas.js`.
 
-Tarefas do `PLANO` com link: `["texto", "destinos"]`. Os destinos aceitos estão no comentário acima de `PLANO`. Não mude a ordem das tarefas de um dia: as marcações usam a posição.
+Tarefas do `PLANO` com link: `["texto", "destinos"]`. Os destinos aceitos estão no comentário acima de `PLANO`. Não mude a ordem das tarefas de um dia: as marcações usam a posição. O último campo de cada dia é a chave das marcações em `E.d`: parece uma data antiga, e é de propósito. Para mudar um dia de lugar, troque só a data (primeiro campo).
 
 Contador numérico: use `cinco` (listas longas) ou `numeros` (poucas etapas), em `app.js`. O número traz `data-i` e volta à etapa sem apagar nem recontar respostas. Páginas fora do `#dia` mostram os links `data-volta`.
 
@@ -67,7 +67,7 @@ Copie a estrutura de um bloco que já existe.
 
 60 questões: Específicos 25, Português 20, Legislação 10, Raciocínio Lógico 5. Cinco alternativas. O programa de Português foi trocado por uma retificação: vale a versão retificada, com leitura em cinco esferas.
 
-Calendário: estudo de 28/12 a 18/01, com folga em 31/12 e 01/01. Revisão de 19 a 23/01.
+Calendário: estudo de 01/01 a 20/01, sem folga. Revisão de 21 a 23/01. Era de 28/12 a 18/01 até Thiago pedir o começo em 1º de janeiro.
 
 ## Conteúdo: o que está conferido
 
