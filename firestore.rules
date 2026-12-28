@@ -1,13 +1,50 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{banco}/documents {
-    // Um documento por conta. Cada pessoa só alcança o próprio, e nada mais no banco é acessível.
+    // Dono do site: quem tem um documento em `donos` com o código da própria conta. Só dá para criar pelo console do Firebase.
+    function dono() {
+      return request.auth != null && exists(/databases/$(banco)/documents/donos/$(request.auth.uid));
+    }
+
+    // Um documento por conta. Cada pessoa só alcança o próprio. O dono do site lê, sem poder mudar.
     match /progresso/{uid} {
+      allow read: if dono();
       allow get, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['e', 'ws'])
         && request.resource.data.e is string && request.resource.data.e.size() < 400000
         && request.resource.data.ws is list && request.resource.data.ws.size() <= 20;
+    }
+
+    // Nome, e-mail, criação e último acesso de cada conta, para o painel. O e-mail tem de ser o da própria conta.
+    match /pessoas/{uid} {
+      allow read: if dono();
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'm', 'c', 'f'])
+        && request.resource.data.keys().hasAll(['n', 'm', 'c', 'f'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 100
+        && request.resource.data.m == request.auth.token.email
+        && request.resource.data.c is int && request.resource.data.f is int;
+    }
+
+    // Visitas, sem identificação (acesso.js). Qualquer navegador grava a sua; só o dono lê.
+    match /visitas/{id} {
+      function valida() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['v', 'i', 'f', 'n', 'g', 'o', 'l', 'a', 'b', 'e', 't'])
+          && d.keys().hasAll(['v', 'i', 'f', 'n', 'g', 'o', 'l', 'a', 'b', 'e', 't'])
+          && d.v is string && d.v.size() == 20 && d.i is int && d.f is int && d.f >= d.i
+          && d.i > request.time.toMillis() - 172800000 && d.f < request.time.toMillis() + 86400000
+          && d.n is bool && d.g is bool
+          && d.o is string && d.o.size() <= 60 && d.l is string && d.l.size() <= 60
+          && d.a in ['celular', 'tablet', 'computador'] && d.b is string && d.b.size() <= 20
+          && d.e is string && d.e.size() <= 40 && d.t is map && d.t.size() <= 60;
+      }
+      allow read, delete: if dono();
+      allow create: if id.matches('^[a-z0-9]{20}$') && valida();
+      allow update: if valida() && request.resource.data.v == resource.data.v
+        && request.resource.data.i == resource.data.i && request.resource.data.f >= resource.data.f;
     }
   }
 }

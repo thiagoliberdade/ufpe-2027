@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel de acessos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..700;1,400..700&display=swap">
+<style>
+/* Mesma linguagem do site: letra grande, fios finos, cor chapada por matéria. --lil é o que não é de nenhuma matéria. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f6f1e6);--sub:light-dark(#595650,#b8b2a6);--line:light-dark(#bdb8ac,#4a4741);--soft:light-dark(#f6f0e2,#1e1d1a);--m:#ffa8e8;--c:#7391ff;--o:#ff7d4d;--y:#ffd257;--lil:#bdb2ff;--foco:light-dark(#2f55ff,#8ea6ff)}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Inter Tight","Helvetica Neue",Arial,sans-serif;letter-spacing:.012em;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-weight:700;line-height:1.04;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance}h1{font-size:clamp(40px,7.4vw,84px);line-height:.96}h2{font-size:clamp(27px,3.4vw,38px)}h3{font-size:20px;margin-top:22px}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit;text-underline-offset:3px}.nota,small{color:var(--sub);font-size:14px}
+button,.bt{font:inherit;color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--ink);background:none;border-radius:0;font-weight:600;cursor:pointer;text-decoration:none}
+button[aria-pressed=true],.bt{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.band{padding:24px max(16px,calc((100vw - 1160px)/2))}header.band{padding-top:calc(24px + env(safe-area-inset-top));border-bottom:1px solid var(--ink)}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(28px,5vw,64px)}.duas>section,.larga{border-top:1px solid var(--ink);padding:18px 0 30px}
+.fichas{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 20px}.fichas div{border-top:1px solid var(--ink);padding:10px 12px 16px 0}.fichas small{display:block;line-height:1.3}.fichas b{display:block;font-size:clamp(42px,5vw,60px);font-weight:700;letter-spacing:-.055em;line-height:1.08;white-space:nowrap}
+.bar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 112px;gap:4px 12px;align-items:center;margin:9px 0}.bar b{font-weight:500;overflow-wrap:anywhere;line-height:1.25}.bar span{background:var(--soft);height:18px}.bar i{display:block;height:100%;min-width:2px}.bar em{font-style:normal;font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cols{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--ink)}.cols button{all:unset;flex:1;height:100%;display:flex;align-items:flex-end;cursor:pointer}.cols i{width:100%;background:var(--lil);min-height:0}.cols button:is(:hover,:focus-visible,.a) i{background:var(--ink)}.cols button:focus-visible{outline:2px solid var(--foco)}
+.eixo{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);padding-top:4px}.lido{font-weight:600;margin:8px 0 0;min-height:1.5em}
+.gente{border-top:1px solid var(--ink)}.gente details{border-bottom:1px solid var(--ink)}.gente summary{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:14px 0;cursor:pointer;list-style:none}.gente summary::-webkit-details-marker{display:none}.gente summary b{font-size:22px;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}.gente summary small{overflow-wrap:anywhere}.gente .nt{grid-row:1/3;grid-column:2;text-align:right;font-size:34px;font-weight:700;letter-spacing:-.05em;line-height:1}.gente .nt small{display:block;letter-spacing:0;font-weight:400;margin-top:3px}.gente .den{padding:0 0 22px;max-width:760px}
+.res{list-style:none;padding:0;margin:0}.res li{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:9px 0}
+@media(max-width:760px){.duas{grid-template-columns:1fr}.fichas{grid-template-columns:1fr 1fr}.bar{grid-template-columns:1fr auto;margin:14px 0}.bar span{grid-row:2;grid-column:1/-1;height:14px}}
+</style>
+</head>
+<body>
+<header class="band"><h1>Painel de acessos</h1><p id="msg" role="status">Abrindo…</p><div id="porta"></div>
+<div class="fila" id="filtros" hidden><button data-p="1">Hoje</button><button data-p="7">7 dias</button><button data-p="30">30 dias</button><button data-p="90">90 dias</button><button id="denovo">Atualizar</button></div></header>
+<main class="band" id="tela" hidden></main>
+<script src="dados.js?v=24"></script>
+<script src="provas.js?v=24"></script>
+<script src="final.js?v=24"></script>
+<script src="conteudo.js?v=24"></script>
+<script src="firebase.js?v=24"></script>
+<script src="painel.js?v=24"></script>
+</body>
+</html>

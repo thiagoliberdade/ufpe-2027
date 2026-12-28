@@ -36,7 +36,9 @@ Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra
   - Entrar com Google: a aba vai ao Google e volta com um código (`google()` e `voltaDoGoogle()`). Se o endereço do site mudar, atualize os domínios autorizados no Firebase e o URI de redirecionamento no cliente OAuth do Google Cloud. Não use o logo do Google fora desse botão
 - `junta.js`: `JUNTA(a, b, base)`, que une o progresso de dois aparelhos sem perder nem contar em dobro. Mudou o formato do estado, mude aqui também
 - `firebase.js`: chave pública e id do projeto. Vazios, o site fica sem login. Nunca coloque chave privada ou senha
-- `firestore.rules`: regras de acesso do banco, cada conta só alcança o próprio documento. Mudar o arquivo não muda o banco: cole no console do Firebase, em Firestore > Regras, e publique
+- `acesso.js`: contagem de visitas sem nome, e-mail nem IP, gravada em `visitas` (tempo por página, origem, fuso horário, aparelho). Só funciona no endereço publicado. Mudou um campo, mude também `firestore.rules`, que recusa o que não conhece
+- `painel.html` e `painel.js`: painel de acessos, só para o dono do site. Junta `visitas`, `pessoas` (ficha de cada conta, gravada por `conta.js`) e `progresso`. Não tem link no site. O dono é quem tem um documento em `donos`, com o código da conta como nome, criado à mão no console do Firebase. Os dados podem ter sido escritos por qualquer pessoa: use `esc()` e `int()`. Mudou o que é guardado ou visto, atualize os avisos no rodapé e na página da conta
+- `firestore.rules`: regras de acesso do banco, cada conta só alcança os próprios documentos e o dono lê tudo. Mudar o arquivo não muda o banco: cole no console do Firebase, em Firestore > Regras, e publique
 - `dados.js`: questões, cartões e lista de provas anteriores
 - `provas.js`: `PROVA_Q`, as provas que se resolvem no site. Alternativas na ordem do PDF e a certa em `certa` (`"X"` se a banca anulou). `sec` é a parte da prova, `m` só entra se for uma das quatro matérias, `apoio` é o texto de leitura (`PROVA_TEXTO`), `fig` a tabela ou figura e `depois` o enunciado que vem após ela; `__trecho__` sai sublinhado e a alternativa `"img/arquivo|descrição"` vira imagem (com `|larga` no fim, ocupa a largura toda). `PROVA_NOSSA` lista as provas sem gabarito da banca, com respostas resolvidas para o site. `PROVA_FOLHA` são as que têm só a folha de respostas com gabarito oficial, para usar com o PDF
 - `final.js`: `PROVA_Q.final`, o simulado final (17/01): 60 questões autorais, difíceis, com `m`, `tema` e `porque`. Português, Lógica e Legislação seguem os moldes da FADE; Específicos seguem o edital. Não é prova da banca e fica fora do treino. O relógio vem da entrada `prova-final` de `TIPOS`, em `app.js`. Não reordene as questões
@@ -78,12 +80,14 @@ Calendário: estudo de 01/01 a 20/01, sem folga. Revisão de 21 a 23/01. Era de 
 
 ## Antes de publicar
 
-Some 1 ao `?v=` de todos os arquivos no `index.html` (o mesmo número em todos). Sem isso, quem já abriu o site continua vendo a versão antiga por algum tempo.
+Some 1 ao `?v=` de todos os arquivos no `index.html` e no `painel.html` (o mesmo número em todos). Sem isso, quem já abriu o site continua vendo a versão antiga por algum tempo.
 
 ```
 node --check app.js
 node --check analise.js
 node --check conta.js
+node --check acesso.js
+node --check painel.js
 node testes/juntar.js
 node testes/conferir.js
 ```
