@@ -14,3 +14,6 @@ const tags=m=>T[m].flatMap(t=>t[2]);
 for(const k in PQ){if(!PV.some(p=>p[4]==k))console.log("prova fora de PROVAS?",k);PQ[k].forEach((q,i)=>{if((q.m?!T[q.m]||!tags(q.m).includes(q.tema):!q.sec)||!q.texto||q.ops.some(o=>!o)||q.ops.length!=PQ[k][0].ops.length||!/^[A-EX]$/.test(q.certa)||(q.certa!="X"&&!q.ops["ABCDE".indexOf(q.certa)]))console.log("questão de prova?",k,i+1)})}
 for(const k in PF){const f=PF[k];if(PQ[k]||!PV.some(p=>p[4]==k&&p[2])||f.partes.at(-1)[1]!=f.gab.length||!new RegExp("^["+"ABCDE".slice(0,f.letras)+"X]+$").test(f.gab))console.log("folha de prova?",k)}
 for(const k in PP)if(PP[k].length!=PQ[k]?.length||PP[k].some((x,i)=>[x].flat().some(t=>!t)!=(PQ[k][i].certa=="X")))console.log("explicação de prova?",k,PP[k].length,PQ[k]?.length);
+
+/* todo arquivo do site leva o mesmo ?v= para o navegador não misturar versões */
+{const l=[...h.matchAll(/(?:src|href)="[\w-]+\.(?:js|css)(\?v=\d+)?"/g)].map(m=>m[1]);if(l.length<15||new Set(l).size!=1||!l[0])console.log("versão dos arquivos?",l.join())}

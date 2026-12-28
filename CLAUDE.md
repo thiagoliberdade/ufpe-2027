@@ -66,6 +66,8 @@ Calendário: estudo de 28/12 a 18/01, com folga em 31/12 e 01/01. Revisão de 19
 
 ## Antes de publicar
 
+Some 1 ao `?v=` de todos os arquivos no `index.html` (o mesmo número em todos). Sem isso, quem já abriu o site continua vendo a versão antiga por algum tempo.
+
 ```
 node --check app.js
 node --check analise.js

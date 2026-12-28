@@ -410,5 +410,14 @@ function repinta() {
   if (!$("v-simulado").hidden && !rev) pintaSim(); if (!$("v-mat").hidden && !$("p-estudar").hidden) pintaEstudar(); scrollTo(0, y);
 }
 if (FIREBASE.chave && FIREBASE.projeto) CT = CONTA({ $, esc, ler: () => E, trocar: e => { E = e; grava(); }, reler, vazio, repinta, nomeSim: nomeAberta });
+/* O navegador pode guardar a página antiga por alguns minutos depois de uma publicação. Aqui ele busca a atual e, se o número
+   de versão mudou, recarrega uma vez. Só no início ou ao voltar para uma página em que nada fica pela metade. */
+const VER = /app\.js\?v=(\d+)/, versao = VER.exec(document.querySelector('script[src^="app.js"]').src)?.[1]; let vista = Date.now();
+async function confereVersao() {
+  if (!/^http/.test(location.protocol)) return;
+  try { const v = VER.exec(await (await fetch(location.pathname, { cache: "reload" })).text())?.[1]; if (+v > +versao && sessionStorage.getItem("ufpe2027-versao") !== v && $("v-conta").hidden && !E.s) { sessionStorage.setItem("ufpe2027-versao", v); location.reload(); } } catch (e) {}
+}
+if (!/[?&]state=/.test(location.search)) confereVersao();
+document.addEventListener("visibilitychange", () => { if (document.hidden || Date.now() - vista < 6e5 || ($("v-dia").hidden && $("v-desempenho").hidden)) return; vista = Date.now(); confereVersao(); });
 CT?.inicia(); addEventListener("hashchange", rota); rota();
 }
