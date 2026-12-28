@@ -111,7 +111,7 @@ const CONTA = ({ $, esc, ler, trocar, reler, vazio, repinta, nomeSim }) => {
      OAuth do projeto (Google Cloud, Credenciais) e o domínio, nos autorizados do Firebase. IDA guarda o pedido até a volta. */
   const IDA = "ufpe2027-google", VOLTA = location.origin + location.pathname.replace(/index\.html$/, "");
   async function google(fim, juntar) {
-    const r = certo(await auth("createAuthUri", { providerId: "google.com", continueUri: VOLTA, authFlowType: "CODE_FLOW", customParameter: { prompt: "select_account" } }));
+    const r = certo(await auth("createAuthUri", { providerId: "google.com", continueUri: VOLTA, authFlowType: "CODE_FLOW", oauthScope: "profile", customParameter: { prompt: "select_account" } }));
     sessionStorage.setItem(IDA, txt({ sessao: r.sessionId, estado: new URL(r.authUri).searchParams.get("state"), fim, juntar })); location.assign(r.authUri);
   }
   function voltaDoGoogle() {
