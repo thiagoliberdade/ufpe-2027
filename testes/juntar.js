@@ -12,6 +12,8 @@ eq(j({ r: { x: [2, 0, 1], n: [1, 0, 1] } }, { r: { x: [1, 1, 0], n: [1, 0, 1] } 
 eq(j({ l: {}, d: { q: [0, 0] } }, { l: { a: 1, b: 1 }, d: { q: [1, 1] } }, { l: { a: 1 }, d: { q: [1, 0] } }).e, v({ l: { b: 1 }, d: { q: [0, 1] } }));
 /* o mesmo simulado aberto nos dois: as respostas se completam */
 eq(j({ s: sim([0, null]) }, { s: sim([null, 3]) }, { s: sim([null, null]) }).e.s.a, [0, 3]);
+/* cronômetro: a pausa feita em um aparelho chega ao outro, sem virar outro simulado; se os dois contaram, fica o maior */
+{ const k = (g, p = 0) => ({ k: { g, p } }), x = j({ s: sim([0, null], k(0)) }, { s: sim([null, null], k(0, 7)) }, { s: sim([null, null], k(0)) }); eq([x.e.s.k, x.e.s.a, x.outro], [{ g: 0, p: 7 }, [0, null], null]); eq(j({ s: sim([0, null], k(5)) }, { s: sim([0, null], k(8)) }, { s: sim([0, null], k(2)) }).e.s.k.g, 8); }
 /* encerrado em um, continua encerrado */
 eq(j({ s: null, h: [{ d: 5, t: "rapido", b: 0 }] }, { s: sim([0, 1]) }, { s: sim([0, null]) }).e.s, null);
 /* simulados diferentes: nenhum some em silêncio */

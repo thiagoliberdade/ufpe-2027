@@ -13,7 +13,7 @@ let E = vazio(), gravado = null, CT = null; /* CT: a conta (conta.js), quando o 
 const reler = () => { try { const x = localStorage.getItem(CH); if (!x || x === gravado) return false; E = Object.assign(vazio(), JSON.parse(x)); gravado = x; return true; } catch (e) { return false; } };
 reler();
 const grava = () => { try { const x = JSON.stringify(E); localStorage.setItem(CH, x); gravado = x; } catch (e) {} };
-const salvar = () => { grava(); CT?.mudou(); };
+const salvar = () => { acerta(); grava(); CT?.mudou(); };
 const mistura = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const dataDe = s => { const [a, m, d] = s.split("-"); return new Date(a, m - 1, d); };
 const hoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -195,23 +195,48 @@ const AN = ANALISE({ esc, num, TEMA, ROTA, nomeProva, dono: () => CT?.nome() || 
 const TIPOS = { rapido: { n: { es: 6, pt: 5, lg: 3, rl: 1 }, min: 30 }, completo: { n: { es: 25, pt: 20, lg: 10, rl: 5 }, min: 240 }, "prova-final": { min: 240 } }; /* prova de PROVA_Q com entrada aqui tem relógio e mostra uma questão por vez */
 let rev = null, sair = false, larga = false, pedida = null, fora = false, avisa = false; /* fora: a pessoa fechou a prova sem entregar e está na página dos simulados */
 /* prova sem relógio: fim fica nulo e as respostas esperam até a pessoa submeter */
-function comecaProva(k) { const l = PQ[k]; E.s = { t: "prova-" + k, ids: l.map(x => x.id), p: l.map(x => x.p), a: l.map(() => null), i: 0, fim: TIPOS["prova-" + k] ? Date.now() + TIPOS["prova-" + k].min * 6e4 : null }; rev = null; pos = 0; sair = larga = fora = false; salvar(); pintaSim(); scrollTo(0, 0); }
+function comecaProva(k) { const l = PQ[k]; E.s = { t: "prova-" + k, ids: l.map(x => x.id), p: l.map(x => x.p), a: l.map(() => null), i: 0, fim: TIPOS["prova-" + k] ? Date.now() + TIPOS["prova-" + k].min * 6e4 : null, k: { g: 0, p: 0 } }; rev = null; pos = 0; sair = larga = fora = false; salvar(); pintaSim(); scrollTo(0, 0); }
 function comeca(t) {
   const ids = Object.entries(TIPOS[t].n).flatMap(([m, n]) => { const s = mistura(Q.filter(x => x.m === m)).slice(0, n); return s.sort((a, b) => (a.apoio || "").localeCompare(b.apoio || "")).map(x => x.id); });
-  E.s = { t, ids, p: ids.map(() => mistura([0, 1, 2, 3, 4])), a: ids.map(() => null), i: 0, fim: Date.now() + TIPOS[t].min * 6e4 }; rev = null; sair = larga = fora = false; salvar(); pintaSim(); scrollTo(0, 0);
+  E.s = { t, ids, p: ids.map(() => mistura([0, 1, 2, 3, 4])), a: ids.map(() => null), i: 0, fim: Date.now() + TIPOS[t].min * 6e4, k: { g: 0, p: 0 } }; rev = null; sair = larga = fora = false; salvar(); pintaSim(); scrollTo(0, 0);
 }
 /* só aqui um resultado entra no histórico e na análise: ao submeter ou quando o tempo acaba */
 function termina() {
-  const s = E.s, mm = {}; if (s.fim && s.a.every(a => a === null) && Date.now() >= s.fim) { E.s = null; fora = larga = false; salvar(); return pintaSim(); }
+  acerta(); const s = E.s, mm = {}; if (s.fim && s.a.every(a => a === null) && falta(s) <= 0) { E.s = null; fora = larga = false; salvar(); return pintaSim(); }
   s.ids.forEach((id, i) => { const m = porId[id].sec || porId[id].m; mm[m] ??= [0, 0]; mm[m][1]++; if (s.a[i] === 0) mm[m][0]++; if (s.a[i] !== null) marca(id, s.a[i] === 0); });
-  const c = s.a.filter(a => a === 0).length, u = s.fim ? { u: Math.min(TIPOS[s.t].min, Math.max(1, Math.ceil(TIPOS[s.t].min - (s.fim - Date.now()) / 6e4))) } : {};
+  const c = s.a.filter(a => a === 0).length, u = s.fim ? { u: Math.min(TIPOS[s.t].min, Math.max(1, Math.ceil(TIPOS[s.t].min - falta(s) / 6e4))) } : s.k.x ? {} : { u: Math.max(1, Math.ceil(s.k.g / 6e4)) };
   E.h.unshift({ d: Date.now(), t: s.t, c, n: s.ids.length, mm, ...AN.resume(s.ids.map(id => porId[id]), s.a), ...u }); E.h = E.h.slice(0, 100); rev = { ...s, h: E.h[0] }; E.s = null; fora = larga = false; salvar(); pintaSim(); scrollTo(0, 0);
 }
-const relogio = () => { const s = E.s; if (!s || !s.fim) return; const r = s.fim - Date.now(); if (r <= 0) return CT?.espera() ? undefined : termina(); const e = $("tempo"), t = Math.floor(r / 1000); if (e) e.textContent = `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
+/* Cronômetro no canto (#crono). O simulado com limite mostra quanto falta; a prova sem limite, quanto já passou.
+   s.k = { g, p }. Com limite: g são os milissegundos já pausados e p, a hora em que pausou (0 se está correndo).
+   Sem limite: g é o tempo contado e p é 1 se está pausado; x marca prova começada antes de existir o cronômetro.
+   O trecho em andamento fica em `desde`, fora do estado, para o relógio não gerar um envio à conta por segundo. */
+let desde = 0, aVista = false;
+const falta = s => s.fim + (s.k ? s.k.g : 0) - (s.k?.p || Date.now());
+const acerta = () => { const s = E.s, t = Date.now(); if (s && !s.fim) { s.k ??= { g: 0, p: 0, x: 1 }; if (desde) s.k.g += Math.max(0, t - desde); } desde = emProva() && !s.k.p ? t : 0; };
+const gasto = s => (s.k?.g || 0) + (desde ? Math.max(0, Date.now() - desde) : 0);
+const hms = ms => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
+function relogio() {
+  const s = E.s; $("crono").hidden = !s || fora; if (!s) return;
+  if (s.fim && falta(s) <= 0) return CT?.espera() ? undefined : termina();
+  if (!desde && emProva()) acerta();
+  const t = hms(s.fim ? falta(s) : gasto(s)), p = !!s.k?.p; document.querySelectorAll("[data-tempo]").forEach(e => { e.textContent = t; });
+  $("cTempo").hidden = $("cPausa").hidden = !aVista; $("cVer").setAttribute("aria-expanded", aVista); $("cVer").title = `${aVista ? "Esconder" : "Mostrar"} cronômetro${p ? " (pausado)" : ""}`;
+  $("crono").classList.toggle("pausado", p); $("cPausa").textContent = p ? "Continuar" : "Pausar";
+}
+$("cVer").onclick = () => { aVista = !aVista; relogio(); };
+$("cPausa").onclick = () => {
+  const s = E.s, t = Date.now(); if (!s) return;
+  if (s.fim) { s.k ??= { g: 0, p: 0 }; if (s.k.p) { s.k.g += t - s.k.p; s.k.p = 0; } else s.k.p = t; } else { acerta(); s.k.p = s.k.p ? 0 : 1; }
+  salvar(); relogio();
+};
 setInterval(relogio, 1000);
+/* guarda o tempo antes de a página sumir; em outra aba (o PDF da prova, por exemplo) ele continua contando */
+document.addEventListener("visibilitychange", () => { if (document.hidden && desde) { acerta(); grava(); } });
+addEventListener("pagehide", () => { if (desde) { acerta(); desde = 0; grava(); } });
 const avisaAberta = s => pedida && "prova-" + pedida !== s.t ? `<p class="porque">${s.fim ? "Este simulado" : "Esta prova"} ainda está em andamento. Termine ou feche e descarte para começar outra.</p>` : "";
-const FECHA = '<button data-fecha>Fechar</button>', nomeAberta = s => nomeProva(s.t) || (s.t === "rapido" ? "Simulado rápido" : "Simulado completo");
-const cartaoAberta = s => `<div class="aberta"><h2>${esc(nomeAberta(s))}</h2><p>Em andamento: ${s.a.filter(a => a !== null).length} de ${s.ids.length} respondidas.${s.fim ? ' O relógio continua: <b id="tempo"></b>' : ""}</p><div class="fila"><button class="cheio" data-continua>Continuar</button><button data-larga>${larga ? "Confirmar: apagar respostas" : "Descartar"}</button></div><p role="status">${avisa ? "Continue ou descarte antes de começar outro." : ""}</p></div>`;
+const CRONO = "O cronômetro fica no canto da tela: clique nele para mostrar ou esconder.", FECHA = '<button data-fecha>Fechar</button>', nomeAberta = s => nomeProva(s.t) || (s.t === "rapido" ? "Simulado rápido" : "Simulado completo");
+const cartaoAberta = s => `<div class="aberta"><h2>${esc(nomeAberta(s))}</h2><p>Em andamento: ${s.a.filter(a => a !== null).length} de ${s.ids.length} respondidas.${s.fim ? ` ${s.k?.p ? "Cronômetro pausado" : "O relógio continua"}: <b data-tempo></b>` : ""}</p><div class="fila"><button class="cheio" data-continua>Continuar</button><button data-larga>${larga ? "Confirmar: apagar respostas" : "Descartar"}</button></div><p role="status">${avisa ? "Continue ou descarte antes de começar outro." : ""}</p></div>`;
 const opc = s => ({ cls: k => s.a[k] === null ? "" : "f", nome: k => porId[s.ids[k]].n || k + 1 });
 /* prova em página única: o contador acompanha a rolagem. `trava` segura o número tocado até a rolagem acabar */
 let pos = 0, trava = 0;
@@ -221,35 +246,35 @@ const irPara = i => { pos = i; trava = Date.now() + 250; pintaPos(); pq(i).scrol
 addEventListener("scroll", () => { if (!emProva() || Date.now() < trava) return; const y = $("contP").parentNode.getBoundingClientRect().bottom + 40; let i = 0; for (const q of $("sim").querySelectorAll("[data-q]")) { if (q.getBoundingClientRect().top > y) break; i = +q.dataset.q; } if (i !== pos) { pos = i; pintaPos(); } }, { passive: true });
 const contador = (s, n) => `<div class="rel"><span id="feitasP">${n} de ${s.ids.length} respondidas</span>${FECHA}<div id="contP" style="flex:1 0 100%">${cinco(s.ids.length, pos, opc(s))}</div></div>`;
 const botoesProva = (s, n) => `<div class="grade" id="gradeP" role="group" aria-label="Todas as questões">${todos(s.ids.length, pos, opc(s))}</div><div class="fila" style="margin-top:22px"><button class="cheio" data-fim>${sair ? `Confirmar com ${s.ids.length - n} em branco` : "Submeter e conferir gabarito"}</button><button data-larga>${larga ? "Confirmar: apagar respostas" : "Descartar prova"}</button></div><p class="nota" role="status">${sair ? "Faltam: " + s.a.map((a, i) => a === null ? porId[s.ids[i]].n : 0).filter(Boolean).join(", ") + "." : ""}</p>`;
-function pintaSim() {
+function pintaSim() { telaSim(); relogio(); }
+function telaSim() {
   const ab = E.s, s = fora ? null : ab, el = $("sim"); $("provas").hidden = !!s;
   if (s && !s.fim && porId[s.ids[0]].folha) {
     const n = s.a.filter(a => a !== null).length, pv = PROVAS.find(p => "prova-" + p[4] === s.t), anu = [...PROVA_FOLHA[pv[4]].gab].map((g, i) => g === "X" ? i + 1 : 0).filter(Boolean);
-    el.innerHTML = `${avisaAberta(s)}<h1>${esc(pv[0])}</h1><p>Leia as questões no PDF e marque as respostas aqui. Sem limite de tempo: elas ficam salvas neste aparelho.</p><p><a class="bt" href="${esc(pv[2])}" target="_blank" rel="noopener">Abrir a prova em PDF</a></p>${anu.length ? `<p class="nota">Questão ${anu.join(", ")}: anulada pela banca, fora da conta.</p>` : ""}${contador(s, n)}
+    el.innerHTML = `${avisaAberta(s)}<h1>${esc(pv[0])}</h1><p>Leia as questões no PDF e marque as respostas aqui. Sem limite de tempo: elas ficam salvas neste aparelho. ${CRONO}</p><p><a class="bt" href="${esc(pv[2])}" target="_blank" rel="noopener">Abrir a prova em PDF</a></p>${anu.length ? `<p class="nota">Questão ${anu.join(", ")}: anulada pela banca, fora da conta.</p>` : ""}${contador(s, n)}
     <div class="q folha">${s.ids.map((id, i) => { const x = porId[id], ant = i && porId[s.ids[i - 1]]; return `${ant && ant.sec === x.sec ? "" : `<h2 class="parte">${esc(x.sec)}</h2>`}<div class="pq" data-q="${i}"><h2>${x.n}</h2><div class="ops">${s.p[i].map((o, j) => `<button data-o="${o}" aria-pressed="${o === s.a[i]}" aria-label="Questão ${x.n}, letra ${LET[j]}" class="${o === s.a[i] ? "sel" : ""}"><b>${LET[j]}</b></button>`).join("")}</div></div>`; }).join("")}${botoesProva(s, n)}</div>`; return;
   }
   if (s && !s.fim) {
     const n = s.a.filter(a => a !== null).length;
-    el.innerHTML = `${avisaAberta(s)}<h1>${esc(nomeProva(s.t))}</h1><p>Sem limite de tempo. Suas respostas ficam salvas neste aparelho. Toque de novo em uma alternativa para desmarcar.</p>${contador(s, n)}
+    el.innerHTML = `${avisaAberta(s)}<h1>${esc(nomeProva(s.t))}</h1><p>Sem limite de tempo. ${CRONO} Suas respostas ficam salvas neste aparelho. Toque de novo em uma alternativa para desmarcar.</p>${contador(s, n)}
     <div class="q">${s.ids.map((id, i) => `${abre(s.ids, i)}<div class="pq" id="pq-${i}" data-q="${i}"><h2>Questão ${porId[id].n}</h2>${questao(porId[id], s.p[i], s.a[i], false)}</div>`).join("")}
     ${botoesProva(s, n)}</div>`; return;
   }
   if (s) {
     const x = porId[s.ids[s.i]], n = s.a.filter(a => a !== null).length;
-    el.innerHTML = `${avisaAberta(s)}<div class="rel"><span>Questão ${s.i + 1} de ${s.ids.length}</span><span id="tempo"></span>${FECHA}${cinco(s.ids.length, s.i, opc(s))}</div><div class="q">${questao(x, s.p[s.i], s.a[s.i], false)}<div class="fila"><button data-n="-1" ${s.i ? "" : "disabled"}>Anterior</button><button class="cheio" data-n="1" ${s.i < s.ids.length - 1 ? "" : "disabled"}>Próxima</button><button data-fim>${sair ? `Confirmar: ${s.ids.length - n} em branco` : "Entregar"}</button></div><div class="grade" role="group" aria-label="Todas as questões">${todos(s.ids.length, s.i, opc(s))}</div></div>`;
-    relogio(); return;
+    el.innerHTML = `${avisaAberta(s)}<div class="rel"><span>Questão ${s.i + 1} de ${s.ids.length}</span>${FECHA}${cinco(s.ids.length, s.i, opc(s))}</div><div class="q">${questao(x, s.p[s.i], s.a[s.i], false)}<div class="fila"><button data-n="-1" ${s.i ? "" : "disabled"}>Anterior</button><button class="cheio" data-n="1" ${s.i < s.ids.length - 1 ? "" : "disabled"}>Próxima</button><button data-fim>${sair ? `Confirmar: ${s.ids.length - n} em branco` : "Entregar"}</button></div><div class="grade" role="group" aria-label="Todas as questões">${todos(s.ids.length, s.i, opc(s))}</div></div>`; return;
   }
   if (rev && !ab) {
     el.innerHTML = `<h1>Resultado</h1>${nomeProva(rev.t) ? `<p><b>${esc(nomeProva(rev.t))}</b></p>` : ""}${AN.um(rev.h, E.h.filter(h => h.d < rev.h.d))}<p style="margin-top:28px"><a class="bt" href="#desempenho">Ver desempenho geral</a></p><div class="fila" style="margin:16px 0 30px">${nomeProva(rev.t) ? `<button class="cheio" data-prova="${rev.t.slice(6)}">Refazer</button><button data-novo>Voltar aos simulados</button>` : "<button class=\"cheio\" data-novo>Novo simulado</button>"}</div>${rev.ids[0].startsWith("p-") ? `<h2>Gabarito</h2>${PROVA_NOSSA[rev.t.slice(6)] ? '<p class="porque"><b>Gabarito não oficial</b>Não encontramos o da banca. As respostas foram resolvidas para este site e podem ter erro. As mais duvidosas trazem “Atenção” na correção.</p>' : ""}${porId[rev.ids[0]].folha ? "<p>A letra grande é a do gabarito oficial. Nas erradas, a sua vem embaixo.</p>" : ""}<div class="grade gab">${rev.ids.map((id, i) => `<a href="#" data-vai="${i}" class="${rev.a[i] === 0 ? "ce" : "er"}" aria-label="Questão ${porId[id].n}, gabarito ${LET[rev.p[i].indexOf(0)]}, ${rev.a[i] === 0 ? "certa" : rev.a[i] === null ? "em branco" : "errada"}"><small>${porId[id].n}</small>${LET[rev.p[i].indexOf(0)]}${porId[id].folha && rev.a[i] !== 0 ? `<small>${rev.a[i] === null ? "–" : LET[rev.p[i].indexOf(rev.a[i])]}</small>` : ""}</a>`).join("")}</div>` : ""}${porId[rev.ids[0]].folha ? `<p><a class="bt" href="${esc(PROVAS.find(p => "prova-" + p[4] === rev.t)[2])}" target="_blank" rel="noopener">Rever no PDF</a></p>` : `<h2>Correção</h2>${PROVA_PORQUE[rev.t.slice(6)] ? "<p>As explicações foram escritas para este site, não são da banca. Onde aparece “Atenção”, o gabarito ou o enunciado tem um ponto discutível.</p>" : ""}<div class="q">${rev.ids.map((id, i) => `<div id="cor-${i}" style="margin-bottom:34px;scroll-margin-top:60px"><b>${porId[id].n || i + 1}. ${rev.a[i] === 0 ? "Certa" : rev.a[i] === null ? "Em branco" : "Errada"}</b><br>${questao(porId[id], rev.p[i], rev.a[i], true)}${motivo(porId[id], rev.p[i], rev.a[i])}</div>`).join("")}</div>`}`; return;
   }
   if (pedida === "final" && !ab) {
-    el.innerHTML = `<h1>Simulado final</h1><p>60 questões em 4 horas, na proporção do edital: 20 de Português, 5 de Lógica, 10 de Legislação e 25 de Específicos. Nível difícil.</p><p>As questões foram escritas para este site e não aparecem no treino. Português, Lógica e Legislação seguem os moldes que a FADE usou nas provas da UFPE de 2023. Em Específicos não há prova da FADE para comparar, então as questões seguem os temas do edital.</p><p>Faça de uma vez, sem consulta. O relógio começa quando você tocar no botão e continua se você fechar a página. Ao entregar, você vê a nota, o gabarito e a explicação de cada questão.</p><div class="fila"><button class="cheio" data-prova="final">Começar o simulado final</button><a href="#simulado">Voltar aos simulados</a></div>`; return;
+    el.innerHTML = `<h1>Simulado final</h1><p>60 questões em 4 horas, na proporção do edital: 20 de Português, 5 de Lógica, 10 de Legislação e 25 de Específicos. Nível difícil.</p><p>As questões foram escritas para este site e não aparecem no treino. Português, Lógica e Legislação seguem os moldes que a FADE usou nas provas da UFPE de 2023. Em Específicos não há prova da FADE para comparar, então as questões seguem os temas do edital.</p><p>Faça de uma vez, sem consulta. O relógio começa quando você tocar no botão e continua se você fechar a página, a não ser que você pause. ${CRONO} Ao entregar, você vê a nota, o gabarito e a explicação de cada questão.</p><div class="fila"><button class="cheio" data-prova="final">Começar o simulado final</button><a href="#simulado">Voltar aos simulados</a></div>`; return;
   }
   if (pedida && !ab) {
     const p = PROVAS.find(x => x[4] === pedida);
     el.innerHTML = `<h1>${esc(p[0])}</h1><p>${PQ[pedida].length} questões${PROVA_FOLHA[pedida] ? "" : ", na ordem do original"}. ${esc(p[1])}</p><p>${PROVA_FOLHA[pedida] ? "As questões ficam no PDF e as respostas você marca aqui. " : "Marque as alternativas e, "}${PROVA_FOLHA[pedida] ? "No fim," : "no fim,"} toque em “Submeter e conferir gabarito”. Não há limite de tempo.</p><div class="fila"><button class="cheio" data-prova="${pedida}">Começar a prova</button><a href="#simulado">Voltar aos simulados</a></div>`; return;
   }
-  el.innerHTML = `<h1>Simulado</h1>${ab ? cartaoAberta(ab) : ""}<p>As questões seguem a proporção do edital e são sorteadas do banco de ${Q.length} questões do site. O relógio continua se você sair da página.</p><div class="escolha"><div class="ra"><b>15</b><p>questões em 30 minutos. Bom para o fim do dia.</p><button data-t="rapido">Começar o rápido</button></div><div class="co"><b>60</b><p>questões em 4 horas, como na prova.</p><button data-t="completo">Começar o completo</button></div></div><div class="aberta"><h2>Simulado final</h2><p>60 questões inéditas e difíceis em 4 horas, nos moldes da FADE. Guarde para 17/01.</p><p style="margin:10px 0 0"><a class="bt" href="#simulado-prova-final">Ver o simulado final</a></p></div>${AN.previa(E.h)}`; relogio();
+  el.innerHTML = `<h1>Simulado</h1>${ab ? cartaoAberta(ab) : ""}<p>As questões seguem a proporção do edital e são sorteadas do banco de ${Q.length} questões do site. O relógio continua se você sair da página, a não ser que você pause.</p><div class="escolha"><div class="ra"><b>15</b><p>questões em 30 minutos. Bom para o fim do dia.</p><button data-t="rapido">Começar o rápido</button></div><div class="co"><b>60</b><p>questões em 4 horas, como na prova.</p><button data-t="completo">Começar o completo</button></div></div><div class="aberta"><h2>Simulado final</h2><p>60 questões inéditas e difíceis em 4 horas, nos moldes da FADE. Guarde para 17/01.</p><p style="margin:10px 0 0"><a class="bt" href="#simulado-prova-final">Ver o simulado final</a></p></div>${AN.previa(E.h)}`;
 }
 $("sim").onclick = e => {
   const g = e.target.closest("[data-vai]"); if (g) { e.preventDefault(); return $("cor-" + g.dataset.vai)?.scrollIntoView(); }
@@ -403,6 +428,7 @@ const ABAS = { estudar: "Estudar", visuais: "Visuais", treinar: "Treinar", carto
 function rota() {
   const [b, s, z] = location.hash.slice(1).split("-"), m = DE[b], v = m ? "mat" : b === "simulado" || b === "desempenho" || (b === "conta" && CT) ? b : "dia", aula = m && s === "aula" && TEMA[z]?.m === m ? z : null, dicas = m === "rl" && s === "dicas", ab = aula || dicas ? "aula" : ABAS[s] ? s : "estudar";
   for (const n of ["dia", "mat", "simulado", "desempenho", "conta"]) $("v-" + n).hidden = n !== v;
+  if (desde && !emProva()) salvar(); /* saiu da prova: o cronômetro para */
   document.querySelectorAll("nav a:not(.marca)").forEach(a => a.getAttribute("href") === "#" + (m ? b : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.querySelectorAll("[data-volta]").forEach(x => { x.hidden = v === "dia"; });
   if (v === "dia") { if (PLANO.some(p => chaveDia(p) === aberto && pronto(p))) aberto = null; pintaDia(); } if (v === "conta") CT.pinta(); if (v === "desempenho") pintaDes(s); if (v === "simulado") { const k = s === "prova" && PQ[z] ? z : null; if (k !== pedida) rev = null; if (k) fora = false; pedida = k; if (!fora) pos = 0; sair = larga = avisa = false; pintaSim(); }

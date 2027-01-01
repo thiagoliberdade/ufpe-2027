@@ -57,6 +57,8 @@
   & .topo h1{font-size:min(12.3vw,58px)}
   & .aula h1{font-size:min(9.8vw,44px)}
   & .carta{min-height:min(340px,50vh)}
+  /* Cronômetro: acima da barra das matérias */
+  & #crono{right:12px;bottom:calc(68px + env(safe-area-inset-bottom))}
   /* Simulado: um bloco embaixo do outro */
   & .escolha>div{padding:18px 16px}
 

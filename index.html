@@ -6,7 +6,7 @@
 <title>Prancheta Design TAE</title>
 <meta name="claude:search" content="Site de estudo em português para o concurso UFPE 2027, cargo Desenhista de Artes Gráficas. Tem uma aba de contagem regressiva com o conteúdo de cada dia e uma aba para cada matéria: Específicos, Português, Legislação e Lógica, cada uma com aulas resumidas por tema do edital, infográficos interativos, treino comentado e cartões. Inclui simulado com cronômetro. Visual de cartaz suíço, com blocos de cor chapada e letra grande.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..700;1,400..700&display=swap">
-<link rel="stylesheet" href="celular.css?v=25">
+<link rel="stylesheet" href="celular.css?v=26">
 <style>
 /* Ideia: cartaz suíço. Letra grande e justa, fios finos, listas numeradas e uma cor chapada por matéria, sempre com texto preto em cima.
    --m Específicos, --c Português, --o Legislação, --y Lógica. --lil é o destaque que não é de nenhuma matéria. --certo e --erro são só da correção. */
@@ -222,9 +222,12 @@ nav .marca{flex:4 1 auto;justify-content:flex-start;border:0;padding-left:max(16
 .pq{border-top:1px solid var(--ink);padding:20px 0 10px;scroll-margin-top:172px}.pq h2{font-size:20px;margin-bottom:8px}.q .enun{white-space:pre-line}.lp .bt{margin-top:8px}
 .folha .pq{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.folha .pq h2{font-size:17px;margin:0}.folha h2.parte{font-size:22px;margin:26px 0 8px}.folha .ops{grid-template-columns:repeat(5,1fr);gap:5px;margin:0}.folha .ops button{justify-content:center;padding:8px 0}.folha .ops b{width:auto}.gab a{display:flex;flex-direction:column;align-items:center;min-height:44px;justify-content:center;text-decoration:none;font-weight:600;line-height:1.15;border:2px solid var(--erro)}.gab a.ce{background:var(--certo);border-color:var(--certo);color:#111}.gab a.er{color:var(--erro)}.gab small{font-size:12px;font-weight:600}
 .lp{list-style:none;padding:0;margin:0}.lp li{border-top:1px solid var(--ink);padding:14px 0 18px}.lp li>b{font-size:clamp(21px,2.4vw,28px);font-weight:700;letter-spacing:-.03em;line-height:1.15}
+/* cronômetro: fechado é só o sinal no canto; o clique mostra o tempo e a pausa */
+#crono{position:fixed;right:16px;bottom:16px;z-index:7;display:flex;border:1px solid var(--ink);background:var(--bg);color:var(--ink)}#crono button{border:0}#cVer{display:flex;align-items:center;gap:10px;padding:0 10px}#cVer svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2}#cTempo{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}#crono #cPausa{border-left:1px solid;min-width:112px;padding:0 12px}#crono.pausado{background:var(--lil);color:#111}#crono .pa,#crono.pausado .an{display:none}#crono.pausado .pa{display:inline}#v-simulado:has(#crono:not([hidden])) #sim{padding-bottom:84px}
 @media(max-width:640px){.escolha{grid-template-columns:1fr}.rel{top:0}.pq{scroll-margin-top:120px}}
 </style>
 <div class="band" id="sim"></div>
+<div id="crono" role="group" aria-label="Cronômetro" hidden><button id="cVer" aria-expanded="false" title="Mostrar cronômetro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1h6M12 1v4"/><circle cx="12" cy="14" r="9"/><path class="an" d="M12 9v5l3 2"/><path class="pa" d="M10 10v8M14 10v8"/></svg><b id="cTempo" data-tempo hidden></b></button><button id="cPausa" hidden>Pausar</button></div>
 <div class="band" id="provas" style="border-top:1px solid var(--ink)"><h2>Provas para resolver</h2><p>“Resolver aqui” traz as questões no site. “Marcar respostas” traz uma folha clicável para usar com o PDF aberto. As duas corrigem pelo gabarito.</p><ul class="lp" id="lp"></ul></div>
 </section>
 <section id="v-desempenho" hidden>
@@ -259,20 +262,20 @@ nav .marca{flex:4 1 auto;justify-content:flex-start;border:0;padding-left:max(16
 <div class="band volta fimp" data-volta hidden><a class="bv" href="#dia">← Voltar ao início</a></div>
 </main>
 <footer class="band nota" style="border-top:1px solid var(--ink)">As aulas, as questões de treino e os cartões foram escritos para este site com base no programa do edital. Não são da FADE. As provas anteriores são das bancas que as aplicaram. A legislação foi conferida em textos salvos em agosto de 2026: confirme no Planalto e no site da UFPE antes da prova.<br><br>Para melhorar o site, contamos as visitas: tempo em cada página, site de origem, fuso horário, aparelho e navegador, com um código aleatório. Não guardamos nome, e-mail nem endereço IP nessa contagem.</footer>
-<script src="dados.js?v=25"></script>
-<script src="provas.js?v=25"></script>
-<script src="final.js?v=25"></script>
-<script src="porques.js?v=25"></script>
-<script src="conteudo.js?v=25"></script>
-<script src="aulas-es.js?v=25"></script>
-<script src="aulas-pt.js?v=25"></script>
-<script src="aulas-lg.js?v=25"></script>
-<script src="aulas-rl.js?v=25"></script>
-<script src="analise.js?v=25"></script>
-<script src="firebase.js?v=25"></script>
-<script src="junta.js?v=25"></script>
-<script src="conta.js?v=25"></script>
-<script src="app.js?v=25"></script>
-<script src="acesso.js?v=25"></script>
+<script src="dados.js?v=26"></script>
+<script src="provas.js?v=26"></script>
+<script src="final.js?v=26"></script>
+<script src="porques.js?v=26"></script>
+<script src="conteudo.js?v=26"></script>
+<script src="aulas-es.js?v=26"></script>
+<script src="aulas-pt.js?v=26"></script>
+<script src="aulas-lg.js?v=26"></script>
+<script src="aulas-rl.js?v=26"></script>
+<script src="analise.js?v=26"></script>
+<script src="firebase.js?v=26"></script>
+<script src="junta.js?v=26"></script>
+<script src="conta.js?v=26"></script>
+<script src="app.js?v=26"></script>
+<script src="acesso.js?v=26"></script>
 </body>
 </html>

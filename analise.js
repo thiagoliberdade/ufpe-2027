@@ -1,6 +1,6 @@
 /* Análise de desempenho: infográfico de cada prova ou simulado concluído, o quadro geral e o de cada matéria (aba Desempenho).
    Só lê o histórico `E.h`, gravado em termina(). Cada item: d data, t tipo, c acertos, n questões, mm por parte da prova
-   e, desde a criação desta análise, mt por matéria, te por tema, b em branco e u minutos usados (só simulado).
+   e, desde a criação desta análise, mt por matéria, te por tema, b em branco e u minutos usados.
    Itens antigos não têm os quatro últimos: tudo aqui precisa funcionar sem eles. */
 const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva, dono }) => {
   const SEC = { "Específicos": "es", "Português": "pt" }, NOME = { rapido: "Simulado rápido", completo: "Simulado completo" };
@@ -47,7 +47,7 @@ const ANALISE = ({ esc, num, TEMA, ROTA, nomeProva, dono }) => {
     const mediaDe = k => { const m = med[MAT[k] ? k : SEC[k]]; return m && 100 * m[0] / m[1]; }, temMedia = partes.some(([k]) => mediaDe(k) !== undefined);
     const tm = temas(h.te), rever = tm.filter(x => x.p).sort((x, y) => y.p - x.p || x.c / x.n - y.c / y.n), ok = tm.filter(x => !x.p);
     return `<div class="placar">${num(nota(h))}</div><p>pontos de 100, com ${s(h.c, "acerto", "acertos")} em ${h.n} questões.${compara ? ` <b>${compara}</b>` : ""}</p>
-    <h2>Suas respostas</h2><div class="fatias" aria-hidden="true">${fatias.map(x => `<i class="${x[2]}" style="flex:${x[1]}"></i>`).join("")}</div><ul class="leg">${fatias.map(x => `<li><i class="${x[2]}"></i>${x[0]}: <b>${x[1]}</b></li>`).join("")}</ul>${h.u ? `<p>Tempo usado: <b>${h.u} min</b>, de ${h.t === "rapido" ? 30 : 240}.</p>` : ""}
+    <h2>Suas respostas</h2><div class="fatias" aria-hidden="true">${fatias.map(x => `<i class="${x[2]}" style="flex:${x[1]}"></i>`).join("")}</div><ul class="leg">${fatias.map(x => `<li><i class="${x[2]}"></i>${x[0]}: <b>${x[1]}</b></li>`).join("")}</ul>${h.u ? `<p>Tempo usado: <b>${h.u} min</b>${h.t === "rapido" ? ", de 30" : h.t === "completo" || h.t === "prova-final" ? ", de 240" : ""}.</p>` : ""}
     <h2>Acertos por ${partes.some(([k]) => !MAT[k]) ? "parte da prova" : "matéria"}</h2>${partes.length > 1 && pior[0][1] ? `<p>${pior[1][1] === pior[0][1] ? "As maiores perdas ficaram em" : "A maior perda ficou em"} <b>${pior.filter(x => x[1] === pior[0][1]).map(x => esc(x[0])).join(", ").replace(/, ([^,]+)$/, " e $1")}</b>: ${s(pior[0][1], "questão", "questões")}${pior[1][1] === pior[0][1] ? " em cada" : ""}.</p>` : ""}${partes.map(([k, v]) => linha(MAT[k]?.nome || k, v, MAT[k]?.tinta || MAT[SEC[k]]?.tinta || "sub", mediaDe(k))).join("")}${temMedia ? '<p class="nota"><span class="tique"></span> Sua média antes desta.</p>' : ""}
     ${rever.length ? `<h2>Revise primeiro</h2><p>Os temas em que você mais perdeu questões. Cada bolinha é uma questão, e as cheias são as certas.</p><ol class="rev">${rever.slice(0, 5).map(x => itemTema(x, bolas(x))).join("")}</ol>${rever.length > 5 ? `<details class="reler"><summary>Ver os outros ${rever.length - 5} temas com erro</summary><ol class="rev">${rever.slice(5).map(x => itemTema(x, bolas(x))).join("")}</ol></details>` : ""}` : ""}
     ${ok.length ? `<h2>Sem erros</h2><p>${ok.map(x => `${esc(rot(x.t))} (${x.c}/${x.n})`).join(", ")}.</p>` : ""}${h.te ? "" : '<p class="nota">Este resultado é anterior à análise por tema, então só traz a nota e as partes.</p>'}`;
