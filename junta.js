@@ -21,10 +21,11 @@ const JUNTA = (() => {
   /* cartão: vale a revisão que vence mais tarde */
   const cartao = (x, y) => x[1] === y[1] ? (x[0] < y[0] ? x : y) : x[1] > y[1] ? x : y;
 
+  /* `k`, o cronômetro: vale o do aparelho que mexeu nele; se os dois mexeram, o que contou mais */
   function simulado(x, y, z) {
     if (igual(x, y) || igual(y, z)) return [x, null];
     if (igual(x, z)) return [y, null];
-    if (mesma(x, y)) { const b = mesma(x, z) ? z.a : []; return [{ ...x, a: x.a.map((v, i) => v === (b[i] ?? null) ? y.a[i] : v) }, null]; }
+    if (mesma(x, y)) { const b = mesma(x, z) ? z.a : []; return [{ ...x, a: x.a.map((v, i) => v === (b[i] ?? null) ? y.a[i] : v), ...(x.k || y.k ? { k: tres(x.k, y.k, mesma(x, z) ? z.k : undefined, (p, q) => (q?.g || 0) > (p?.g || 0) ? q : p) } : {}) }, null]; }
     if (!x || !y) return [mesma(x || y, z) ? null : x || y, null]; /* encerrado em um aparelho está encerrado nos dois */
     if (mesma(x, z)) return [y, null];
     if (mesma(y, z)) return [x, null];

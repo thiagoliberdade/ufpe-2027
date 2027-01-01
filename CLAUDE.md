@@ -10,7 +10,7 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 - **Só acrescente questões e cartões no fim da lista de cada matéria.** O progresso salvo usa a posição de cada item. Reordenar ou apagar embaralha o histórico de quem estuda.
 - Não mude a ordem de `PROVAS`: o `PLANO` aponta para a posição. Prova nova vai no fim.
 - Em `dados.js`, a primeira alternativa é sempre a correta. O site embaralha na tela.
-- Não mude a chave `ufpe2027` do localStorage nem o formato do estado: `l` aulas concluídas, `d` tarefas por data, `r` respostas, `c` cartões, `s` simulado aberto, `h` histórico.
+- Não mude a chave `ufpe2027` do localStorage nem o formato do estado: `l` aulas concluídas, `d` tarefas por data, `r` respostas, `c` cartões, `s` simulado aberto (`s.k` é o cronômetro), `h` histórico.
 - Tudo precisa caber em tela de 340 px, sem rolagem lateral, nos temas claro e escuro.
 - As quatro matérias têm o mesmo destaque na navegação.
 
@@ -31,6 +31,7 @@ Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra
 - `index.html`: página, estilos e infográficos (cada um tem `data-v` com o nome)
 - `celular.css`: ajustes só para telas de até 640 px e celular deitado, sempre dentro de `@media`. Mudança visual do celular vai aqui; o que está no `index.html` vale para o computador. No celular, as quatro matérias ficam na barra de baixo e as outras páginas no topo
 - `app.js`: rotas, aulas, treino, cartões, simulado e "Dia a dia"
+  - Cronômetro (`#crono`): sinal no canto dos simulados e provas, escondido até o clique, com pausa, a pedido de Thiago. Regressivo quando há limite, progressivo nas provas sem limite. O formato de `s.k` está no comentário de `app.js`
 - `analise.js`: infográfico de cada prova ou simulado concluído e as páginas da aba Desempenho. Lê só `E.h`, gravado em `termina()`. Itens antigos do histórico não têm `mt`, `te`, `b` nem `u`
 - `conta.js`: login por e-mail e cópia da evolução no Firebase (página `#conta`), por `fetch`, sem biblioteca. O navegador continua sendo gravado primeiro. A sessão fica em `ufpe2027-conta`. O nome da pessoa fica na conta do Firebase (`displayName`) e aparece no menu e no título de Desempenho. No celular, o Login fica em uma barra fixa no topo: o que gruda no topo usa `--topo`
   - Entrar com Google: a aba vai ao Google e volta com um código (`google()` e `voltaDoGoogle()`). Se o endereço do site mudar, atualize os domínios autorizados no Firebase e o URI de redirecionamento no cliente OAuth do Google Cloud. Não use o logo do Google fora desse botão
