@@ -48,6 +48,9 @@ Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra
 - `img/`: imagens das provas anteriores
 - `conteudo.js`: `TEMAS` (resumo por tema) e `PLANO` (calendário)
 - `aulas-es.js`, `aulas-pt.js`, `aulas-lg.js`, `aulas-rl.js`: 12, 8, 8 e 4 aulas
+- `mais-pt.js`, `mais-lg.js`, `mais-rl.js`, `mais-es.js`: o “Entender melhor” de cada bloco das aulas, pedido por Thiago em 01/01/2027. O resumo de `aulas-*.js` fica como está; a explicação longa, o exemplo e as fontes entram aqui. `mais-pt.js` vem primeiro, porque cria `MAIS` e `FONTES`
+  - `MAIS.pt6.b["Título exato do bloco"] = ["chaves das fontes", ["Termo", "explicação", "exemplo opcional"], ...]`. Se o termo for igual à primeira coluna, ao cabeçalho da tabela, ao passo ou ao termo da lista, ele ganha a janela `#tm`, que abre ao passar o mouse ou tocar. Termo `""` é a abertura
+  - `FONTES.chave = [nome, endereço https, o que tem de melhor e o que falta]`. Só cite o que foi lido. Escreva com palavras e exemplos próprios, sem copiar. Mudou o título de um bloco, mude aqui também: `testes/conferir.js` acusa
 
 Rotas: `#dia`, `#conta` (só com o Firebase configurado), `#simulado`, `#desempenho` (com `-especificos`, `-portugues`, `-legislacao`, `-logica` ou a data de um resultado), `#especificos`, `#portugues`, `#legislacao`, `#logica`, com os sufixos `-visuais`, `-treinar`, `-cartoes` ou `-aula-<id>` (ex.: `#portugues-aula-pt6`). `#logica-dicas` é a página de dicas. `-treinar-erros` e `-treinar-<id>` abrem o treino já filtrado. `#simulado-prova-<chave>` abre uma prova de `provas.js`.
 
@@ -90,6 +93,10 @@ node --check analise.js
 node --check conta.js
 node --check acesso.js
 node --check painel.js
+node --check mais-pt.js
+node --check mais-lg.js
+node --check mais-rl.js
+node --check mais-es.js
 node testes/juntar.js
 node testes/conferir.js
 ```

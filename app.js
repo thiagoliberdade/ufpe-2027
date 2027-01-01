@@ -121,7 +121,7 @@ function pintaEstudar() {
 }
 /* Todas as dicas das aulas de Lógica em uma página, por tema */
 function pintaDicas() {
-  devolve(); aulaId = null; const l = TEMAS.rl.map(t => [TEMA[t[0]], AULAS[t[0]].b.filter(b => b[0] === "d")]);
+  devolve(); fechaTm(); aulaId = null; const l = TEMAS.rl.map(t => [TEMA[t[0]], AULAS[t[0]].b.filter(b => b[0] === "d")]);
   $("aula").innerHTML = `<p><a href="#logica">Todas as aulas de Lógica</a></p><h1>Dicas do prof. Sormany</h1><p class="ed">${l.reduce((n, x) => n + x[1].length, 0)} atalhos do canal <a href="https://www.youtube.com/@exataspragabaritar" target="_blank" rel="noopener">Exatas pra Gabaritar</a>, reescritos para os assuntos do edital. Cada um leva ao vídeo de onde saiu.</p>${BLOCO.a(["a", "Comece por aqui: aulas sobre a UFPE", UFPE_VIDEO])}${l.map(([t, d]) => `<h2>${esc(t.nome)}</h2><p><a href="#logica-aula-${t.id}">Abrir a aula</a></p>${d.map(b => BLOCO.d(b)).join("")}`).join("")}`;
 }
 /* Aula: transforma os blocos de aulas-*.js em página */
@@ -141,6 +141,14 @@ const BLOCO = {
   r: (b, i) => `<div class="res" data-res="${i}" data-n="0"></div>`,
   o: (b, i) => tit(b[1]) + `<div class="jogo" data-jogo="${i}"></div>`
 };
+/* "Entender melhor" (mais-*.js): abre embaixo do bloco. O termo que aparece na lista ou na tabela ganha também uma janela (#tm), ao passar o mouse ou tocar */
+const maisDe = b => MAIS[aulaId]?.b[b[1]], semLink = k => esc(FONTES[k][0]), linkFonte = k => `<a href="${esc(FONTES[k][1])}" target="_blank" rel="noopener">${semLink(k)}</a>`;
+const exemplo = x => x ? `<span class="ex"><b>Exemplo:</b> ${esc(x)}</span>` : "";
+const mais = (b, i) => { const m = maisDe(b); return !m ? "" : `<details class="mais" id="mais-${i}"><summary>Entender melhor</summary>${m.slice(1).map((x, k) => `<div id="mais-${i}-${k}">${x[0] ? `<h3>${esc(x[0])}</h3>` : ""}<p>${esc(x[1])}</p>${exemplo(x[2])}</div>`).join("")}<p class="nota">${m[0] ? `Fontes: ${m[0].split(" ").map(linkFonte).join("; ")}.` : "Explicação escrita para o site, a partir do resumo da aula."}</p></details>`; };
+const termos = (html, b, i) => { const m = maisDe(b); if (!m) return html;
+  return m.slice(1).reduce((h, x, k) => { if (!x[0]) return h; const t = esc(x[0]), bt = `<button class="tm" data-tm="${i}-${k}" aria-haspopup="dialog">${t}</button>`;
+    return h.replaceAll(`<tr><td>${t}</td>`, `<tr><td>${bt}</td>`).replaceAll(`<th>${t}</th>`, `<th>${bt}</th>`).replaceAll(`<li><b>${t}</b>`, `<li><b>${bt}</b>`).replaceAll(`<b>${t}:</b>`, `<b>${bt}:</b>`); }, html); };
+const fontesDaAula = id => { const l = [...new Set(Object.values(MAIS[id]?.b || {}).flatMap(m => m[0] ? m[0].split(" ") : []))]; return l.length ? `<details class="mais"><summary>Fontes desta aula, comparadas</summary><ul class="pts">${l.map(k => `<li>${linkFonte(k)}. ${esc(FONTES[k][2])}</li>`).join("")}</ul><p class="nota">Os textos foram escritos para o site, com exemplos próprios. Quando as fontes divergem, a explicação avisa.</p></details>` : ""; };
 const VIS = [...document.querySelectorAll("[data-v]")], devolve = () => VIS.forEach(v => { $("p-visuais").append(v); });
 let aulaId = null, jogos = {};
 function resolve(el) {
@@ -154,16 +162,18 @@ function joga(el) {
   const x = j.q[j.n], r = j.a[j.n]; el.innerHTML = `<span class="nota">${j.n + 1} de ${j.q.length}</span>${cont}<p class="it">${esc(x[0])}</p>${r === undefined ? `<div class="fila">${b[2].map((k, z) => `<button data-cat="${z}">${esc(k)}</button>`).join("")}</div>` : `<p role="status"><b>${r === x[1] ? "Certo:" : `Você marcou ${esc(b[2][r])}. É:`}</b> ${esc(b[2][x[1]])}</p><button class="cheio" data-segue>Seguir</button>`}`;
 }
 function pintaAula(id) {
-  devolve(); aulaId = id; jogos = {}; const t = TEMA[id], A = AULAS[id], l = TEMAS[M].map(x => x[0]), i = l.indexOf(id);
+  devolve(); fechaTm(); aulaId = id; jogos = {}; const t = TEMA[id], A = AULAS[id], l = TEMAS[M].map(x => x[0]), i = l.indexOf(id);
   $("aula").innerHTML = `<p><a href="#${ROTA[M]}">Todas as aulas de ${MAT[M].nome}</a></p><h1>${esc(t.nome)}</h1><p class="ed"><b>No edital:</b> ${esc(A.ed)}</p>
-  <div class="rap"><h2>Em um minuto</h2><ul class="pts">${t.pontos.map(p => `<li>${esc(p)}</li>`).join("")}</ul><p><b>Atenção:</b> ${esc(t.cui)}</p></div>${A.b.map((b, k) => BLOCO[b[0]](b, k)).join("")}
+  <div class="rap"><h2>Em um minuto</h2><ul class="pts">${t.pontos.map(p => `<li>${esc(p)}</li>`).join("")}</ul><p><b>Atenção:</b> ${esc(t.cui)}</p></div>${MAIS[id] ? `<button data-tudo aria-pressed="false">Abrir todas as explicações</button>` : ""}${A.b.map((b, k) => termos(BLOCO[b[0]](b, k), b, k) + mais(b, k)).join("")}${fontesDaAula(id)}
   <div class="pe fila"><button class="cheio" data-lida>${E.l[id] ? "Concluída. Desmarcar" : "Marcar como concluída"}</button><button data-treina="${id}">Treinar ${doTema(t).length} questões</button>${i < l.length - 1 ? `<a href="#${ROTA[M]}-aula-${l[i + 1]}">Próxima: ${esc(TEMA[l[i + 1]].nome)}</a>` : ""}</div>`;
   $("aula").querySelectorAll("[data-slot]").forEach(s => { const v = VIS.find(x => x.dataset.v === s.dataset.slot); v.hidden = false; s.append(v); });
   $("aula").querySelectorAll("[data-res]").forEach(resolve); $("aula").querySelectorAll("[data-jogo]").forEach(joga); telas();
 }
 $("aula").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset, foco = (el, s) => el.querySelector(s)?.focus({ preventScroll: true });
-  if ("mem" in d) { const m = b.nextElementSibling, x = m.classList.toggle("esc"); m.querySelectorAll(".vi").forEach(v => v.classList.remove("vi")); b.setAttribute("aria-pressed", x); b.textContent = x ? "Mostrar tudo" : "Testar memória"; }
+  if (d.tm) { const x = tmDe === b && tmFixo; x ? fechaTm() : abreTm(b, true); }
+  else if ("tudo" in d) { const x = b.getAttribute("aria-pressed") !== "true"; $("aula").querySelectorAll("details.mais").forEach(m => { m.open = x; }); b.setAttribute("aria-pressed", x); b.textContent = x ? "Fechar todas as explicações" : "Abrir todas as explicações"; }
+  else if ("mem" in d) { const m = b.nextElementSibling, x = m.classList.toggle("esc"); m.querySelectorAll(".vi").forEach(v => v.classList.remove("vi")); b.setAttribute("aria-pressed", x); b.textContent = x ? "Mostrar tudo" : "Testar memória"; }
   else if ("vira" in d) { if (b.parentNode.classList.contains("esc")) b.classList.toggle("vi"); }
   else if (d.passo) { const r = b.closest("[data-res]"); if (d.passo === "0") r.dataset.max = 0; r.dataset.n = d.passo; resolve(r); foco(r, "[data-passo]"); }
   else if (d.i && b.closest("[data-res]")) { const r = b.closest("[data-res]"); r.dataset.n = +d.i + 1; resolve(r); focaNum(r, d.i); }
@@ -172,6 +182,26 @@ $("aula").onclick = e => {
   else if ("lida" in d) { if (E.l[aulaId]) delete E.l[aulaId]; else E.l[aulaId] = 1; salvar(); b.textContent = E.l[aulaId] ? "Concluída. Desmarcar" : "Marcar como concluída"; }
   else if (d.treina) { filtro = d.treina; rod = []; location.hash = ROTA[M] + "-treinar"; }
 };
+/* Janela do termo: com o mouse, abre ao passar e fecha ao sair; com clique, toque ou teclado, fica até fechar */
+let tmDe = null, tmFixo = false, tmRel = 0;
+const tmEl = document.createElement("div"); tmEl.id = "tm"; tmEl.hidden = true; tmEl.setAttribute("role", "dialog"); tmEl.setAttribute("aria-label", "Explicação do termo");
+function fechaTm(volta) { clearTimeout(tmRel); const d = tmDe; tmDe = null; tmFixo = false; tmEl.hidden = true; d?.removeAttribute("aria-expanded"); if (volta) d?.focus({ preventScroll: true }); }
+function abreTm(b, fixo) {
+  clearTimeout(tmRel); if (tmDe !== b) tmDe?.removeAttribute("aria-expanded"); tmDe = b; tmFixo = fixo; b.setAttribute("aria-expanded", "true");
+  const [i, k] = b.dataset.tm.split("-"), x = maisDe(AULAS[aulaId].b[i])[+k + 1];
+  tmEl.innerHTML = `<b>${esc(x[0])}</b><p>${esc(x[1])}</p>${exemplo(x[2])}<div class="fila"><button data-ver="${i}-${k}">Ver com as fontes</button><button data-fecha>Fechar</button></div>`;
+  b.after(tmEl); tmEl.hidden = false; tmEl.style.cssText = "left:0;top:0";
+  const o = tmEl.offsetParent.getBoundingClientRect(), r = b.getBoundingClientRect(), w = tmEl.offsetWidth, h = tmEl.offsetHeight, baixo = innerHeight - (innerWidth <= 640 ? 64 : 8), sobe = r.bottom + h + 6 > baixo && r.top - h - 6 > 60;
+  tmEl.style.left = Math.max(12, Math.min(r.left, document.documentElement.clientWidth - w - 12)) - o.left + "px"; tmEl.style.top = (sobe ? r.top - h - 6 : r.bottom + 6) - o.top + "px";
+  if (fixo && !sobe && r.bottom + h + 6 > baixo) scrollBy(0, Math.min(r.bottom + h + 12 - baixo, r.top - 70));
+}
+$("aula").addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; if (e.target.closest("#tm")) return clearTimeout(tmRel); const b = e.target.closest("[data-tm]"); if (b && !tmFixo && b !== tmDe) abreTm(b, false); else if (b === tmDe) clearTimeout(tmRel); });
+$("aula").addEventListener("pointerout", e => { if (e.pointerType === "mouse" && tmDe && !tmFixo && e.target.closest("#tm,[data-tm]")) { clearTimeout(tmRel); tmRel = setTimeout(fechaTm, 250); } });
+addEventListener("keydown", e => { if (e.key === "Escape" && tmDe) fechaTm(true); });
+addEventListener("click", e => { const b = e.target.closest?.("#tm button");
+  if (b && "fecha" in b.dataset) fechaTm(true);
+  else if (b) { const [i] = b.dataset.ver.split("-"), alvo = $("mais-" + b.dataset.ver); $("mais-" + i).open = true; fechaTm(); alvo.scrollIntoView({ block: "center" }); }
+  else if (tmDe && !e.target.closest?.("#tm,[data-tm]")) fechaTm(); });
 const pega = () => Q.filter(x => x.m === M && (filtro === "tudo" || (filtro === "erros" ? E.r[x.id] && !E.r[x.id][2] : doTema(TEMA[filtro]).includes(x))));
 function rodada() {
   const b = mistura(pega()); ri = rmax = 0;
