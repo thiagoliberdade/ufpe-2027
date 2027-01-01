@@ -18,7 +18,8 @@ No ar: https://thiagoliberdade.github.io/ufpe-2027/ (GitHub Pages, branch `main`
 
 Estética suíça, pedida por Thiago com referências em dezembro de 2026: letra grande e justa (Inter Tight, títulos em peso 700), fios de 1 px, listas numeradas, blocos de cor chapada e sinais geométricos. Sem cantos arredondados, sombra ou degradê.
 
-- O site inteiro, com Simulado, Desempenho e a barra do Login, abre sempre no modo escuro (`data-theme="dark"` no `<html>`), a pedido de Thiago. Sem o atributo, ele segue o aparelho: os dois temas continuam funcionando.
+- O site, com Desempenho e a barra do Login, abre sempre no modo escuro (`data-theme="dark"` no `<html>`), a pedido de Thiago. Sem o atributo, ele segue o aparelho: os dois temas continuam funcionando.
+- Exceção pedida por Thiago em 01/01/2027: a página `#simulado` inteira (simulados, provas, resultado e correção) fica sempre no claro, pela regra `:root:has(#v-simulado:not([hidden]))`. A alternativa marcada (`.ops .sel`) é um bloco cheio na cor do texto, para se destacar bem.
 - No Dia a dia, a lista de dias com o dia atual aberto (ou o próximo pendente, se o de hoje já estiver pronto) e as tarefas vem logo depois da capa. Não esconda nem encurte.
 - A capa tem duas contagens. A grande são os dias até a prova, pelo calendário. `#restam` são os dias de estudo que faltam, e cai quando todas as tarefas de um dia são marcadas (`pintaPlano`). Ela sai de `E.d`, sem campo novo no estado.
 - Cor por matéria, sempre com texto `#111` em cima: `--m` rosa Específicos, `--c` azul Português, `--o` laranja Legislação, `--y` amarelo Lógica. `--lil` é o destaque neutro (simulados, exemplos). `--certo` e `--erro` só para correção. Exceção pedida por Thiago: `#ritmo`, o alerta no topo do Dia a dia, usa `--alerta` (tijolo) no atraso e `--adiante` (verde claro) no adiantado. Thiago pediu tons próximos da paleta, nada vibrante. O texto sempre diz o estado.
